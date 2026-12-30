@@ -114,3 +114,47 @@ Setelah server berjalan di port `8000`, dokumentasi OpenAPI yang dihasilkan otom
 
 - **Dengan Android (`android/`):** Aplikasi Kotlin berkomunikasi melalui REST API (JSON) dengan header `Authorization: Bearer <token>`.
 - **Dengan Hardware ESP32 (`hardware/`):** Firmware ESP32 mengirimkan telemetri sensor dan mengambil perintah status aktuator relay menggunakan endpoint IoT yang diamankan dengan `IOT_API_KEY`.
+
+---
+
+## 8. Docker & Rilis Container Otomatis (GitHub Actions)
+
+### Menjalankan Secara Lokal dengan Docker
+
+```bash
+cd backend
+
+# Build image
+docker build -t agroagent-backend:local .
+
+# (Opsional) Jalankan migrasi database
+docker run --rm --env-file .env agroagent-backend:local alembic upgrade head
+
+# Jalankan server API
+docker run -d --name agroagent-backend --env-file .env -p 8000:8000 agroagent-backend:local
+```
+
+### Cara Memicu Rilis Container ke GHCR
+
+Repositori ini menggunakan workflow [`.github/workflows/release-backend.yml`](../.github/workflows/release-backend.yml) untuk mem-build `backend/Dockerfile` dan mempublikasikan container image ke **GitHub Container Registry (`ghcr.io`)**. Tidak diperlukan secret tambahan karena workflow menggunakan `GITHUB_TOKEN` bawaan.
+
+Workflow akan terpicu secara otomatis ketika tag Git baru dengan pola **`v<major>.<minor>.<patch>-be`** (contoh: `v0.0.0-be`, `v1.0.0-be`) di-push ke repositori:
+
+```bash
+# Pastikan berada di branch/commit yang ingin dirilis
+git checkout main
+git pull origin main
+
+# Buat dan push tag rilis Backend
+git tag v0.0.0-be
+git push origin v0.0.0-be
+```
+
+### Mengunduh & Menjalankan Image Rilis
+
+Setelah workflow selesai, image tersedia di `ghcr.io/<owner>/<repo>/backend` dengan tag `<tag-penuh>` (mis. `v0.0.0-be`), `<semver>` (mis. `0.0.0`), `<major>.<minor>` (mis. `0.0`), `latest`, dan `sha-<commit>`:
+
+```bash
+docker pull ghcr.io/<owner>/<repo>/backend:v0.0.0-be
+docker run -d --name agroagent-backend --env-file .env -p 8000:8000 ghcr.io/<owner>/<repo>/backend:v0.0.0-be
+```

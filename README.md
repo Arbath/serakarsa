@@ -202,7 +202,26 @@ Gunakan kredensial akun demo berikut untuk keperluan pengujian (*smoke test*) ol
 
 ---
 
-## 9. License & Acknowledgments
+## 9. Release & CI/CD (GitHub Actions)
+
+Repositori ini menyediakan workflow rilis otomatis yang dipicu melalui push tag Git terpisah untuk aplikasi Android dan container Backend:
+
+| Komponen | Pola Tag | Contoh Tag | Target Rilis | Dokumentasi Detail |
+| :--- | :--- | :--- | :--- | :--- |
+| Android APK (`android/`) | `v*.*.*-fe` | `v0.0.0-fe` | **GitHub Releases** (`wongtani-<tag>.apk`) | [android/README.md](./android/README.md#7-rilis-apk-otomatis-github-actions) |
+| Backend Container (`backend/`) | `v*.*.*-be` | `v0.0.0-be` | **GitHub Container Registry** (`ghcr.io/<owner>/<repo>/backend`) | [backend/README.md](./backend/README.md#8-docker--rilis-container-otomatis-github-actions) |
+
+```bash
+# Memicu rilis APK Android
+git tag v0.0.0-fe && git push origin v0.0.0-fe
+
+# Memicu rilis container Backend
+git tag v0.0.0-be && git push origin v0.0.0-be
+```
+
+---
+
+## 10. License & Acknowledgments
 
 ### Lisensi
 Proyek ini dilisensikan di bawah **MIT License**. Silakan lihat berkas `LICENSE` untuk detail lengkap penggunaan dan distribusi ulang.

@@ -1,0 +1,76 @@
+name: Release Backend Container
+
+on:
+  push:
+    tags:
+      - 'v*.*.*-be'
+
+concurrency:
+  group: release-backend-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-push:
+    name: Build & Push Backend Image to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve image name and version tags
+        id: prep
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW_TAG="${GITHUB_REF_NAME}"
+          CLEAN_VERSION="${RAW_TAG#v}"
+          SEMVER="${CLEAN_VERSION%-be}"
+          MAJOR_MINOR="${SEMVER%.*}"
+          IMAGE_NAME="$(echo "${GITHUB_REPOSITORY}/backend" | tr '[:upper:]' '[:lower:]')"
+
+          {
+            echo "raw_tag=${RAW_TAG}"
+            echo "semver=${SEMVER}"
+            echo "major_minor=${MAJOR_MINOR}"
+            echo "image_name=${IMAGE_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ steps.prep.outputs.image_name }}
+          tags: |
+            type=raw,value=${{ steps.prep.outputs.raw_tag }}
+            type=raw,value=${{ steps.prep.outputs.semver }}
+            type=raw,value=${{ steps.prep.outputs.major_minor }}
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

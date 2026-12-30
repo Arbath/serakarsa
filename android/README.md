@@ -68,3 +68,47 @@ Secara fungsional, kode Kotlin pada folder ini mengorganisasikan komponen aplika
 ## 6. Kredensial Pengujian Cepat
 
 Untuk pengujian cepat (*smoke test*) setelah aplikasi berjalan dan terhubung ke backend, gunakan kredensial demo yang tercantum pada [README Utama](../README.md#8-demo-credentials).
+
+---
+
+## 7. Rilis APK Otomatis (GitHub Actions)
+
+Repositori ini menggunakan workflow [`.github/workflows/release-android.yml`](../.github/workflows/release-android.yml) untuk mem-build dan mempublikasikan berkas APK siap pasang secara otomatis ke halaman **GitHub Releases**.
+
+### Konfigurasi GitHub Secrets & Variables
+
+Sebelum memicu rilis produksi, atur konfigurasi berikut pada **Settings → Secrets and variables → Actions** di repositori GitHub:
+
+| Nama | Jenis | Wajib | Keterangan |
+| :--- | :--- | :---: | :--- |
+| `API_BASE_URL` | Secret / Variable | Disarankan | URL server backend produksi untuk `local.properties` (jika kosong, *fallback* ke `http://10.0.2.2:8000`). |
+| `GOOGLE_SERVICES_JSON_BASE64` | Secret | Opsional | Isi berkas `app/google-services.json` dalam format Base64 (untuk Firebase / FCM). |
+| `ANDROID_KEYSTORE_BASE64` | Secret | Disarankan | Berkas release keystore (`.jks` / `.keystore`) dalam format Base64. |
+| `ANDROID_KEYSTORE_PASSWORD` | Secret | Disarankan | Password keystore. |
+| `ANDROID_KEY_ALIAS` | Secret | Disarankan | Alias key di dalam keystore. |
+| `ANDROID_KEY_PASSWORD` | Secret | Disarankan | Password key. |
+
+> **Catatan:** Jika *secret* keystore belum diatur, workflow tetap menandatangani APK menggunakan keystore sementara (*self-signed*) agar APK tetap dapat langsung diunduh dan dipasang oleh pengguna. Untuk meng-encode berkas ke Base64 (Linux/macOS):
+> ```bash
+> base64 -w 0 release.keystore
+> ```
+
+### Cara Memicu Rilis
+
+Workflow akan terpicu secara otomatis ketika tag Git baru dengan pola **`v<major>.<minor>.<patch>-fe`** (contoh: `v0.0.0-fe`, `v1.0.0-fe`) di-push ke repositori:
+
+```bash
+# Pastikan berada di branch/commit yang ingin dirilis
+git checkout main
+git pull origin main
+
+# Buat dan push tag rilis Android
+git tag v0.0.0-fe
+git push origin v0.0.0-fe
+```
+
+### Hasil Rilis
+
+Setelah workflow selesai, buka tab **Releases** di GitHub untuk mengunduh:
+- `wongtani-<tag>.apk` — berkas APK rilis yang sudah di-*zipalign* dan ditandatangani.
+- `wongtani-<tag>.apk.sha256` — checksum SHA-256 untuk verifikasi integritas berkas.

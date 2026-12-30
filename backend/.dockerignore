@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+*.env
+*.pem
+
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Development & test files
+tests/
+.vscode/
+.claude/
+CLAUDE.md
+index.html
+*-openapi.yaml
+
+# VCS & Docker metadata
+.git/
+.gitignore
+Dockerfile
+.dockerignore
