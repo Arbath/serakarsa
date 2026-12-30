@@ -1,0 +1,115 @@
+# AgroAgent — Backend & AI Agent (Python FastAPI)
+
+[← Kembali ke Dokumentasi Utama Monorepo](../README.md)
+
+Direktori `backend/` berisi layanan server **REST API** dan mesin orkestrasi **AI Agent** AgroAgent yang dibangun menggunakan **Python** dan **FastAPI**. Layanan ini menjadi pusat penghubung antara [Aplikasi Android (Kotlin)](../android/README.md) dan [Perangkat IoT ESP32 (C++)](../hardware/README.md), sekaligus mengelola penalaran agen AI dengan **LangChain** dan **DeepSeek-V4.1-Flash-1214**.
+
+---
+
+## 1. Tech Stack
+
+- **Bahasa Pemrograman:** Python 3.10+
+- **Web Framework:** FastAPI
+- **Server ASGI:** Uvicorn
+- **Validasi Data & Skema:** Pydantic
+- **AI Agent Orchestration:** LangChain (*Tool Calling* & *Task Decomposition*)
+- **LLM Engine:** DeepSeek-V4.1-Flash-1214
+- **Autentikasi:** JWT (`HS256`) untuk klien Android & `IOT_API_KEY` untuk autentikasi perangkat IoT
+- **Database:** PostgreSQL
+
+---
+
+## 2. Tanggung Jawab & Modul Utama
+
+- **Auth Service:** Registrasi pengguna, login, penerbitan serta verifikasi *access token* JWT.
+- **IoT Device & Zone Management:** CRUD node perangkat IoT (sensor dan modul relay) serta pengelompokannya per zona greenhouse.
+- **Sensor Telemetry Ingestion & Query:** Menerima data pembacaan sensor dari perangkat ESP32 (suhu udara, kelembapan udara, kelembapan tanah, intensitas cahaya) dan menyediakan data *real-time* maupun riwayat ke aplikasi Android.
+- **Actuator Relay Control:** Mengelola status dan antrean perintah aktuator (pompa air, kipas ventilasi, *mist maker*, *grow light*) baik dari kontrol manual maupun eksekusi agen AI.
+- **AI Agent & Human-in-the-Loop Orchestrator:**
+  - Menerjemahkan instruksi bahasa alami petani menjadi pemanggilan *tool* pembacaan sensor dan analisis kondisi greenhouse.
+  - Menyusun rekomendasi tindakan kritis dalam status menunggu persetujuan (*pending approval*).
+  - Mengeksekusi perubahan relay hanya setelah pengguna mengirimkan konfirmasi **Approve** dari aplikasi Android.
+
+---
+
+## 3. Prasyarat (Prerequisites)
+
+- **Python 3.10+**
+- **pip** (Python Package Manager)
+- **PostgreSQL 14+** (lokal maupun *remote server*)
+- **API Key DeepSeek** aktif untuk mengakses model `DeepSeek-V4.1-Flash-1214`
+
+---
+
+## 4. Konfigurasi Environment (`.env`)
+
+Salin berkas template `.env.example` menjadi `.env` di dalam direktori `backend/`, lalu lengkapi nilainya. Jangan mengunggah berkas `.env` asli ke repositori publik.
+
+```env
+# Konfigurasi Aplikasi
+APP_NAME=AgroAgent Greenhouse API
+APP_ENV=development
+APP_HOST=0.0.0.0
+APP_PORT=8000
+
+# Keamanan / Autentikasi (JWT)
+SECRET_KEY=ganti_dengan_secret_key_acak_yang_kuat
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+# Konfigurasi Database (PostgreSQL)
+DATABASE_URL=postgresql://postgres:password@localhost:5432/agroagent
+
+# Konfigurasi LLM (DeepSeek via LangChain)
+DEEPSEEK_API_KEY=masukkan_api_key_deepseek_anda
+DEEPSEEK_MODEL=DeepSeek-V4.1-Flash-1214
+DEEPSEEK_BASE_URL=https://api.deepseek.com/v1
+
+# Konfigurasi IoT / Hardware
+IOT_API_KEY=kunci_otentikasi_perangkat_iot
+```
+
+---
+
+## 5. Instalasi & Menjalankan Server
+
+1. Masuk ke direktori `backend/`:
+   ```bash
+   cd backend
+   ```
+2. Buat dan aktifkan *virtual environment*:
+   ```bash
+   python -m venv venv
+   # Linux/macOS
+   source venv/bin/activate
+   # Windows
+   venv\Scripts\activate
+   ```
+3. Pasang seluruh *dependency*:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Buat database PostgreSQL (mis. `agroagent`), lalu siapkan konfigurasi environment dan sesuaikan `DATABASE_URL`, `DEEPSEEK_API_KEY`, serta `SECRET_KEY`:
+   ```bash
+   cp .env.example .env
+   ```
+5. Jalankan server pengembangan FastAPI dengan Uvicorn:
+   ```bash
+   uvicorn main:app --reload --host 0.0.0.0 --port 8000
+   ```
+
+---
+
+## 6. Dokumentasi API Interaktif
+
+Setelah server berjalan di port `8000`, dokumentasi OpenAPI yang dihasilkan otomatis oleh FastAPI dapat diakses melalui:
+
+- **Swagger UI:** `http://localhost:8000/docs`
+- **ReDoc:** `http://localhost:8000/redoc`
+
+---
+
+## 7. Integrasi Antar Modul
+
+- **Dengan Android (`android/`):** Aplikasi Kotlin berkomunikasi melalui REST API (JSON) dengan header `Authorization: Bearer <token>`.
+- **Dengan Hardware ESP32 (`hardware/`):** Firmware ESP32 mengirimkan telemetri sensor dan mengambil perintah status aktuator relay menggunakan endpoint IoT yang diamankan dengan `IOT_API_KEY`.
