@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">WongTani</string>
+
+    <!-- Notifikasi push -->
+    <string name="notif_channel_system">Sistem</string>
+    <string name="notif_channel_system_desc">Informasi layanan dan pembaruan sistem</string>
+    <string name="notif_channel_promo">Promo</string>
+    <string name="notif_channel_promo_desc">Penawaran dan promo terbaru</string>
+    <string name="notif_channel_personal">Akun &amp; Pribadi</string>
+    <string name="notif_channel_personal_desc">Aktivitas akun dan pesan pribadi Anda</string>
+    <string name="notif_default_title">WongTani</string>
+
+    <!-- Izin notifikasi -->
+    <string name="notif_permission_title">Jangan lewatkan informasi penting</string>
+    <string name="notif_permission_message">Aktifkan notifikasi agar Anda mendapat info layanan, promo, dan aktivitas akun tepat waktu.</string>
+    <string name="notif_permission_allow">Aktifkan</string>
+    <string name="notif_permission_later">Nanti saja</string>
+</resources>

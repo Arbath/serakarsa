@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_top_bar_subtitle">AKUN</string>
+    <string name="account_section_account_settings">PENGATURAN AKUN</string>
+    <string name="account_privacy_system">Privasi &amp; Sistem</string>
+
+    <string name="account_edit_profile_title">Edit Informasi Profil</string>
+    <string name="account_edit_profile_subtitle">Perbarui nama, kontak, dan biodata</string>
+
+    <string name="account_reset_password_title">Reset Password</string>
+    <string name="account_reset_password_subtitle">Ubah kata sandi &amp; metode pengamanan</string>
+    <string name="account_reset_password_badge">Aman</string>
+
+    <string name="account_notification_title">Pengaturan Notifikasi</string>
+    <string name="account_notification_subtitle">Alert sensor, relay, dan info sistem</string>
+    <string name="account_notification_critical_temperature">Push Notifikasi Suhu Kritis</string>
+    <string name="account_notification_relay_schedule">Status Otomasi Jadwal Relay</string>
+
+    <string name="account_section_help">BANTUAN &amp; KOMUNITAS</string>
+    <string name="account_help_title">Pusat Bantuan &amp; AI Support</string>
+    <string name="account_help_subtitle">Panduan teknis dan asistensi smart green...</string>
+    <string name="account_help_badge">24/7</string>
+    <string name="account_version_format">Versi %1$s (Build %2$d)</string>
+    <string name="account_version_unknown">Versi tidak diketahui</string>
+    <string name="account_app_badge">WongTani</string>
+
+    <string name="account_section_session">SESI &amp; AKSI KRITIS</string>
+    <string name="account_logout_title">Keluar Akun (Logout)</string>
+    <string name="account_logout_subtitle">Akhiri sesi aktif di perangkat ini</string>
+    <string name="account_delete_title">Hapus Akun Permanen</string>
+    <string name="account_delete_subtitle">Hapus seluruh data akun.</string>
+    <string name="account_delete_action">Hapus Akun</string>
+
+    <string name="account_delete_dialog_title">Hapus Akun Permanen?</string>
+    <string name="account_delete_dialog_message">Seluruh data akun, perangkat, dan riwayat aktivitas akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="account_delete_dialog_confirm">Hapus Akun</string>
+    <string name="account_delete_dialog_cancel">Batal</string>
+    <string name="account_delete_unavailable">Penghapusan akun belum tersedia saat ini.</string>
+    <string name="account_message_coming_soon">%1$s akan tersedia pada pembaruan berikutnya.</string>
+
+    <string name="account_section_devices">PERANGKAT TERDAFTAR</string>
+    <string name="account_devices_title">Manajemen Perangkat</string>
+    <string name="account_devices_subtitle">Perangkat yang menerima notifikasi akun ini</string>
+    <string name="account_devices_empty">Belum ada perangkat terdaftar</string>
+    <string name="account_devices_error">Gagal memuat daftar perangkat</string>
+    <string name="account_devices_retry">Coba lagi</string>
+    <string name="account_device_current_badge">Perangkat ini</string>
+    <string name="account_device_platform">Platform: %1$s</string>
+    <string name="account_device_token">Token: %1$s</string>
+    <string name="account_device_delete">Hapus perangkat</string>
+    <string name="account_device_delete_dialog_title">Hapus perangkat ini?</string>
+    <string name="account_device_delete_dialog_message">Perangkat %1$s tidak akan menerima notifikasi akun Anda lagi.</string>
+    <string name="account_device_delete_confirm">Hapus</string>
+    <string name="account_device_delete_failed">Gagal menghapus perangkat</string>
+    <string name="account_device_delete_success">Perangkat berhasil dihapus</string>
+
+    <string name="account_cd_notifications">Notifikasi</string>
+    <string name="account_cd_edit_profile">Edit informasi profil</string>
+    <string name="account_cd_open_page">Buka halaman</string>
+    <string name="account_cd_logout">Keluar akun</string>
+
+    <string name="account_edit_profile_subtitle_instruction">Perbarui nama, kontak, dan biodata Anda.</string>
+    <string name="account_label_first_name">Nama Depan</string>
+    <string name="account_placeholder_first_name">Masukkan nama depan</string>
+    <string name="account_label_last_name">Nama Belakang</string>
+    <string name="account_placeholder_last_name">Masukkan nama belakang</string>
+    <string name="account_label_email">Email</string>
+    <string name="account_placeholder_email">Masukkan email</string>
+    <string name="account_label_phone_number">Nomor Telepon</string>
+    <string name="account_placeholder_phone_number">Contoh: +628123456789</string>
+    <string name="account_label_gender">Jenis Kelamin</string>
+    <string name="account_gender_male">Laki-laki</string>
+    <string name="account_gender_female">Perempuan</string>
+    <string name="account_label_birthday">Tanggal Lahir</string>
+    <string name="account_placeholder_birthday">Pilih tanggal lahir</string>
+    <string name="account_label_address">Alamat</string>
+    <string name="account_placeholder_address">Masukkan alamat</string>
+    <string name="account_btn_save_changes">Simpan Perubahan</string>
+
+    <string name="account_error_first_name_empty">Nama depan tidak boleh kosong</string>
+    <string name="account_error_last_name_empty">Nama belakang tidak boleh kosong</string>
+    <string name="account_error_email_empty">Email tidak boleh kosong</string>
+    <string name="account_error_email_invalid">Format email tidak valid</string>
+    <string name="account_error_phone_empty">Nomor telepon tidak boleh kosong</string>
+    <string name="account_error_phone_invalid">Format nomor telepon tidak valid</string>
+    <string name="account_error_birthday_empty">Tanggal lahir tidak boleh kosong</string>
+</resources>

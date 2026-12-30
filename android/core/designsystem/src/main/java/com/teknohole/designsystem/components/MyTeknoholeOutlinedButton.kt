@@ -1,0 +1,110 @@
+package com.teknohole.designsystem.components
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.teknohole.designsystem.icons.MaterialSymbolsAddCircle
+import com.teknohole.designsystem.theme.MyTeknoholeTheme
+
+@Composable
+fun MyTeknoholeOutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    text: String,
+    prefixIcon: ImageVector? = null,
+    suffixIcon: ImageVector? = null,
+    iconSize: Dp = 24.dp,
+    isLoading: Boolean = false,
+    textStyle: TextStyle = MaterialTheme.typography.titleLarge,
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = MaterialTheme.colorScheme.primary,
+    ),
+    border: BorderStroke = BorderStroke(
+        width = 1.dp,
+        color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
+            alpha = 0.2f
+        )
+    ),
+    horizontalPadding: Dp = 16.dp,
+    verticalPadding: Dp = 10.dp,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        colors = colors,
+        border = border,
+        enabled = enabled && !isLoading,
+        contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = verticalPadding),
+        modifier = modifier
+    ) {
+        AnimatedContent(
+            targetState = isLoading,
+            transitionSpec = {
+                fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+            },
+            label = "outline_button_loading_anim"
+        ) { targetIsLoading ->
+            if (targetIsLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                )
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (prefixIcon != null) Icon(
+                        imageVector = prefixIcon,
+                        contentDescription = null,
+                        Modifier.size(iconSize)
+                    )
+
+                    Text(text = text, style = textStyle)
+
+                    if (suffixIcon != null) Icon(
+                        imageVector = suffixIcon,
+                        contentDescription = null,
+                        Modifier.size(iconSize)
+                    )
+
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PreviewMyTeknoholeOutlinedButton() {
+    MyTeknoholeTheme {
+        MyTeknoholeOutlinedButton(
+            onClick = { },
+            enabled = true,
+            text = "Testing",
+            prefixIcon = MaterialSymbolsAddCircle,
+        )
+    }
+}

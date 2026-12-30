@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aichat_selector_label_title_change_device">GANTI PERANGKAT AKTIF</string>
+    <string name="aichat_selector_label_available_devices">%1$d Perangkat Tersedia</string>
+    <string name="ai_chat_input_cd_send_message">Kirim pesan</string>
+    <string name="aichat_input_label_select_relay">Pilih Relay untuk Perintah (@)</string>
+    <string name="aichat_input_label_available_devices">%1$d Perangkat Tersedia</string>
+    <string name="aichat_input_cd_relay_type">Icon tipe iotRelay</string>
+    <string name="aichat_topbar_title_main">WongTani AI Assistant</string>
+</resources>
