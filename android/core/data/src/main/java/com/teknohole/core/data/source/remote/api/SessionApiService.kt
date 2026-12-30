@@ -1,0 +1,14 @@
+package com.teknohole.core.data.source.remote.api
+
+import com.teknohole.core.data.source.remote.dto.auth.SessionRequestDto
+import com.teknohole.network.model.BaseResponse
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.POST
+
+
+interface SessionApiService {
+    @POST("auth/logout")
+    suspend fun logout(@Body request: SessionRequestDto): Response<BaseResponse<Unit>>
+}
+

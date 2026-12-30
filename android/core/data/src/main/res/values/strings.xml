@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_error_logout_default">Logout gagal</string>
+    <string name="core_error_logout_code">Logout gagal: Kode %1$d</string>
+    <string name="core_error_logout_unknown">Terjadi kesalahan tidak dikenal saat logout</string>
+    <string name="core_error_get_user_default">Gagal mendapatkan data pengguna</string>
+    <string name="core_error_get_user_code">Gagal mendapatkan data pengguna: Kode %1$d</string>
+    <string name="core_error_get_user_unknown">Terjadi kesalahan tidak dikenal saat mengambil data pengguna</string>
+</resources>

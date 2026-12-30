@@ -1,0 +1,84 @@
+package com.teknohole.core.data.repository
+
+import android.util.Log
+import com.teknohole.core.common.result.Resource
+import com.teknohole.core.data.mapper.toDomain
+import com.teknohole.core.data.mapper.toStored
+import com.teknohole.core.data.source.remote.source.NotificationRemoteDataSource
+import com.teknohole.core.datastore.NotificationInboxPreferences
+import com.teknohole.core.domain.model.notification.AppNotification
+import com.teknohole.core.domain.repository.NotificationInboxRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Inbox notifikasi bersifat dua arah: server adalah sumber daftar, penyimpanan
+ * lokal adalah cache yang selalu bisa ditampilkan (termasuk saat backend/gagal).
+ * Semua panggilan server best-effort — kegagalan tidak pernah mengganggu UI.
+ */
+@Singleton
+class NotificationInboxRepositoryImpl @Inject constructor(
+    private val preferences: NotificationInboxPreferences,
+    private val remoteDataSource: NotificationRemoteDataSource
+) : NotificationInboxRepository {
+
+    override fun observeNotifications(): Flow<List<AppNotification>> =
+        preferences.observeNotifications().map { items -> items.map { it.toDomain() } }
+
+    override suspend fun refreshNotifications() {
+        val remote = runCatchingRemote("refresh") { remoteDataSource.getNotifications() } ?: return
+        if (remote is Resource.Success && remote.data.success) {
+            val serverItems = remote.data.data.orEmpty().mapNotNull { it.toDomain() }
+            preferences.mergeFromServer(serverItems.map { it.toStored() })
+        }
+    }
+
+    override suspend fun addNotification(notification: AppNotification): Boolean =
+        preferences.addNotification(notification.toStored())
+
+    override suspend fun markAsRead(id: String) {
+        preferences.markAsRead(id)
+        runCatchingRemote("markAsRead") { remoteDataSource.markAsRead(id) }
+    }
+
+    override suspend fun markAllAsRead() {
+        preferences.markAllAsRead()
+        runCatchingRemote("markAllAsRead") { remoteDataSource.markAllAsRead() }
+    }
+
+    override suspend fun deleteNotification(id: String) {
+        // Best-effort ke server, lokal selalu dihapus agar aksi user tidak gagal.
+        runCatchingRemote("delete") { remoteDataSource.deleteNotification(id) }
+        preferences.deleteNotification(id)
+    }
+
+    override suspend fun deleteAll() {
+        val ids = preferences.getNotifications().map { it.id }
+        ids.forEach { id ->
+            runCatchingRemote("delete") { remoteDataSource.deleteNotification(id) }
+        }
+        preferences.deleteAll()
+    }
+
+    override suspend fun clear() = preferences.clear()
+
+    override suspend fun unreadCount(): Int =
+        preferences.getNotifications().count { !it.isRead }
+
+    private suspend fun <T> runCatchingRemote(name: String, block: suspend () -> T): T? =
+        try {
+            block()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (throwable: Throwable) {
+            Log.w(TAG, "Sinkronisasi notifikasi '$name' gagal: ${throwable::class.simpleName}")
+            null
+        }
+
+    private companion object {
+        const val TAG = "NotificationSync"
+    }
+}

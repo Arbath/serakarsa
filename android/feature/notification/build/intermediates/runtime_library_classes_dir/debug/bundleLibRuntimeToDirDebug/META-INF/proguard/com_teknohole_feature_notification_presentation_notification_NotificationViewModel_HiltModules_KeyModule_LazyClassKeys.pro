@@ -1,0 +1,1 @@
+-keep,allowobfuscation,allowshrinking class com.teknohole.feature.notification.presentation.notification.NotificationViewModel

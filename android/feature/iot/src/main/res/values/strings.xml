@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iot_success_edit_device">Nama perangkat berhasil diperbarui</string>
+    <string name="iot_error_delete_schedule_id_empty">Id Schedule kosong</string>
+    <string name="iot_success_delete_schedule">Berhasil menghapus jadwal</string>
+    <string name="iot_success_delete_device">Berhasil menghapus perangkat</string>
+    <string name="iot_dialog_device_delete_title">Hapus Perangkat?</string>
+    <string name="iot_dialog_device_delete_subtitle">Tindakan tidak dapat dibatalkan</string>
+    <string name="iot_dialog_device_delete_content">Tindakan ini akan menghapus akses prangkat ini dari akun kamu. Data perangkat tidak akan terhapus, tapi kamu tidak bisa mengakses perangkat ini lagi, apakah anda yakin?</string>
+    <string name="iot_error_update_sensor_empty_id">Sensor Id kosong</string>
+    <string name="iot_error_form_sensor_name_empty">Nama Sensor tidak boleh kosong</string>
+    <string name="iot_error_form_sensor_name_too_long">Nama Sensor tidak boleh lebih dari 50 karakter</string>
+    <string name="iot_error_form_sensor_name_too_short">Nama Sensor harus lebih dari 3 karakter</string>
+    <string name="iot_success_edit_sensor">Berhasil mengubah nama sensor</string>
+</resources>

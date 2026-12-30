@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_cd_btn_back">Kembali ke halaman sebelumnya</string>
+    <string name="core_cd_app_logo">Logo aplikasi WongTani</string>
+    <string name="core_cd_toggle_password_visibility">Tampilkan atau sembunyikan password</string>
+    <string name="core_cd_icon_event">calendar_event_icon</string>
+    <string name="core_app_name">WongTani</string>
+    <string name="core_app_name_short">WongTani</string>
+    <string name="core_cd_notifications">Notifikasi</string>
+    <string name="core_cd_photo_profile">Photo Profile</string>
+    <string name="core_cd_dropdown">Dropdown</string>
+    <string name="core_cd_icon_iot">Icon IoT</string>
+    <string name="core_cd_icon_plant">Icon Tumbuhan</string>
+    <string name="core_cd_icon_mention">Icon mention</string>
+    <string name="core_cd_icon_relay">Icon Relay</string>
+    <string name="core_cd_btn_more">Menu lainnya</string>
+
+    <string name="core_error_invalid_credential">Kredensial tidak valid</string>
+    <string name="core_error_token_expired">Token telah kadaluarsa</string>
+    <string name="core_error_user_not_found">Pengguna tidak ditemukan</string>
+    <string name="core_error_unauthorized">Akses tidak diizinkan</string>
+
+    <string name="core_error_forbidden">Akses ditolak</string>
+    <string name="core_error_no_internet">Tidak ada akses internet</string>
+    <string name="core_error_server">Kesalahan pada server</string>
+    <string name="core_error_too_many_request">Terlalu banyak permintaan, silakan coba lagi nanti</string>
+    <string name="core_error_unknown">Kesalahan tidak diketahui</string>
+    <string name="core_error_invalid_form">Form tidak valid atau tidak lengkap</string>
+
+</resources>
