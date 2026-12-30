@@ -1,4 +1,4 @@
-package com.teknohole.wongtani
+package com.teknohole.serakarsa
 
 import org.junit.Test
 

@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.notification
+package com.teknohole.serakarsa.notification
 
 import android.Manifest
 import android.content.Context
@@ -27,7 +27,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import com.teknohole.wongtani.R
+import com.teknohole.serakarsa.R
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

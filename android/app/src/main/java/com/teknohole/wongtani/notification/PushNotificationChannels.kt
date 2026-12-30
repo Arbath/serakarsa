@@ -1,11 +1,11 @@
-package com.teknohole.wongtani.notification
+package com.teknohole.serakarsa.notification
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import com.teknohole.core.domain.model.notification.NotificationCategory
-import com.teknohole.wongtani.R
+import com.teknohole.serakarsa.R
 
 object PushNotificationChannels {
     const val SYSTEM = "teknohole_system"

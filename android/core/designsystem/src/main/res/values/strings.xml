@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="core_cd_btn_back">Kembali ke halaman sebelumnya</string>
-    <string name="core_cd_app_logo">Logo aplikasi WongTani</string>
+    <string name="core_cd_app_logo">Logo aplikasi Serakarsa</string>
     <string name="core_cd_toggle_password_visibility">Tampilkan atau sembunyikan password</string>
     <string name="core_cd_icon_event">calendar_event_icon</string>
-    <string name="core_app_name">WongTani</string>
-    <string name="core_app_name_short">WongTani</string>
+    <string name="core_app_name">Serakarsa</string>
+    <string name="core_app_name_short">Serakarsa</string>
     <string name="core_cd_notifications">Notifikasi</string>
     <string name="core_cd_photo_profile">Photo Profile</string>
     <string name="core_cd_dropdown">Dropdown</string>

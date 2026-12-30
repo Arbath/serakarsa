@@ -22,7 +22,7 @@
     <string name="account_help_badge">24/7</string>
     <string name="account_version_format">Versi %1$s (Build %2$d)</string>
     <string name="account_version_unknown">Versi tidak diketahui</string>
-    <string name="account_app_badge">WongTani</string>
+    <string name="account_app_badge">Serakarsa</string>
 
     <string name="account_section_session">SESI &amp; AKSI KRITIS</string>
     <string name="account_logout_title">Keluar Akun (Logout)</string>

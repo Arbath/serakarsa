@@ -1,4 +1,4 @@
-package com.teknohole.wongtani
+package com.teknohole.serakarsa
 
 import android.content.Intent
 import android.os.Bundle
@@ -9,9 +9,9 @@ import androidx.lifecycle.lifecycleScope
 import com.teknohole.core.data.push.IncomingPushNotification
 import com.teknohole.core.domain.repository.NotificationInboxRepository
 import com.teknohole.designsystem.theme.MyTeknoholeTheme
-import com.teknohole.wongtani.navigation.AppNavHost
-import com.teknohole.wongtani.navigation.NotificationOpenRequest
-import com.teknohole.wongtani.notification.PushNotificationIntent.EXTRA_FROM_NOTIFICATION
+import com.teknohole.serakarsa.navigation.AppNavHost
+import com.teknohole.serakarsa.navigation.NotificationOpenRequest
+import com.teknohole.serakarsa.notification.PushNotificationIntent.EXTRA_FROM_NOTIFICATION
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

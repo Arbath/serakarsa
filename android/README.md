@@ -110,5 +110,5 @@ git push origin v0.0.0-fe
 ### Hasil Rilis
 
 Setelah workflow selesai, buka tab **Releases** di GitHub untuk mengunduh:
-- `wongtani-<tag>.apk` — berkas APK rilis yang sudah di-*zipalign* dan ditandatangani.
-- `wongtani-<tag>.apk.sha256` — checksum SHA-256 untuk verifikasi integritas berkas.
+- `serakarsa-<tag>.apk` — berkas APK rilis yang sudah di-*zipalign* dan ditandatangani.
+- `serakarsa-<tag>.apk.sha256` — checksum SHA-256 untuk verifikasi integritas berkas.

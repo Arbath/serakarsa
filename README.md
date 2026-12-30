@@ -208,7 +208,7 @@ Repositori ini menyediakan workflow rilis otomatis yang dipicu melalui push tag 
 
 | Komponen | Pola Tag | Contoh Tag | Target Rilis | Dokumentasi Detail |
 | :--- | :--- | :--- | :--- | :--- |
-| Android APK (`android/`) | `v*.*.*-fe` | `v0.0.0-fe` | **GitHub Releases** (`wongtani-<tag>.apk`) | [android/README.md](./android/README.md#7-rilis-apk-otomatis-github-actions) |
+| Android APK (`android/`) | `v*.*.*-fe` | `v0.0.0-fe` | **GitHub Releases** (`serakarsa-<tag>.apk`) | [android/README.md](./android/README.md#7-rilis-apk-otomatis-github-actions) |
 | Backend Container (`backend/`) | `v*.*.*-be` | `v0.0.0-be` | **GitHub Container Registry** (`ghcr.io/<owner>/<repo>/backend`) | [backend/README.md](./backend/README.md#8-docker--rilis-container-otomatis-github-actions) |
 
 ```bash

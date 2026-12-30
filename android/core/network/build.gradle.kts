@@ -13,7 +13,7 @@ val localProperties = providers.fileContents(rootProject.layout.projectDirectory
 
 fun endpointField(key: String): String {
     val url = localProperties.get().getProperty(key).orEmpty().trim().removeSurrounding("\"").trim()
-    require(url.isNotBlank()) { "Isi $key di local.properties WongTani" }
+    require(url.isNotBlank()) { "Isi $key di local.properties Serakarsa" }
     return "\"${url.trimEnd('/')}/\""
 }
 

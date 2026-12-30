@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: wongtani-backend
+  name: serakarsa-backend
   labels:
-    app: wongtani-backend
+    app: serakarsa-backend
 spec:
   selector:
     matchLabels:
-      app: wongtani-backend
+      app: serakarsa-backend
   template:
     metadata:
       labels:
-        app: wongtani-backend
+        app: serakarsa-backend
     spec:
       nodeSelector:
         node-role.kubernetes.io/control-plane: ""
@@ -23,15 +23,15 @@ spec:
         - name: ghcr-secret
       initContainers:
         - name: migrate
-          image: ghcr.io/arbath/wong-tani/backend:latest
+          image: ghcr.io/arbath/serakarsa/backend:latest
           imagePullPolicy: Always
           command: ["alembic", "upgrade", "head"]
           envFrom:
             - secretRef:
-                name: wongtani-backend-env
+                name: serakarsa-backend-env
       containers:
         - name: backend
-          image: ghcr.io/arbath/wong-tani/backend:latest
+          image: ghcr.io/arbath/serakarsa/backend:latest
           imagePullPolicy: Always
           ports:
             - name: http
@@ -44,7 +44,7 @@ spec:
               value: "8000"
           envFrom:
             - secretRef:
-                name: wongtani-backend-env
+                name: serakarsa-backend-env
           readinessProbe:
             httpGet:
               path: /health
@@ -70,13 +70,13 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: wongtani-backend
+  name: serakarsa-backend
   labels:
-    app: wongtani-backend
+    app: serakarsa-backend
 spec:
   type: ClusterIP
   selector:
-    app: wongtani-backend
+    app: serakarsa-backend
   ports:
     - name: http
       port: 80
@@ -86,18 +86,18 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: wongtani-backend
+  name: serakarsa-backend
   labels:
-    app: wongtani-backend
+    app: serakarsa-backend
 spec:
   rules:
-    - host: wongtani.teknohole.com
+    - host: serakarsa.teknohole.com
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: wongtani-backend
+                name: serakarsa-backend
                 port:
                   number: 80

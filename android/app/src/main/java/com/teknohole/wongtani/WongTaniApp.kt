@@ -1,15 +1,15 @@
-package com.teknohole.wongtani
+package com.teknohole.serakarsa
 
 import android.app.Application
 import com.teknohole.core.common.di.ApplicationScope
 import com.teknohole.core.data.bootstrap.PushSyncBootstrap
-import com.teknohole.wongtani.notification.PushNotificationChannels
+import com.teknohole.serakarsa.notification.PushNotificationChannels
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import javax.inject.Inject
 
 @HiltAndroidApp
-class WongTaniApp : Application() {
+class SerakarsaApp : Application() {
 
     @Inject
     @ApplicationScope

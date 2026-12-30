@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.navigation
+package com.teknohole.serakarsa.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

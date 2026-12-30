@@ -24,7 +24,7 @@ info:
     '
   version: 0.1.0
 servers:
-- url: https://wongtani.teknohole.com
+- url: https://serakarsa.teknohole.com
   description: Production
 - url: http://localhost:8000
   description: Local development

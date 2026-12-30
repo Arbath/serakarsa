@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">WongTani</string>
+    <string name="app_name">Serakarsa</string>
 
     <!-- Notifikasi push -->
     <string name="notif_channel_system">Sistem</string>
@@ -8,7 +8,7 @@
     <string name="notif_channel_promo_desc">Penawaran dan promo terbaru</string>
     <string name="notif_channel_personal">Akun &amp; Pribadi</string>
     <string name="notif_channel_personal_desc">Aktivitas akun dan pesan pribadi Anda</string>
-    <string name="notif_default_title">WongTani</string>
+    <string name="notif_default_title">Serakarsa</string>
 
     <!-- Izin notifikasi -->
     <string name="notif_permission_title">Jangan lewatkan informasi penting</string>

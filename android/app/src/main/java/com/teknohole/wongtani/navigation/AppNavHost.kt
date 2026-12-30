@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.navigation
+package com.teknohole.serakarsa.navigation
 
 import android.Manifest
 import android.util.Log
@@ -57,10 +57,10 @@ import com.teknohole.feature.iot.presentation.device.IotDeviceDetailScreen
 import com.teknohole.feature.iot.presentation.device.IotDeviceDetailViewModel
 import com.teknohole.feature.iot.presentation.schedule.IotRelayScheduleFormScreen
 import com.teknohole.feature.notification.presentation.notification.NotificationScreen
-import com.teknohole.wongtani.notification.NotificationPermissionGate
-import com.teknohole.wongtani.notification.areNotificationsEnabled
-import com.teknohole.wongtani.notification.openAppNotificationSettings
-import com.teknohole.wongtani.ui.dashboard.MainDashboardScreen
+import com.teknohole.serakarsa.notification.NotificationPermissionGate
+import com.teknohole.serakarsa.notification.areNotificationsEnabled
+import com.teknohole.serakarsa.notification.openAppNotificationSettings
+import com.teknohole.serakarsa.ui.dashboard.MainDashboardScreen
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable

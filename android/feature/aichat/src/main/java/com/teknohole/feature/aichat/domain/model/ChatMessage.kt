@@ -25,7 +25,7 @@ fun createDummyChats(): List<ChatMessage> {
         // --- 2 Hari yang Lalu (18 Oktober 2026) ---
         ChatMessage(
             id = "1",
-            text = "Halo Farhan! Saya WongTani AI Assistant. Terhubung langsung dengan sistem IoT Smart Greenhouse #01.",
+            text = "Halo Farhan! Saya Sera. Terhubung langsung dengan sistem IoT Smart Greenhouse #01.",
             isUser = false,
             timestamp = toMillis(2026, 10, 18, 14, 20)
         ),

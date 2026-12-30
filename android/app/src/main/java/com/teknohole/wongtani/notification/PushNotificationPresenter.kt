@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.notification
+package com.teknohole.serakarsa.notification
 
 import android.app.PendingIntent
 import android.content.Context
@@ -8,9 +8,9 @@ import androidx.core.app.NotificationManagerCompat
 import com.teknohole.core.data.push.IncomingPushNotification
 import com.teknohole.core.domain.model.notification.AppNotification
 import com.teknohole.core.domain.model.notification.NotificationCategory
-import com.teknohole.wongtani.MainActivity
-import com.teknohole.wongtani.R
-import com.teknohole.wongtani.notification.PushNotificationIntent.EXTRA_FROM_NOTIFICATION
+import com.teknohole.serakarsa.MainActivity
+import com.teknohole.serakarsa.R
+import com.teknohole.serakarsa.notification.PushNotificationIntent.EXTRA_FROM_NOTIFICATION
 
 object PushNotificationPresenter {
 

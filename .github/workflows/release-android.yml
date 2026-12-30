@@ -86,7 +86,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           APK_DIR="android/app/build/outputs/apk/release"
           OUT_DIR="release"
-          APK_NAME="wongtani-${TAG}.apk"
+          APK_NAME="serakarsa-${TAG}.apk"
           FINAL_APK="${OUT_DIR}/${APK_NAME}"
 
           mkdir -p "${OUT_DIR}"
@@ -112,19 +112,19 @@ jobs:
                 "${ALIGNED_APK}"
             else
               echo "::warning::Release keystore secrets are not configured. Signing APK with a temporary self-signed keystore so users can install it."
-              export TEMP_KS_PASS="wongtani-temp-release"
+              export TEMP_KS_PASS="serakarsa-temp-release"
               keytool -genkeypair -v \
                 -keystore "${KEYSTORE_FILE}" \
-                -alias wongtani \
+                -alias serakarsa \
                 -keyalg RSA \
                 -keysize 2048 \
                 -validity 10000 \
                 -storepass "${TEMP_KS_PASS}" \
                 -keypass "${TEMP_KS_PASS}" \
-                -dname "CN=WongTani, OU=Mobile, O=WongTani, L=Bogor, ST=Jawa Barat, C=ID"
+                -dname "CN=Serakarsa, OU=Mobile, O=Serakarsa, L=Bogor, ST=Jawa Barat, C=ID"
               "${BUILD_TOOLS_DIR}/apksigner" sign \
                 --ks "${KEYSTORE_FILE}" \
-                --ks-key-alias wongtani \
+                --ks-key-alias serakarsa \
                 --ks-pass env:TEMP_KS_PASS \
                 --key-pass env:TEMP_KS_PASS \
                 --out "${FINAL_APK}" \
@@ -149,7 +149,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: WongTani Android ${{ github.ref_name }}
+          name: Serakarsa Android ${{ github.ref_name }}
           generate_release_notes: true
           files: |
             ${{ steps.package.outputs.apk_path }}

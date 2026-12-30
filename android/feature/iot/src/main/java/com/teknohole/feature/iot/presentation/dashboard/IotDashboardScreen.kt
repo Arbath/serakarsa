@@ -199,7 +199,7 @@ private fun IotDashboardUiState.IotDashboardContent(
                     exit = shrinkVertically() + fadeOut()
                 ) {
                     Text(
-                        "Kelola, pantau, dan atur seluruh perangkat cerdas IoT yang telah Anda beli dari WongTani dalam satu dasbor terpadu. Hubungkan sensor, kontrol aktuator, dan konfigurasi penjadwalan otomatis secara real-time.",
+                        "Kelola, pantau, dan atur seluruh perangkat cerdas IoT yang telah Anda beli dari Serakarsa dalam satu dasbor terpadu. Hubungkan sensor, kontrol aktuator, dan konfigurasi penjadwalan otomatis secara real-time.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.outline
                     )

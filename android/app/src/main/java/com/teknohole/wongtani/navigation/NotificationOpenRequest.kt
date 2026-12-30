@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.navigation
+package com.teknohole.serakarsa.navigation
 
 /**
  * Permintaan membuka layar dari notifikasi tray. [screen] berisi key `data.screen`

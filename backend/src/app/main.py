@@ -137,7 +137,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description=OPENAPI_DESCRIPTION,
         openapi_tags=OPENAPI_TAGS,
         servers=[
-            {"url": "https://wongtani.teknohole.com", "description": "Production"},
+            {"url": "https://serakarsa.teknohole.com", "description": "Production"},
             {"url": "http://localhost:8000", "description": "Local development"},
         ],
         lifespan=lifespan,

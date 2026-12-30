@@ -92,7 +92,7 @@ fun MyTeknoholeTopBar(
 private fun MyTeknoholeTopBarPreview() {
     MyTeknoholeTheme {
         MyTeknoholeTopBar(
-            title = "WongTani",
+            title = "Serakarsa",
             subtitle = "SUBTITLE",
             actionIcon = MaterialSymbolsNotifications,
             actionContentDescription = "Notifikasi"

@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.ui.dashboard
+package com.teknohole.serakarsa.ui.dashboard
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme

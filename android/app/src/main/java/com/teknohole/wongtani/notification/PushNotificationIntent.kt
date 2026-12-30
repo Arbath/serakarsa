@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.notification
+package com.teknohole.serakarsa.notification
 
 object PushNotificationIntent {
     /**

@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.di
+package com.teknohole.serakarsa.di
 
 import android.content.Context
 import com.teknohole.core.datastore.AuthPreferences

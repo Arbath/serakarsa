@@ -1,4 +1,4 @@
-package com.teknohole.wongtani.notification
+package com.teknohole.serakarsa.notification
 
 import android.content.ActivityNotFoundException
 import android.content.Context

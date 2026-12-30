@@ -11,13 +11,13 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.teknohole.wongtani"
+    namespace = "com.teknohole.serakarsa"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.teknohole.wongtani"
+        applicationId = "com.teknohole.serakarsa"
         minSdk = 28
         targetSdk = 37
         versionCode = 1
