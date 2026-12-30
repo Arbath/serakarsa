@@ -78,3 +78,7 @@ class UserModel(Base):
     )
 
     tokens = relationship("TokenModel", back_populates="user", cascade="all, delete-orphan")
+    notifications = relationship(
+        "NotificationModel", back_populates="user", cascade="all, delete-orphan"
+    )
+    devices = relationship("DeviceModel", back_populates="user", cascade="all, delete-orphan")

@@ -2,6 +2,7 @@
 .env
 *.env
 *.pem
+*firebase*.json
 
 # Virtual environments & caches
 .venv/
@@ -18,8 +19,7 @@ tests/
 .vscode/
 .claude/
 CLAUDE.md
-index.html
-*-openapi.yaml
+example-openapi.yaml
 
 # VCS & Docker metadata
 .git/

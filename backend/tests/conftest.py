@@ -7,6 +7,9 @@ from fastapi import FastAPI
 
 from app.config import Settings
 from app.dependencies import (
+    get_device_repository,
+    get_fcm_push,
+    get_notification_repository,
     get_otp_sender,
     get_otp_store,
     get_token_repository,
@@ -17,6 +20,11 @@ from app.main import create_app
 from app.models.enums import GenderUsers, RoleUsers, StatusUsers
 from app.utils.security import create_access_token, hash_password
 from app.utils.uuid import generate_uuid7
+from tests.fakes.notification import (
+    FakeDeviceRepository,
+    FakeFcmPushService,
+    FakeNotificationRepository,
+)
 from tests.fakes.otp import FakeOtpSender, FakeOtpStore
 from tests.fakes.repositories import FakeTokenRepository, FakeUserRepository
 
@@ -61,12 +69,30 @@ def otp_sender() -> FakeOtpSender:
 
 
 @pytest.fixture
+def notification_repo() -> FakeNotificationRepository:
+    return FakeNotificationRepository()
+
+
+@pytest.fixture
+def device_repo() -> FakeDeviceRepository:
+    return FakeDeviceRepository()
+
+
+@pytest.fixture
+def fcm_push() -> FakeFcmPushService:
+    return FakeFcmPushService()
+
+
+@pytest.fixture
 def app(
     test_settings: Settings,
     user_repo: FakeUserRepository,
     token_repo: FakeTokenRepository,
     otp_store: FakeOtpStore,
     otp_sender: FakeOtpSender,
+    notification_repo: FakeNotificationRepository,
+    device_repo: FakeDeviceRepository,
+    fcm_push: FakeFcmPushService,
 ) -> Iterator[FastAPI]:
     """Create a fresh FastAPI app wired to test fakes and clean overrides after each test."""
     application = create_app(settings=test_settings)
@@ -74,6 +100,9 @@ def app(
     application.dependency_overrides[get_token_repository] = lambda: token_repo
     application.dependency_overrides[get_otp_store] = lambda: otp_store
     application.dependency_overrides[get_otp_sender] = lambda: otp_sender
+    application.dependency_overrides[get_notification_repository] = lambda: notification_repo
+    application.dependency_overrides[get_device_repository] = lambda: device_repo
+    application.dependency_overrides[get_fcm_push] = lambda: fcm_push
     try:
         yield application
     finally:

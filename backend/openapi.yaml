@@ -1,8 +1,9 @@
 openapi: 3.1.0
 info:
-  title: AgroAgent Greenhouse API
-  description: 'Monolithic REST API for **AgroAgent Greenhouse** — currently documenting the Health, Authentication
-    (register, login, Redis-backed OTP, refresh token rotation, password reset), and User Management endpoints.
+  title: AgroAgent
+  description: 'Monolithic REST API for **AgroAgent Greenhouse** — documenting Health, Authentication
+    (register, login, Redis-backed OTP, refresh token rotation, password reset), User Management, In-App
+    & Google FCM Push Notifications, and Registered FCM Devices.
 
 
     **Authentication**
@@ -23,6 +24,8 @@ info:
     '
   version: 0.1.0
 servers:
+- url: https://wongtani.teknohole.com
+  description: Production
 - url: http://localhost:8000
   description: Local development
 paths:
@@ -330,6 +333,498 @@ paths:
                 $ref: '#/components/schemas/WebResponse_NoneType_'
         '422':
           description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/user/notifications:
+    get:
+      tags:
+      - Notification
+      summary: List the current user's notifications
+      description: 'Returns the authenticated user''s notifications newest first.
+
+
+        **Automatic system notifications (also pushed via Google FCM to all registered devices):**
+
+        - `login_alert`: active user login (`data.event_at`)
+
+        - `password_reset`: password reset via OTP or admin (`data.event_at`, `data.source`)
+
+
+        Custom/broadcast notifications may use any `type` (e.g. `promo`).'
+      operationId: list_notifications_handler_api_user_notifications_get
+      responses:
+        '200':
+          description: User notifications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_Notification__'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Notification
+      summary: Broadcast a notification to an FCM topic (admin only)
+      description: Requires `admin` role. Sends a push notification to the specified FCM `topic` using
+        Google's Firebase Admin SDK (`token` is ignored) and persists the notification in every user's
+        history.
+      operationId: broadcast_topic_notification_handler_api_user_notifications_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FcmMessage'
+        required: true
+      responses:
+        '201':
+          description: Notification broadcast sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_str_'
+        '400':
+          description: Missing required `topic` field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/user/notifications/read-all:
+    patch:
+      tags:
+      - Notification
+      summary: Mark all notifications as read
+      description: Marks every unread notification of the authenticated user as read.
+      operationId: mark_all_notifications_read_handler_api_user_notifications_read_all_patch
+      responses:
+        '200':
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/user/notification/{notif_id}:
+    get:
+      tags:
+      - Notification
+      summary: Get a notification
+      description: Only the owner can view the notification. Viewing marks it as read.
+      operationId: get_notification_handler_api_user_notification__notif_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: notif_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Notif Id
+      responses:
+        '200':
+          description: Notification detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_Notification_'
+        '400':
+          description: Invalid `notif_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Cannot view another user's notification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Notification not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    delete:
+      tags:
+      - Notification
+      summary: Delete a notification (owner only)
+      description: Deletes the notification if it belongs to the authenticated user.
+      operationId: delete_notification_handler_api_user_notification__notif_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: notif_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Notif Id
+      responses:
+        '200':
+          description: Deleted notification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_Notification_'
+        '400':
+          description: Invalid `notif_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Only the notification owner can delete it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Notification not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/user/notification/{notif_id}/read:
+    patch:
+      tags:
+      - Notification
+      summary: Mark a notification as read
+      description: Marks a single notification as read if it belongs to the authenticated user.
+      operationId: mark_notification_read_handler_api_user_notification__notif_id__read_patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: notif_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Notif Id
+      responses:
+        '200':
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_Notification_'
+        '400':
+          description: Invalid `notif_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Cannot modify another user's notification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Notification not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/user/{user_id}/notification:
+    post:
+      tags:
+      - Notification
+      summary: Create a notification for a user (admin only)
+      description: Requires `admin` role. Persists the notification for the target user and pushes it
+        via Google FCM to the explicit `token` or all registered devices of that user.
+      operationId: create_user_notification_handler_api_user__user_id__notification_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FcmMessage'
+      responses:
+        '201':
+          description: Notification created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_Notification_'
+        '400':
+          description: Invalid `user_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/user/devices:
+    get:
+      tags:
+      - Device
+      summary: List the current user's devices
+      description: Returns all FCM devices registered by the authenticated user.
+      operationId: list_devices_handler_api_user_devices_get
+      responses:
+        '200':
+          description: User devices
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_DeviceUser__'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Device
+      summary: Register a device
+      description: Registers an FCM token for the current user. If the same `fcm_token` already exists,
+        it is reassigned to the current user and its metadata is updated.
+      operationId: register_device_handler_api_user_devices_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeviceUser'
+        required: true
+      responses:
+        '201':
+          description: Device registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceUser_'
+        '400':
+          description: User ID not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/user/device/{device_id}:
+    get:
+      tags:
+      - Device
+      summary: Get a device
+      description: Only the owner can view the device.
+      operationId: get_device_handler_api_user_device__device_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: Device detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceUser_'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Cannot view another user's device
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    delete:
+      tags:
+      - Device
+      summary: Delete a device
+      description: Only the owner can delete the device.
+      operationId: delete_device_handler_api_user_device__device_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: Deleted device
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceUser_'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Cannot delete another user's device
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
           content:
             application/json:
               schema:
@@ -703,6 +1198,116 @@ paths:
                 $ref: '#/components/schemas/WebResponse_NoneType_'
 components:
   schemas:
+    AndroidConfig:
+      properties:
+        priority:
+          $ref: '#/components/schemas/AndroidPriority'
+        ttl:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ttl
+          examples:
+          - 3600s
+        notification:
+          anyOf:
+          - $ref: '#/components/schemas/AndroidNotificationConfig'
+          - type: 'null'
+      type: object
+      required:
+      - priority
+      title: AndroidConfig
+      description: Android-specific FCM delivery configuration.
+    AndroidNotificationConfig:
+      properties:
+        channel_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Channel Id
+        sound:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sound
+        tag:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tag
+      type: object
+      title: AndroidNotificationConfig
+      description: Android-specific FCM notification options.
+    AndroidPriority:
+      type: string
+      enum:
+      - high
+      - normal
+      title: AndroidPriority
+      description: FCM Android message priority.
+    CreateDeviceUser:
+      properties:
+        name:
+          type: string
+          maxLength: 150
+          minLength: 1
+          title: Name
+          examples:
+          - Pixel 8
+        fcm_token:
+          type: string
+          maxLength: 512
+          minLength: 1
+          title: Fcm Token
+          examples:
+          - eXaMpLeFcMtOkEn...
+        platform:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Platform
+          examples:
+          - Android
+      type: object
+      required:
+      - name
+      - fcm_token
+      - platform
+      title: CreateDeviceUser
+      description: Request payload for registering or updating a user's FCM device.
+    DeviceUser:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        name:
+          type: string
+          title: Name
+        fcm_token:
+          type: string
+          title: Fcm Token
+        platform:
+          type: string
+          title: Platform
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - user_id
+      - name
+      - fcm_token
+      - platform
+      - updated_at
+      title: DeviceUser
+      description: Registered FCM device belonging to a user.
     EventOtp:
       type: string
       enum:
@@ -710,6 +1315,83 @@ components:
       - RESET_PASSWORD
       title: EventOtp
       description: Supported OTP flow events.
+    FcmMessage:
+      properties:
+        type:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Type
+          examples:
+          - promo
+        topic:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Topic
+        token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Token
+        notification:
+          $ref: '#/components/schemas/FcmNotification'
+        data:
+          anyOf:
+          - additionalProperties:
+              type: string
+            type: object
+          - type: 'null'
+          title: Data
+          description: Data tambahan untuk client. Field `type` selalu ditambahkan oleh server dengan
+            nilai yang sama seperti `type` pada body.
+          examples:
+          - screen: promo-detail
+            type: promo
+        android:
+          anyOf:
+          - $ref: '#/components/schemas/AndroidConfig'
+          - type: 'null'
+      type: object
+      required:
+      - type
+      - notification
+      title: FcmMessage
+      description: Request payload for creating or broadcasting an FCM notification.
+    FcmNotification:
+      properties:
+        type:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Type
+          examples:
+          - promo
+        title:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Title
+          examples:
+          - Promo spesial
+        body:
+          type: string
+          minLength: 1
+          title: Body
+          examples:
+          - Dapatkan diskon 20% hari ini!
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
+      type: object
+      required:
+      - type
+      - title
+      - body
+      title: FcmNotification
+      description: Notification display content sent via FCM and persisted in-app.
     GenderUsers:
       type: string
       enum:
@@ -790,6 +1472,60 @@ components:
       - user
       title: LoginResInactive
       description: Response payload when an inactive user attempts to log in.
+    Notification:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        type:
+          type: string
+          title: Type
+          description: 'Jenis notifikasi (juga dikirim pada `data.type` di FCM). Tipe sistem: `login_alert`,
+            `password_reset`; tipe broadcast/custom: mis. `promo`.'
+          examples:
+          - login_alert
+        title:
+          type: string
+          title: Title
+        body:
+          type: string
+          title: Body
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
+        data:
+          anyOf:
+          - additionalProperties:
+              type: string
+            type: object
+          - type: 'null'
+          title: Data
+          description: Key-value string tambahan untuk routing/aksi di client. Selalu menyertakan `type`.
+        is_read:
+          type: boolean
+          title: Is Read
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - user_id
+      - type
+      - title
+      - body
+      - is_read
+      - created_at
+      title: Notification
+      description: In-app and FCM push notification representation.
     OtpReq:
       properties:
         event:
@@ -1270,6 +2006,53 @@ components:
       - is_valid
       title: VerifyOtpRes
       description: Result of a non-consuming OTP verification.
+    WebResponse_DeviceUser_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/DeviceUser'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[DeviceUser]
     WebResponse_LoginResInactive_:
       properties:
         success:
@@ -1410,6 +2193,53 @@ components:
       - path
       - timestamp
       title: WebResponse[NoneType]
+    WebResponse_Notification_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/Notification'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[Notification]
     WebResponse_OtpRes_:
       properties:
         success:
@@ -1645,6 +2475,106 @@ components:
       - path
       - timestamp
       title: WebResponse[VerifyOtpRes]
+    WebResponse_list_DeviceUser__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/DeviceUser'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[DeviceUser]]
+    WebResponse_list_Notification__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/Notification'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[Notification]]
     WebResponse_list_User__:
       properties:
         success:
@@ -1695,6 +2625,54 @@ components:
       - path
       - timestamp
       title: WebResponse[list[User]]
+    WebResponse_str_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[str]
   securitySchemes:
     bearerAuth:
       type: http
@@ -1708,3 +2686,7 @@ tags:
   description: Register, login, Redis OTP, refresh token rotation, and reset password
 - name: User
   description: Authenticated user profile and admin user management
+- name: Notification
+  description: User in-app notifications and Google FCM push broadcasts
+- name: Device
+  description: User FCM device token registration and management

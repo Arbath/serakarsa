@@ -1,5 +1,6 @@
 *.env
 *.pem
+*firebase*.json
 .vscode/
 .claude/
 .venv/

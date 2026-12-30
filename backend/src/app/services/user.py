@@ -3,6 +3,7 @@ from uuid import UUID
 
 from app.domain.entities import UserRecord
 from app.domain.exceptions import BadRequestError, NotFoundError
+from app.domain.notification import NotificationServiceProtocol
 from app.domain.repositories import TokenRepositoryProtocol, UserRepositoryProtocol
 from app.models.enums import ResponseCode
 from app.models.user import UpdateUserReq, User, UserReq, UserRes, UserUpdate
@@ -44,9 +45,11 @@ class UserService:
         *,
         user_repo: UserRepositoryProtocol,
         token_repo: TokenRepositoryProtocol,
+        notification_service: NotificationServiceProtocol | None = None,
     ) -> None:
         self._user_repo = user_repo
         self._token_repo = token_repo
+        self._notification_service = notification_service
 
     async def get_profile(self, user_id: UUID) -> UserRes:
         user = await self._user_repo.find_by_id(user_id)
@@ -175,4 +178,13 @@ class UserService:
         user.updated_at = now
         updated = await self._user_repo.update(user)
         await self._token_repo.revoke_all_for_user(updated.id, now)
+        if self._notification_service is not None:
+            event_at = now.isoformat().replace("+00:00", "Z")
+            await self._notification_service.send_system_notification(
+                user_id=updated.id,
+                notif_type="password_reset",
+                title="Password Direset oleh Admin",
+                body="Password akun Anda telah direset oleh administrator.",
+                data={"event_at": event_at, "source": "admin"},
+            )
         return _to_user(updated)

@@ -9,6 +9,7 @@ from app.domain.exceptions import (
     NotFoundError,
     UnauthorizedError,
 )
+from app.domain.notification import NotificationServiceProtocol
 from app.domain.otp import OtpSenderProtocol, OtpStoreProtocol
 from app.domain.repositories import TokenRepositoryProtocol, UserRepositoryProtocol
 from app.models.auth import (
@@ -85,12 +86,14 @@ class AuthService:
         token_repo: TokenRepositoryProtocol,
         otp_store: OtpStoreProtocol,
         otp_sender: OtpSenderProtocol,
+        notification_service: NotificationServiceProtocol | None = None,
     ) -> None:
         self._settings = settings
         self._user_repo = user_repo
         self._token_repo = token_repo
         self._otp_store = otp_store
         self._otp_sender = otp_sender
+        self._notification_service = notification_service
 
     async def _issue_session_tokens(self, user: UserRecord) -> LoginRes:
         access_token = create_access_token(
@@ -218,7 +221,17 @@ class AuthService:
                 user=_to_user_inactive(user),
             )
 
-        return await self._issue_session_tokens(user)
+        result = await self._issue_session_tokens(user)
+        if self._notification_service is not None:
+            event_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+            await self._notification_service.send_system_notification(
+                user_id=user.id,
+                notif_type="login_alert",
+                title="Login Baru Terdeteksi",
+                body="Akun Anda baru saja berhasil login.",
+                data={"event_at": event_at},
+            )
+        return result
 
     async def logout(self, payload: RefreshTokenReq, actor: AuthenticatedUser) -> None:
         claims = decode_jwt_token(
@@ -257,7 +270,17 @@ class AuthService:
             raise UnauthorizedError("This account is not active!")
 
         await self._token_repo.revoke(stored.id, now)
-        return await self._issue_session_tokens(user)
+        result = await self._issue_session_tokens(user)
+        if self._notification_service is not None:
+            event_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+            await self._notification_service.send_system_notification(
+                user_id=user.id,
+                notif_type="login_alert",
+                title="Login Baru Terdeteksi",
+                body="Akun Anda baru saja berhasil login.",
+                data={"event_at": event_at},
+            )
+        return result
 
     async def reset_password_verify(self, payload: ResetPassword) -> LoginRes:
         if payload.new_password != payload.verify_password:
@@ -292,7 +315,17 @@ class AuthService:
         user.updated_at = now
         updated = await self._user_repo.update(user)
         await self._token_repo.revoke_all_for_user(updated.id, now)
-        return await self._issue_session_tokens(updated)
+        login_res = await self._issue_session_tokens(updated)
+        if self._notification_service is not None:
+            event_at = now.isoformat().replace("+00:00", "Z")
+            await self._notification_service.send_system_notification(
+                user_id=updated.id,
+                notif_type="password_reset",
+                title="Password Berhasil Direset",
+                body="Password akun Anda telah diperbarui melalui verifikasi OTP.",
+                data={"event_at": event_at, "source": "self_service"},
+            )
+        return login_res
 
     async def request_otp(self, payload: OtpReq) -> OtpRes:
         normalized_email = str(payload.email).lower()

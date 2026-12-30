@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator
 from typing import Annotated
 
+import firebase_admin
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
@@ -8,17 +9,29 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import Settings, get_settings
 from app.domain.auth import AuthServiceProtocol
+from app.domain.device import DeviceServiceProtocol
 from app.domain.exceptions import ForbiddenError, UnauthorizedError
 from app.domain.health import HealthServiceProtocol
+from app.domain.notification import FcmPushProtocol, NotificationServiceProtocol
 from app.domain.otp import OtpSenderProtocol, OtpStoreProtocol
-from app.domain.repositories import TokenRepositoryProtocol, UserRepositoryProtocol
+from app.domain.repositories import (
+    DeviceRepositoryProtocol,
+    NotificationRepositoryProtocol,
+    TokenRepositoryProtocol,
+    UserRepositoryProtocol,
+)
 from app.domain.user import UserServiceProtocol
 from app.models.auth import AuthenticatedUser
 from app.models.enums import RoleUsers
 from app.services.auth import AuthService
+from app.services.device import DeviceService
+from app.services.fcm_push import GoogleFcmPushService
 from app.services.health import HealthService
+from app.services.notification import NotificationService
 from app.services.otp_sender import SmtpOtpSender
 from app.services.otp_store import RedisOtpStore
+from app.services.repositories.device_repository import SQLAlchemyDeviceRepository
+from app.services.repositories.notification_repository import SQLAlchemyNotificationRepository
 from app.services.repositories.token_repository import SQLAlchemyTokenRepository
 from app.services.repositories.user_repository import SQLAlchemyUserRepository
 from app.services.user import UserService
@@ -53,6 +66,12 @@ def get_redis_client(request: Request) -> Redis:
     return redis_client
 
 
+def get_firebase_app(request: Request) -> firebase_admin.App | None:
+    """Provide the optional Firebase Admin app initialized in lifespan."""
+    app_instance: firebase_admin.App | None = getattr(request.app.state, "firebase_app", None)
+    return app_instance
+
+
 def get_user_repository(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> UserRepositoryProtocol:
@@ -65,6 +84,20 @@ def get_token_repository(
 ) -> TokenRepositoryProtocol:
     """Provide the SQLAlchemy token repository."""
     return SQLAlchemyTokenRepository(session=session)
+
+
+def get_notification_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> NotificationRepositoryProtocol:
+    """Provide the SQLAlchemy notification repository."""
+    return SQLAlchemyNotificationRepository(session=session)
+
+
+def get_device_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DeviceRepositoryProtocol:
+    """Provide the SQLAlchemy device repository."""
+    return SQLAlchemyDeviceRepository(session=session)
 
 
 def get_otp_store(
@@ -81,11 +114,43 @@ def get_otp_sender(
     return SmtpOtpSender(settings=settings)
 
 
+def get_fcm_push(
+    firebase_app: Annotated[firebase_admin.App | None, Depends(get_firebase_app)],
+) -> FcmPushProtocol:
+    """Provide the Google FCM push dispatcher."""
+    return GoogleFcmPushService(firebase_app=firebase_app)
+
+
 def get_health_service(
     settings: Annotated[Settings, Depends(get_app_settings)],
 ) -> HealthServiceProtocol:
     """Provide the concrete health service implementation."""
     return HealthService(settings=settings)
+
+
+def get_notification_service(
+    notification_repo: Annotated[
+        NotificationRepositoryProtocol, Depends(get_notification_repository)
+    ],
+    device_repo: Annotated[DeviceRepositoryProtocol, Depends(get_device_repository)],
+    user_repo: Annotated[UserRepositoryProtocol, Depends(get_user_repository)],
+    fcm_push: Annotated[FcmPushProtocol, Depends(get_fcm_push)],
+) -> NotificationServiceProtocol:
+    """Provide the concrete notification service implementation."""
+    return NotificationService(
+        notification_repo=notification_repo,
+        device_repo=device_repo,
+        user_repo=user_repo,
+        fcm_push=fcm_push,
+    )
+
+
+def get_device_service(
+    device_repo: Annotated[DeviceRepositoryProtocol, Depends(get_device_repository)],
+    user_repo: Annotated[UserRepositoryProtocol, Depends(get_user_repository)],
+) -> DeviceServiceProtocol:
+    """Provide the concrete device service implementation."""
+    return DeviceService(device_repo=device_repo, user_repo=user_repo)
 
 
 def get_auth_service(
@@ -94,6 +159,7 @@ def get_auth_service(
     token_repo: Annotated[TokenRepositoryProtocol, Depends(get_token_repository)],
     otp_store: Annotated[OtpStoreProtocol, Depends(get_otp_store)],
     otp_sender: Annotated[OtpSenderProtocol, Depends(get_otp_sender)],
+    notification_service: Annotated[NotificationServiceProtocol, Depends(get_notification_service)],
 ) -> AuthServiceProtocol:
     """Provide the concrete auth service implementation."""
     return AuthService(
@@ -102,15 +168,21 @@ def get_auth_service(
         token_repo=token_repo,
         otp_store=otp_store,
         otp_sender=otp_sender,
+        notification_service=notification_service,
     )
 
 
 def get_user_service(
     user_repo: Annotated[UserRepositoryProtocol, Depends(get_user_repository)],
     token_repo: Annotated[TokenRepositoryProtocol, Depends(get_token_repository)],
+    notification_service: Annotated[NotificationServiceProtocol, Depends(get_notification_service)],
 ) -> UserServiceProtocol:
     """Provide the concrete user service implementation."""
-    return UserService(user_repo=user_repo, token_repo=token_repo)
+    return UserService(
+        user_repo=user_repo,
+        token_repo=token_repo,
+        notification_service=notification_service,
+    )
 
 
 bearer_scheme = HTTPBearer(

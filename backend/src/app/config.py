@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     smtp_from_email: str = "noreply@agroagent.local"
     smtp_use_tls: bool = True
 
+    firebase_credentials_path: str = ""
+    firebase_credentials_json: str = ""
+
     deepseek_api_key: str = ""
     deepseek_model: str = "DeepSeek-V4.1-Flash-1214"
     deepseek_base_url: str = "https://api.deepseek.com/v1"

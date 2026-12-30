@@ -31,6 +31,13 @@ class EventOtp(StrEnum):
     RESET_PASSWORD = "RESET_PASSWORD"
 
 
+class AndroidPriority(StrEnum):
+    """FCM Android message priority."""
+
+    HIGH = "high"
+    NORMAL = "normal"
+
+
 class ResponseCode(StrEnum):
     """Machine-readable status and error codes defined in OpenAPI."""
 

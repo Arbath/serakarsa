@@ -34,3 +34,30 @@ class TokenRecord:
     expires_at: datetime
     revoked_at: datetime | None
     created_at: datetime
+
+
+@dataclass(slots=True)
+class NotificationRecord:
+    """Domain entity representing a persisted user notification."""
+
+    id: UUID
+    user_id: UUID
+    type: str
+    title: str
+    body: str
+    image_url: str | None
+    data: dict[str, str] | None
+    is_read: bool
+    created_at: datetime
+
+
+@dataclass(slots=True)
+class DeviceRecord:
+    """Domain entity representing a user's registered FCM device."""
+
+    id: UUID
+    user_id: UUID
+    name: str
+    fcm_token: str
+    platform: str
+    updated_at: datetime

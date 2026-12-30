@@ -16,14 +16,15 @@ from app.database import create_db_engine, create_session_factory
 from app.domain.exceptions import AppError
 from app.models.enums import ResponseCode
 from app.routes.api import api_router
+from app.services.fcm_push import init_firebase_app
 from app.utils.response import build_response, format_validation_errors
 
 logger = logging.getLogger(__name__)
 
 OPENAPI_DESCRIPTION = """\
-Monolithic REST API for **AgroAgent Greenhouse** — currently documenting the Health, \
-Authentication (register, login, Redis-backed OTP, refresh token rotation, password reset), \
-and User Management endpoints.
+Monolithic REST API for **AgroAgent Greenhouse** — documenting Health, Authentication \
+(register, login, Redis-backed OTP, refresh token rotation, password reset), User Management, \
+In-App & Google FCM Push Notifications, and Registered FCM Devices.
 
 **Authentication**
 
@@ -44,6 +45,11 @@ OPENAPI_TAGS = [
         "description": "Register, login, Redis OTP, refresh token rotation, and reset password",
     },
     {"name": "User", "description": "Authenticated user profile and admin user management"},
+    {
+        "name": "Notification",
+        "description": "User in-app notifications and Google FCM push broadcasts",
+    },
+    {"name": "Device", "description": "User FCM device token registration and management"},
 ]
 
 
@@ -67,6 +73,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.redis = redis_client
     else:
         app.state.redis = None
+
+    app.state.firebase_app = init_firebase_app(settings)
 
     try:
         yield
@@ -129,6 +137,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description=OPENAPI_DESCRIPTION,
         openapi_tags=OPENAPI_TAGS,
         servers=[
+            {"url": "https://wongtani.teknohole.com", "description": "Production"},
             {"url": "http://localhost:8000", "description": "Local development"},
         ],
         lifespan=lifespan,
