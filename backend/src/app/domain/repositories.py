@@ -1,0 +1,33 @@
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID
+
+from app.domain.entities import TokenRecord, UserRecord
+
+
+class UserRepositoryProtocol(Protocol):
+    """Persistence contract for user records."""
+
+    async def find_by_id(self, user_id: UUID) -> UserRecord | None: ...
+
+    async def find_by_email(self, email: str) -> UserRecord | None: ...
+
+    async def list_all(self) -> list[UserRecord]: ...
+
+    async def create(self, user: UserRecord) -> UserRecord: ...
+
+    async def update(self, user: UserRecord) -> UserRecord: ...
+
+    async def delete(self, user_id: UUID) -> UserRecord | None: ...
+
+
+class TokenRepositoryProtocol(Protocol):
+    """Persistence contract for refresh token records."""
+
+    async def create(self, token: TokenRecord) -> TokenRecord: ...
+
+    async def find_by_token_hash(self, token_hash: str) -> TokenRecord | None: ...
+
+    async def revoke(self, token_id: UUID, revoked_at: datetime) -> None: ...
+
+    async def revoke_all_for_user(self, user_id: UUID, revoked_at: datetime) -> None: ...

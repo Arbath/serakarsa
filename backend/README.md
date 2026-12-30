@@ -77,25 +77,26 @@ IOT_API_KEY=kunci_otentikasi_perangkat_iot
    ```bash
    cd backend
    ```
-2. Buat dan aktifkan *virtual environment*:
+2. Buat dan aktifkan *virtual environment* (Python 3.13):
    ```bash
-   python -m venv venv
+   python3.13 -m venv .venv
    # Linux/macOS
-   source venv/bin/activate
+   source .venv/bin/activate
    # Windows
-   venv\Scripts\activate
+   .venv\Scripts\activate
    ```
-3. Pasang seluruh *dependency*:
+3. Pasang paket proyek dan seluruh *dependency* (termasuk *dev tools* untuk pengujian):
    ```bash
-   pip install -r requirements.txt
+   pip install -e ".[dev]"
    ```
-4. Buat database PostgreSQL (mis. `agroagent`), lalu siapkan konfigurasi environment dan sesuaikan `DATABASE_URL`, `DEEPSEEK_API_KEY`, serta `SECRET_KEY`:
+4. Buat database PostgreSQL (mis. `agroagent`) dan pastikan Redis aktif, lalu siapkan konfigurasi environment serta jalankan migrasi database:
    ```bash
    cp .env.example .env
+   alembic upgrade head
    ```
 5. Jalankan server pengembangan FastAPI dengan Uvicorn:
    ```bash
-   uvicorn main:app --reload --host 0.0.0.0 --port 8000
+   python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
 ---

@@ -1,0 +1,1 @@
+"""AgroAgent FastAPI backend package."""

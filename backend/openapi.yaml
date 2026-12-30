@@ -1,0 +1,1710 @@
+openapi: 3.1.0
+info:
+  title: AgroAgent Greenhouse API
+  description: 'Monolithic REST API for **AgroAgent Greenhouse** — currently documenting the Health, Authentication
+    (register, login, Redis-backed OTP, refresh token rotation, password reset), and User Management endpoints.
+
+
+    **Authentication**
+
+
+    - **Bearer JWT (`HS256`)** — send `Authorization: Bearer <access_token>` on protected endpoints.
+
+    - Admin endpoints additionally require the `admin` role in the JWT claims.
+
+
+    **Response envelope**
+
+
+    All `/api/*` JSON responses (success and error, including `422` validation errors) share the `WebResponse`
+    envelope containing `success`, `status`, `code`, `message`, `path`, `timestamp`, `errors`, `meta`,
+    and `data`.
+
+    '
+  version: 0.1.0
+servers:
+- url: http://localhost:8000
+  description: Local development
+paths:
+  /health:
+    get:
+      tags:
+      - Health
+      summary: Health check
+      description: Handle HTTP health check requests.
+      operationId: health_check_handler_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Register a new user
+      description: Creates an inactive user and dispatches a 6-digit OTP stored in Redis (TTL 5 minutes).
+        Complete registration with `POST /api/auth/register/verify`.
+      operationId: register_handler_api_auth_register_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterReq'
+        required: true
+      responses:
+        '202':
+          description: Accepted — OTP dispatched
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_RegisterRes_'
+        '400':
+          description: Password mismatch or email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/auth/register/verify:
+    post:
+      tags:
+      - Auth
+      summary: Verify registration OTP
+      description: Atomically consumes the registration OTP, activates the user, and returns HS256 access
+        and refresh tokens.
+      operationId: register_verify_handler_api_auth_register_verify_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterVerify'
+        required: true
+      responses:
+        '200':
+          description: Registration completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_LoginRes_'
+        '400':
+          description: Invalid or expired OTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Account already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Login
+      description: Authenticates with email and password. Returns `200` with tokens for active users,
+        or `202` with `registration_id` when registration is not yet verified.
+      operationId: login_handler_api_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginReq'
+        required: true
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_LoginRes_'
+        '202':
+          description: Registration not completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_LoginResInactive_'
+        '401':
+          description: Invalid credentials or banned account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Logout
+      description: Revokes the supplied refresh token for the authenticated user.
+      operationId: logout_handler_api_auth_logout_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenReq'
+        required: true
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing/invalid Bearer token or invalid refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Refresh tokens
+      description: 'Rotates a valid refresh token: revokes the old token and returns a new access and
+        refresh token pair.'
+      operationId: refresh_handler_api_auth_refresh_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenReq'
+        required: true
+      responses:
+        '200':
+          description: Tokens refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_LoginRes_'
+        '401':
+          description: Invalid, expired, or revoked refresh token, or inactive/banned account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/auth/reset-password/verify:
+    post:
+      tags:
+      - Auth
+      summary: Reset password with OTP
+      description: Validates password confirmation and atomically consumes the `RESET_PASSWORD` OTP, updates
+        the password, revokes existing refresh tokens, and returns new tokens.
+      operationId: reset_password_verify_handler_api_auth_reset_password_verify_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+        required: true
+      responses:
+        '200':
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_LoginRes_'
+        '400':
+          description: Invalid or expired OTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Password mismatch or inactive/banned account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/auth/otp:
+    post:
+      tags:
+      - Auth
+      summary: Request an OTP
+      description: Generates and dispatches a 6-digit OTP stored in Redis (TTL 5 minutes) with per-email
+        rate limiting.
+      operationId: request_otp_handler_api_auth_otp_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpReq'
+        required: true
+      responses:
+        '200':
+          description: OTP request accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_OtpRes_'
+        '400':
+          description: Rate limited (`TO_MANY_ATTEMPTS`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/auth/otp/verify:
+    post:
+      tags:
+      - Auth
+      summary: Verify an OTP
+      description: Validates an OTP without consuming it.
+      operationId: verify_otp_handler_api_auth_otp_verify_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOtpReq'
+        required: true
+      responses:
+        '200':
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_VerifyOtpRes_'
+        '400':
+          description: Missing `registration_id` for `REGISTRATION_NEW_USER` event
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/user/me:
+    get:
+      tags:
+      - User
+      summary: Get the current user's profile
+      description: Returns the profile of the authenticated user.
+      operationId: get_me_handler_api_user_me_get
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_UserRes_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - User
+      summary: Update the current user's profile
+      description: Partially updates the authenticated user's profile. Omitted fields remain unchanged.
+      operationId: update_me_handler_api_user_me_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserReq'
+        required: true
+      responses:
+        '200':
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_UserRes_'
+        '400':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/user:
+    get:
+      tags:
+      - User
+      summary: List all users (admin only)
+      description: Returns all users ordered by creation time descending. Requires `admin` role.
+      operationId: list_users_handler_api_user_get
+      responses:
+        '200':
+          description: List of all users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_User__'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - User
+      summary: Create a user (admin only)
+      description: Creates a user with an initial password equal to their email. Requires `admin` role.
+      operationId: create_user_handler_api_user_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserReq'
+        required: true
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_User_'
+        '400':
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/user/{user_id}:
+    get:
+      tags:
+      - User
+      summary: Get a user by ID (admin only)
+      description: Retrieves a single user by UUID. Requires `admin` role.
+      operationId: get_user_by_id_handler_api_user__user_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_User_'
+        '400':
+          description: Invalid `user_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    patch:
+      tags:
+      - User
+      summary: Update a user (admin only)
+      description: Updates a user by UUID. Requires `admin` role.
+      operationId: update_user_handler_api_user__user_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_User_'
+        '400':
+          description: Invalid UUID or email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    delete:
+      tags:
+      - User
+      summary: Delete a user (admin only)
+      description: Deletes a user by UUID and returns the deleted user summary. Requires `admin` role.
+      operationId: delete_user_handler_api_user__user_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      responses:
+        '200':
+          description: Deleted user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_User_'
+        '400':
+          description: Invalid `user_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/user/{user_id}/reset-password:
+    post:
+      tags:
+      - User
+      summary: Reset a user's password (admin only)
+      description: Resets the user's password to their email address and revokes active refresh tokens.
+        Requires `admin` role.
+      operationId: reset_user_password_handler_api_user__user_id__reset_password_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      responses:
+        '200':
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_User_'
+        '400':
+          description: Invalid `user_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+components:
+  schemas:
+    EventOtp:
+      type: string
+      enum:
+      - REGISTRATION_NEW_USER
+      - RESET_PASSWORD
+      title: EventOtp
+      description: Supported OTP flow events.
+    GenderUsers:
+      type: string
+      enum:
+      - male
+      - female
+      title: GenderUsers
+      description: User gender values.
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        app_name:
+          type: string
+          title: App Name
+        environment:
+          type: string
+          title: Environment
+      type: object
+      required:
+      - status
+      - app_name
+      - environment
+      title: HealthResponse
+      description: Response payload for the health check endpoint.
+    LoginReq:
+      properties:
+        identifier:
+          type: string
+          format: email
+          title: Identifier
+        password:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Password
+      type: object
+      required:
+      - identifier
+      - password
+      title: LoginReq
+      description: Request payload for email/password login.
+    LoginRes:
+      properties:
+        access_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Access Token
+        refresh_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Refresh Token
+        user:
+          $ref: '#/components/schemas/User'
+      type: object
+      required:
+      - user
+      title: LoginRes
+      description: Authenticated session payload for an active user.
+    LoginResInactive:
+      properties:
+        access_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Access Token
+        refresh_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Refresh Token
+        user:
+          $ref: '#/components/schemas/UserInactive'
+      type: object
+      required:
+      - user
+      title: LoginResInactive
+      description: Response payload when an inactive user attempts to log in.
+    OtpReq:
+      properties:
+        event:
+          $ref: '#/components/schemas/EventOtp'
+        email:
+          type: string
+          format: email
+          title: Email
+      type: object
+      required:
+      - event
+      - email
+      title: OtpReq
+      description: Request payload to trigger an OTP email.
+    OtpRes:
+      properties:
+        event:
+          $ref: '#/components/schemas/EventOtp'
+        send_to:
+          type: string
+          format: email
+          title: Send To
+      type: object
+      required:
+      - event
+      - send_to
+      title: OtpRes
+      description: Response payload acknowledging an OTP dispatch.
+    PaginationMeta:
+      properties:
+        current_page:
+          type: integer
+          title: Current Page
+        limit_page:
+          type: integer
+          title: Limit Page
+        total_items:
+          type: integer
+          title: Total Items
+        total_pages:
+          type: integer
+          title: Total Pages
+      type: object
+      required:
+      - current_page
+      - limit_page
+      - total_items
+      - total_pages
+      title: PaginationMeta
+      description: Pagination metadata returned on paginated list responses.
+    RefreshTokenReq:
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+          title: Refresh Token
+      type: object
+      required:
+      - refresh_token
+      title: RefreshTokenReq
+      description: Request payload carrying a refresh token for logout or rotation.
+    RegisterReq:
+      properties:
+        first_name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: First Name
+        last_name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Last Name
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 6
+          title: Password
+        verify_password:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Verify Password
+        gender:
+          $ref: '#/components/schemas/GenderUsers'
+        birthday:
+          type: string
+          format: date-time
+          title: Birthday
+      type: object
+      required:
+      - first_name
+      - last_name
+      - email
+      - password
+      - verify_password
+      - gender
+      - birthday
+      title: RegisterReq
+      description: Request payload for user self-registration.
+    RegisterRes:
+      properties:
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+        email:
+          type: string
+          format: email
+          title: Email
+        gender:
+          $ref: '#/components/schemas/GenderUsers'
+        birthday:
+          type: string
+          format: date-time
+          title: Birthday
+        registration_id:
+          type: string
+          format: uuid
+          title: Registration Id
+      type: object
+      required:
+      - first_name
+      - last_name
+      - email
+      - gender
+      - birthday
+      - registration_id
+      title: RegisterRes
+      description: Response payload returned when registration OTP is dispatched.
+    RegisterVerify:
+      properties:
+        registration_id:
+          type: string
+          format: uuid
+          title: Registration Id
+        otp:
+          type: string
+          pattern: ^[0-9]{6}$
+          title: Otp
+      type: object
+      required:
+      - registration_id
+      - otp
+      title: RegisterVerify
+      description: Request payload to verify registration OTP and activate account.
+    ResetPassword:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        otp:
+          type: string
+          pattern: ^[0-9]{6}$
+          title: Otp
+        new_password:
+          type: string
+          maxLength: 128
+          minLength: 6
+          title: New Password
+        verify_password:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Verify Password
+      type: object
+      required:
+      - email
+      - otp
+      - new_password
+      - verify_password
+      title: ResetPassword
+      description: Request payload for resetting password using a verified OTP.
+    ResponseCode:
+      type: string
+      enum:
+      - SUCCESS
+      - REGISTRATION_NOT_COMPLETED
+      - AUTH_INVALID_CREDENTIALS
+      - AUTH_TOKEN_EXPIRED
+      - USER_NOT_FOUND
+      - NOT_FOUND
+      - EMAIL_ALREADY_EXISTS
+      - VALIDATION_ERROR
+      - PERMISSION_DENIED
+      - INTERNAL_ERROR
+      - OTP_SEND
+      - INVALID_OTP
+      - TO_MANY_ATTEMPTS
+      title: ResponseCode
+      description: Machine-readable status and error codes defined in OpenAPI.
+    RoleUsers:
+      type: string
+      enum:
+      - admin
+      - moderator
+      - user
+      title: RoleUsers
+      description: User authorization roles.
+    StatusUsers:
+      type: string
+      enum:
+      - active
+      - inactive
+      - banned
+      title: StatusUsers
+      description: User account lifecycle status.
+    UpdateUserReq:
+      properties:
+        first_name:
+          anyOf:
+          - type: string
+            maxLength: 100
+            minLength: 1
+          - type: 'null'
+          title: First Name
+        last_name:
+          anyOf:
+          - type: string
+            maxLength: 100
+            minLength: 1
+          - type: 'null'
+          title: Last Name
+        gender:
+          anyOf:
+          - $ref: '#/components/schemas/GenderUsers'
+          - type: 'null'
+        birthday:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Birthday
+        email:
+          anyOf:
+          - type: string
+            format: email
+          - type: 'null'
+          title: Email
+        phone_number:
+          anyOf:
+          - type: string
+            maxLength: 30
+          - type: 'null'
+          title: Phone Number
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Address
+      type: object
+      title: UpdateUserReq
+      description: Partial update payload for the authenticated user's profile.
+    User:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+        email:
+          type: string
+          format: email
+          title: Email
+        role:
+          $ref: '#/components/schemas/RoleUsers'
+        status:
+          $ref: '#/components/schemas/StatusUsers'
+      type: object
+      required:
+      - id
+      - first_name
+      - last_name
+      - email
+      - role
+      - status
+      title: User
+      description: Compact user representation.
+    UserInactive:
+      properties:
+        registration_id:
+          type: string
+          format: uuid
+          title: Registration Id
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+        email:
+          type: string
+          format: email
+          title: Email
+        role:
+          $ref: '#/components/schemas/RoleUsers'
+        status:
+          $ref: '#/components/schemas/StatusUsers'
+      type: object
+      required:
+      - registration_id
+      - first_name
+      - last_name
+      - email
+      - role
+      - status
+      title: UserInactive
+      description: Inactive user representation returned before registration OTP is verified.
+    UserReq:
+      properties:
+        first_name:
+          type: string
+          maxLength: 20
+          minLength: 1
+          title: First Name
+        last_name:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Last Name
+        email:
+          type: string
+          format: email
+          title: Email
+        role:
+          $ref: '#/components/schemas/RoleUsers'
+        status:
+          $ref: '#/components/schemas/StatusUsers'
+      type: object
+      required:
+      - first_name
+      - last_name
+      - email
+      - role
+      - status
+      title: UserReq
+      description: Admin payload for creating a new user.
+    UserRes:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+        gender:
+          anyOf:
+          - $ref: '#/components/schemas/GenderUsers'
+          - type: 'null'
+        birthday:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Birthday
+        email:
+          type: string
+          format: email
+          title: Email
+        phone_number:
+          type: string
+          title: Phone Number
+          default: ''
+        role:
+          $ref: '#/components/schemas/RoleUsers'
+        status:
+          $ref: '#/components/schemas/StatusUsers'
+        address:
+          type: string
+          title: Address
+          default: ''
+      type: object
+      required:
+      - id
+      - first_name
+      - last_name
+      - email
+      - role
+      - status
+      title: UserRes
+      description: Detailed user profile representation.
+    UserUpdate:
+      properties:
+        first_name:
+          anyOf:
+          - type: string
+            maxLength: 100
+            minLength: 1
+          - type: 'null'
+          title: First Name
+        last_name:
+          anyOf:
+          - type: string
+            maxLength: 100
+            minLength: 1
+          - type: 'null'
+          title: Last Name
+        email:
+          anyOf:
+          - type: string
+            format: email
+          - type: 'null'
+          title: Email
+        role:
+          anyOf:
+          - $ref: '#/components/schemas/RoleUsers'
+          - type: 'null'
+        status:
+          anyOf:
+          - $ref: '#/components/schemas/StatusUsers'
+          - type: 'null'
+        birthday:
+          type: string
+          format: date-time
+          title: Birthday
+        phone_number:
+          type: string
+          maxLength: 30
+          title: Phone Number
+        address:
+          type: string
+          title: Address
+      type: object
+      required:
+      - birthday
+      - phone_number
+      - address
+      title: UserUpdate
+      description: Admin payload for updating an existing user.
+    VerifyOtpReq:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        otp:
+          type: string
+          pattern: ^[0-9]{6}$
+          title: Otp
+        event:
+          $ref: '#/components/schemas/EventOtp'
+        registration_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Registration Id
+      type: object
+      required:
+      - email
+      - otp
+      - event
+      title: VerifyOtpReq
+      description: Request payload to verify an OTP without consuming it.
+    VerifyOtpRes:
+      properties:
+        is_valid:
+          type: boolean
+          title: Is Valid
+      type: object
+      required:
+      - is_valid
+      title: VerifyOtpRes
+      description: Result of a non-consuming OTP verification.
+    WebResponse_LoginResInactive_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/LoginResInactive'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[LoginResInactive]
+    WebResponse_LoginRes_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/LoginRes'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[LoginRes]
+    WebResponse_NoneType_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[NoneType]
+    WebResponse_OtpRes_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/OtpRes'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[OtpRes]
+    WebResponse_RegisterRes_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/RegisterRes'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[RegisterRes]
+    WebResponse_UserRes_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/UserRes'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[UserRes]
+    WebResponse_User_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/User'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[User]
+    WebResponse_VerifyOtpRes_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/VerifyOtpRes'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[VerifyOtpRes]
+    WebResponse_list_User__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/User'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[User]]
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: HS256 JWT access token returned by login, register verify, refresh, or reset password.
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+- name: Health
+  description: Service liveness and environment health check
+- name: Auth
+  description: Register, login, Redis OTP, refresh token rotation, and reset password
+- name: User
+  description: Authenticated user profile and admin user management
