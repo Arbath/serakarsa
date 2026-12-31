@@ -120,7 +120,7 @@ Setelah server berjalan di port `8000`, dokumentasi OpenAPI yang dihasilkan otom
 ## 7. Integrasi Antar Modul
 
 - **Dengan Android (`android/`):** Aplikasi Kotlin berkomunikasi melalui REST API (JSON) dengan header `Authorization: Bearer <token>`.
-- **Dengan Hardware ESP32 (`hardware/`):** Firmware ESP32 mengirimkan telemetri sensor dan mengambil perintah status aktuator relay menggunakan endpoint IoT yang diamankan dengan `IOT_API_KEY`.
+- **Dengan Hardware ESP32 (`hardware/`):** Firmware ESP32 berkomunikasi dua arah melalui broker Mosquitto MQTT (mengirim telemetri sensor JSON & status relay, serta menerima perintah aktuator/durasi). Lihat protokol lengkap di [`IOT_GUIDE.md`](./IOT_GUIDE.md).
 
 ---
 
