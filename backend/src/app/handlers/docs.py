@@ -9,7 +9,7 @@ _FALLBACK_INDEX_HTML = """\
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <title>AgroAgent API Reference</title>
+    <title>Serakarsa API Reference</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
   </head>
   <body>

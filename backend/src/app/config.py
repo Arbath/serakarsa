@@ -14,7 +14,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "AgroAgent"
+    app_name: str = "Serakarsa"
     app_env: Literal["development", "staging", "production", "test"] = "development"
     app_host: str = "0.0.0.0"
     app_port: int = 8000
@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: str = ""
-    smtp_from_email: str = "noreply@agroagent.local"
+    smtp_from_email: str = "noreply@serakarsa.local"
     smtp_use_tls: bool = True
 
     firebase_credentials_path: str = ""

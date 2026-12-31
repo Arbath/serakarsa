@@ -1,1 +1,1 @@
-"""Test suite for AgroAgent backend."""
+"""Test suite for Serakarsa backend."""

@@ -22,7 +22,7 @@ from app.utils.response import build_response, format_validation_errors
 logger = logging.getLogger(__name__)
 
 OPENAPI_DESCRIPTION = """\
-Monolithic REST API for **AgroAgent Greenhouse** — documenting Health, Authentication \
+Monolithic REST API for **Serakarsa Greenhouse** — documenting Health, Authentication \
 (register, login, Redis-backed OTP, refresh token rotation, password reset), User Management, \
 In-App & Google FCM Push Notifications, and Registered FCM Devices.
 

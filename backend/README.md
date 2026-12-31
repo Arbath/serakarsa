@@ -1,8 +1,8 @@
-# AgroAgent — Backend & AI Agent (Python FastAPI)
+# Serakarsa — Backend & AI Agent (Python FastAPI)
 
 [← Kembali ke Dokumentasi Utama Monorepo](../README.md)
 
-Direktori `backend/` berisi layanan server **REST API** dan mesin orkestrasi **AI Agent** AgroAgent yang dibangun menggunakan **Python** dan **FastAPI**. Layanan ini menjadi pusat penghubung antara [Aplikasi Android (Kotlin)](../android/README.md) dan [Perangkat IoT ESP32 (C++)](../hardware/README.md), sekaligus mengelola penalaran agen AI dengan **LangChain** dan **DeepSeek-V4.1-Flash-1214**.
+Direktori `backend/` berisi layanan server **REST API** dan mesin orkestrasi **AI Agent** Serakarsa yang dibangun menggunakan **Python** dan **FastAPI**. Layanan ini menjadi pusat penghubung antara [Aplikasi Android (Kotlin)](../android/README.md) dan [Perangkat IoT ESP32 (C++)](../hardware/README.md), sekaligus mengelola penalaran agen AI dengan **LangChain** dan **DeepSeek-V4.1-Flash-1214**.
 
 ---
 
@@ -47,7 +47,7 @@ Salin berkas template `.env.example` menjadi `.env` di dalam direktori `backend/
 
 ```env
 # Konfigurasi Aplikasi
-APP_NAME=AgroAgent Greenhouse API
+APP_NAME=Serakarsa Greenhouse API
 APP_ENV=development
 APP_HOST=0.0.0.0
 APP_PORT=8000
@@ -58,7 +58,7 @@ ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 
 # Konfigurasi Database (PostgreSQL)
-DATABASE_URL=postgresql://postgres:password@localhost:5432/agroagent
+DATABASE_URL=postgresql://postgres:password@localhost:5432/serakarsa
 
 # Konfigurasi LLM (DeepSeek via LangChain)
 DEEPSEEK_API_KEY=masukkan_api_key_deepseek_anda
@@ -89,7 +89,7 @@ IOT_API_KEY=kunci_otentikasi_perangkat_iot
    ```bash
    pip install -e ".[dev]"
    ```
-4. Buat database PostgreSQL (mis. `agroagent`) dan pastikan Redis aktif, lalu siapkan konfigurasi environment serta jalankan migrasi database:
+4. Buat database PostgreSQL (mis. `serakarsa`) dan pastikan Redis aktif, lalu siapkan konfigurasi environment serta jalankan migrasi database:
    ```bash
    cp .env.example .env
    alembic upgrade head
@@ -125,13 +125,13 @@ Setelah server berjalan di port `8000`, dokumentasi OpenAPI yang dihasilkan otom
 cd backend
 
 # Build image
-docker build -t agroagent-backend:local .
+docker build -t serakarsa-backend:local .
 
 # (Opsional) Jalankan migrasi database
-docker run --rm --env-file .env agroagent-backend:local alembic upgrade head
+docker run --rm --env-file .env serakarsa-backend:local alembic upgrade head
 
 # Jalankan server API
-docker run -d --name agroagent-backend --env-file .env -p 8000:8000 agroagent-backend:local
+docker run -d --name serakarsa-backend --env-file .env -p 8000:8000 serakarsa-backend:local
 ```
 
 ### Cara Memicu Rilis Container ke GHCR
@@ -156,5 +156,5 @@ Setelah workflow selesai, image tersedia di `ghcr.io/<owner>/<repo>/backend` den
 
 ```bash
 docker pull ghcr.io/<owner>/<repo>/backend:v0.0.0-be
-docker run -d --name agroagent-backend --env-file .env -p 8000:8000 ghcr.io/<owner>/<repo>/backend:v0.0.0-be
+docker run -d --name serakarsa-backend --env-file .env -p 8000:8000 ghcr.io/<owner>/<repo>/backend:v0.0.0-be
 ```

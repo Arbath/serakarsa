@@ -14,11 +14,14 @@ spec:
         app: serakarsa-backend
     spec:
       nodeSelector:
-        node-role.kubernetes.io/control-plane: ""
+        node-role.kubernetes.io/control-plane: "true"
       tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+        - key: "node-role.kubernetes.io/master"
+          operator: "Exists"
+          effect: "NoSchedule"
       imagePullSecrets:
         - name: ghcr-secret
       initContainers:
@@ -87,9 +90,18 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: serakarsa-backend
+  namespace: serakarsa
   labels:
     app: serakarsa-backend
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
+  tls:
+    - hosts:
+        - serakarsa.teknohole.com
+      secretName: serakarsa-teknohole-com-tls
   rules:
     - host: serakarsa.teknohole.com
       http:
@@ -101,3 +113,4 @@ spec:
                 name: serakarsa-backend
                 port:
                   number: 80
+

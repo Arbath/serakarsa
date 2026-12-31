@@ -7,7 +7,7 @@ class FakeHealthService:
     def __init__(self, response: HealthResponse | None = None) -> None:
         self._response = response or HealthResponse(
             status="degraded",
-            app_name="Test AgroAgent API",
+            app_name="Test Serakarsa API",
             environment="test",
         )
 

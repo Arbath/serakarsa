@@ -15,7 +15,7 @@ async def test_health_service_returns_ok_status(test_settings: Settings) -> None
 
     assert result == HealthResponse(
         status="ok",
-        app_name="AgroAgent Test API",
+        app_name="Serakarsa Test API",
         environment="test",
     )
 
@@ -26,7 +26,7 @@ async def test_health_endpoint_returns_ok(client: httpx.AsyncClient) -> None:
     assert response.status_code == 200
     assert response.json() == {
         "status": "ok",
-        "app_name": "AgroAgent Test API",
+        "app_name": "Serakarsa Test API",
         "environment": "test",
     }
 
@@ -42,7 +42,7 @@ async def test_health_endpoint_respects_dependency_override(
     assert response.status_code == 200
     assert response.json() == {
         "status": "degraded",
-        "app_name": "Test AgroAgent API",
+        "app_name": "Test Serakarsa API",
         "environment": "test",
     }
 

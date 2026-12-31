@@ -1,1 +1,1 @@
-"""AgroAgent FastAPI backend package."""
+"""Serakarsa FastAPI backend package."""

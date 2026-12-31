@@ -24,7 +24,7 @@ class SmtpOtpSender:
         if event == EventOtp.REGISTRATION_NEW_USER:
             subject = f"[{app_name}] Kode Verifikasi Pendaftaran"
             badge = "VERIFIKASI PENDAFTARAN"
-            headline = "Selamat Datang di AgroAgent"
+            headline = "Selamat Datang di Serakarsa"
             intro = (
                 "Terima kasih telah mendaftar. Masukkan kode OTP berikut untuk mengaktifkan "
                 "akun Anda:"

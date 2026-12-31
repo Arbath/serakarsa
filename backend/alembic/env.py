@@ -21,7 +21,7 @@ target_metadata = Base.metadata
 def get_database_url() -> str:
     """Resolve the async database URL from application settings."""
     settings = get_settings()
-    return settings.async_database_url or "postgresql+asyncpg://localhost:5432/agroagent"
+    return settings.async_database_url or "postgresql+asyncpg://localhost:5432/serakarsa"
 
 
 def run_migrations_offline() -> None:

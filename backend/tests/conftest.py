@@ -33,7 +33,7 @@ from tests.fakes.repositories import FakeTokenRepository, FakeUserRepository
 def test_settings() -> Settings:
     """Provide isolated test settings without touching external Postgres or Redis."""
     return Settings(
-        app_name="AgroAgent Test API",
+        app_name="Serakarsa Test API",
         app_env="test",
         cors_origins=["http://localhost:3000"],
         secret_key="test-secret-key-for-hs256-unit-tests-only-32bytes",

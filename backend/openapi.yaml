@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: AgroAgent
-  description: 'Monolithic REST API for **AgroAgent Greenhouse** — documenting Health, Authentication
+  title: Serakarsa
+  description: 'Monolithic REST API for **Serakarsa Greenhouse** — documenting Health, Authentication
     (register, login, Redis-backed OTP, refresh token rotation, password reset), User Management, In-App
     & Google FCM Push Notifications, and Registered FCM Devices.
 

@@ -3,9 +3,9 @@ requires = ["setuptools>=75.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agroagent-backend"
+name = "serakarsa-backend"
 version = "0.1.0"
-description = "AgroAgent Greenhouse REST API and AI Agent backend"
+description = "Serakarsa Greenhouse REST API and AI Agent backend"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

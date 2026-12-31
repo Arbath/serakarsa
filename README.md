@@ -1,4 +1,4 @@
-# AgroAgent Greenhouse Automation
+# Serakarsa Greenhouse Automation
 
 **Solusi Otomasi & Kontrol IoT Greenhouse Berbasis AI Agent (Human-in-the-Loop)**
 
