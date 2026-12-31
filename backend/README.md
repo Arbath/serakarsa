@@ -98,6 +98,12 @@ IOT_API_KEY=kunci_otentikasi_perangkat_iot
    ```bash
    python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
    ```
+6. (Opsional, untuk penjadwalan relay otomatis berbasis Celery + Redis yang tersinkronisasi ke PostgreSQL) jalankan Celery worker dan Celery beat di terminal terpisah:
+   ```bash
+   celery -A app.workers.celery_app:celery_app worker --loglevel=info
+   celery -A app.workers.celery_app:celery_app beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+   ```
+   Untuk komunikasi broker Mosquitto via WSS, atur `MQTT_HOST`, `MQTT_PORT` (default `443`), `MQTT_TRANSPORT=websockets`, `MQTT_USE_TLS=true`, `MQTT_WS_PATH=/mqtt`, `MQTT_USER`, dan `MQTT_PASSWORD` di `.env`.
 
 ---
 

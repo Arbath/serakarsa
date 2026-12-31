@@ -18,18 +18,21 @@ from app.models.enums import ResponseCode
 from app.routes.api import api_router
 from app.services.fcm_push import init_firebase_app
 from app.utils.response import build_response, format_validation_errors
+from app.workers.mqtt import MqttBroadcaster, MqttWorker
 
 logger = logging.getLogger(__name__)
 
 OPENAPI_DESCRIPTION = """\
 Monolithic REST API for **Serakarsa Greenhouse** — documenting Health, Authentication \
 (register, login, Redis-backed OTP, refresh token rotation, password reset), User Management, \
-In-App & Google FCM Push Notifications, and Registered FCM Devices.
+In-App & Google FCM Push Notifications, Registered FCM Devices, and IoT Devices \
+(features, sensors, relays, live MQTT WSS commands, DB-synced Celery schedules, and streams).
 
 **Authentication**
 
 - **Bearer JWT (`HS256`)** — send `Authorization: Bearer <access_token>` on protected endpoints.
 - Admin endpoints additionally require the `admin` role in the JWT claims.
+- IoT SSE & WebSocket streams accept `Authorization: Bearer <access_token>` or `?token=<jwt>`.
 
 **Response envelope**
 
@@ -50,12 +53,36 @@ OPENAPI_TAGS = [
         "description": "User in-app notifications and Google FCM push broadcasts",
     },
     {"name": "Device", "description": "User FCM device token registration and management"},
+    {
+        "name": "IoT Device Features",
+        "description": "Platform-wide IoT device feature catalog (admin only)",
+    },
+    {
+        "name": "IoT Devices",
+        "description": "IoT hardware device provisioning, listing, and user binding",
+    },
+    {
+        "name": "IoT Sensors",
+        "description": "Sensors attached to IoT devices and persisted telemetry",
+    },
+    {
+        "name": "IoT Relays",
+        "description": "Relays attached to IoT devices and live MQTT WSS relay commands",
+    },
+    {
+        "name": "IoT Relay Schedules",
+        "description": "PostgreSQL-synced UTC relay schedules executed by Celery Beat/Worker",
+    },
+    {
+        "name": "IoT Streaming",
+        "description": "Real-time MQTT telemetry and relay bridge over SSE and WebSocket",
+    },
 ]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Manage database engine and Redis client lifecycle."""
+    """Manage database engine, Redis client, Firebase Admin, and MQTT WSS worker lifecycle."""
     settings: Settings = app.state.settings
     db_engine = None
     redis_client: Redis | None = None
@@ -76,9 +103,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     app.state.firebase_app = init_firebase_app(settings)
 
+    broadcaster: MqttBroadcaster = getattr(app.state, "mqtt_broadcaster", None) or MqttBroadcaster()
+    app.state.mqtt_broadcaster = broadcaster
+    mqtt_worker = MqttWorker(
+        settings=settings,
+        session_factory=app.state.session_factory,
+        broadcaster=broadcaster,
+    )
+    app.state.mqtt_worker = mqtt_worker
+    mqtt_worker.start()
+
     try:
         yield
     finally:
+        await mqtt_worker.stop()
         if redis_client is not None:
             await redis_client.aclose()
         if db_engine is not None:
@@ -143,6 +181,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = app_settings
+    app.state.mqtt_broadcaster = MqttBroadcaster()
+    app.state.mqtt_worker = None
 
     allow_credentials = "*" not in app_settings.cors_origins
     app.add_middleware(

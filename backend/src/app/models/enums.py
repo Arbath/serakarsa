@@ -38,6 +38,25 @@ class AndroidPriority(StrEnum):
     NORMAL = "normal"
 
 
+class RelayStatus(StrEnum):
+    """Supported relay actuator command states."""
+
+    ON = "ON"
+    OFF = "OFF"
+
+
+class EnumDays(StrEnum):
+    """Days of week used for recurring relay schedules."""
+
+    MONDAY = "Monday"
+    TUESDAY = "Tuesday"
+    WEDNESDAY = "Wednesday"
+    THURSDAY = "Thursday"
+    FRIDAY = "Friday"
+    SATURDAY = "Saturday"
+    SUNDAY = "Sunday"
+
+
 class ResponseCode(StrEnum):
     """Machine-readable status and error codes defined in OpenAPI."""
 

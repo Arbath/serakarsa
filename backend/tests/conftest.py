@@ -7,8 +7,15 @@ from fastapi import FastAPI
 
 from app.config import Settings
 from app.dependencies import (
+    get_device_feature_repository,
+    get_device_relay_repository,
     get_device_repository,
+    get_device_scheduler_repository,
+    get_device_sensor_repository,
     get_fcm_push,
+    get_iot_device_repository,
+    get_mqtt_broadcaster,
+    get_mqtt_publisher,
     get_notification_repository,
     get_otp_sender,
     get_otp_store,
@@ -20,6 +27,15 @@ from app.main import create_app
 from app.models.enums import GenderUsers, RoleUsers, StatusUsers
 from app.utils.security import create_access_token, hash_password
 from app.utils.uuid import generate_uuid7
+from app.workers.mqtt import MqttBroadcaster
+from tests.fakes.iot_device import (
+    FakeDeviceFeatureRepository,
+    FakeDeviceRelayRepository,
+    FakeDeviceSchedulerRepository,
+    FakeDeviceSensorRepository,
+    FakeIotDeviceRepository,
+    FakeMqttPublisher,
+)
 from tests.fakes.notification import (
     FakeDeviceRepository,
     FakeFcmPushService,
@@ -84,6 +100,41 @@ def fcm_push() -> FakeFcmPushService:
 
 
 @pytest.fixture
+def feature_repo() -> FakeDeviceFeatureRepository:
+    return FakeDeviceFeatureRepository()
+
+
+@pytest.fixture
+def iot_device_repo(feature_repo: FakeDeviceFeatureRepository) -> FakeIotDeviceRepository:
+    return FakeIotDeviceRepository(feature_repo=feature_repo)
+
+
+@pytest.fixture
+def sensor_repo() -> FakeDeviceSensorRepository:
+    return FakeDeviceSensorRepository()
+
+
+@pytest.fixture
+def relay_repo() -> FakeDeviceRelayRepository:
+    return FakeDeviceRelayRepository()
+
+
+@pytest.fixture
+def scheduler_repo() -> FakeDeviceSchedulerRepository:
+    return FakeDeviceSchedulerRepository()
+
+
+@pytest.fixture
+def mqtt_publisher() -> FakeMqttPublisher:
+    return FakeMqttPublisher()
+
+
+@pytest.fixture
+def mqtt_broadcaster() -> MqttBroadcaster:
+    return MqttBroadcaster()
+
+
+@pytest.fixture
 def app(
     test_settings: Settings,
     user_repo: FakeUserRepository,
@@ -93,6 +144,13 @@ def app(
     notification_repo: FakeNotificationRepository,
     device_repo: FakeDeviceRepository,
     fcm_push: FakeFcmPushService,
+    feature_repo: FakeDeviceFeatureRepository,
+    iot_device_repo: FakeIotDeviceRepository,
+    sensor_repo: FakeDeviceSensorRepository,
+    relay_repo: FakeDeviceRelayRepository,
+    scheduler_repo: FakeDeviceSchedulerRepository,
+    mqtt_publisher: FakeMqttPublisher,
+    mqtt_broadcaster: MqttBroadcaster,
 ) -> Iterator[FastAPI]:
     """Create a fresh FastAPI app wired to test fakes and clean overrides after each test."""
     application = create_app(settings=test_settings)
@@ -103,6 +161,13 @@ def app(
     application.dependency_overrides[get_notification_repository] = lambda: notification_repo
     application.dependency_overrides[get_device_repository] = lambda: device_repo
     application.dependency_overrides[get_fcm_push] = lambda: fcm_push
+    application.dependency_overrides[get_device_feature_repository] = lambda: feature_repo
+    application.dependency_overrides[get_iot_device_repository] = lambda: iot_device_repo
+    application.dependency_overrides[get_device_sensor_repository] = lambda: sensor_repo
+    application.dependency_overrides[get_device_relay_repository] = lambda: relay_repo
+    application.dependency_overrides[get_device_scheduler_repository] = lambda: scheduler_repo
+    application.dependency_overrides[get_mqtt_publisher] = lambda: mqtt_publisher
+    application.dependency_overrides[get_mqtt_broadcaster] = lambda: mqtt_broadcaster
     try:
         yield application
     finally:

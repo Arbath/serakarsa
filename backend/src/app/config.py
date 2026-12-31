@@ -50,6 +50,32 @@ class Settings(BaseSettings):
 
     iot_api_key: str = ""
 
+    # Konfigurasi MQTT Broker (default Mosquitto WSS)
+    mqtt_host: str = ""
+    mqtt_port: int = 443
+    mqtt_user: str = ""
+    mqtt_password: str = ""
+    mqtt_transport: Literal["websockets", "tcp"] = "websockets"
+    mqtt_use_tls: bool = True
+    mqtt_ws_path: str = "/mqtt"
+    mqtt_keepalive: int = 30
+    mqtt_reconnect_delay_seconds: float = 3.0
+
+    # Konfigurasi Celery + Redis Relay Scheduler
+    celery_broker_url: str = ""
+    celery_result_backend: str = ""
+    scheduler_poll_interval_seconds: float = 15.0
+
+    @property
+    def resolved_celery_broker_url(self) -> str:
+        """Return Celery broker URL, defaulting to REDIS_URL when unset."""
+        return self.celery_broker_url.strip() or self.redis_url.strip()
+
+    @property
+    def resolved_celery_result_backend(self) -> str:
+        """Return Celery result backend URL, defaulting to broker URL when unset."""
+        return self.celery_result_backend.strip() or self.resolved_celery_broker_url
+
     @property
     def async_database_url(self) -> str:
         """Return a PostgreSQL URL normalized for the asyncpg driver."""

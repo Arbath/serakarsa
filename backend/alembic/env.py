@@ -8,7 +8,18 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.config import get_settings
 from app.database import Base
-from app.models.db import DeviceModel, NotificationModel, TokenModel, UserModel  # noqa: F401
+from app.models.db import (  # noqa: F401
+    DeviceFeatureMappingModel,
+    DeviceFeatureModel,
+    DeviceModel,
+    DeviceRelayModel,
+    DeviceRelaySchedulerModel,
+    DeviceSensorModel,
+    IotDeviceModel,
+    NotificationModel,
+    TokenModel,
+    UserModel,
+)
 
 config = context.config
 

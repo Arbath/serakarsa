@@ -1,25 +1,31 @@
 openapi: 3.1.0
 info:
   title: Serakarsa
-  description: 'Monolithic REST API for **Serakarsa Greenhouse** — documenting Health, Authentication
-    (register, login, Redis-backed OTP, refresh token rotation, password reset), User Management, In-App
-    & Google FCM Push Notifications, and Registered FCM Devices.
+  description: 'Monolithic REST API for **Serakarsa Greenhouse** — documenting Health,
+    Authentication (register, login, Redis-backed OTP, refresh token rotation, password
+    reset), User Management, In-App & Google FCM Push Notifications, Registered FCM
+    Devices, and IoT Devices (features, sensors, relays, live MQTT WSS commands, DB-synced
+    Celery schedules, and streams).
 
 
     **Authentication**
 
 
-    - **Bearer JWT (`HS256`)** — send `Authorization: Bearer <access_token>` on protected endpoints.
+    - **Bearer JWT (`HS256`)** — send `Authorization: Bearer <access_token>` on protected
+    endpoints.
 
     - Admin endpoints additionally require the `admin` role in the JWT claims.
+
+    - IoT SSE & WebSocket streams accept `Authorization: Bearer <access_token>` or
+    `?token=<jwt>`.
 
 
     **Response envelope**
 
 
-    All `/api/*` JSON responses (success and error, including `422` validation errors) share the `WebResponse`
-    envelope containing `success`, `status`, `code`, `message`, `path`, `timestamp`, `errors`, `meta`,
-    and `data`.
+    All `/api/*` JSON responses (success and error, including `422` validation errors)
+    share the `WebResponse` envelope containing `success`, `status`, `code`, `message`,
+    `path`, `timestamp`, `errors`, `meta`, and `data`.
 
     '
   version: 0.1.0
@@ -48,8 +54,8 @@ paths:
       tags:
       - Auth
       summary: Register a new user
-      description: Creates an inactive user and dispatches a 6-digit OTP stored in Redis (TTL 5 minutes).
-        Complete registration with `POST /api/auth/register/verify`.
+      description: Creates an inactive user and dispatches a 6-digit OTP stored in
+        Redis (TTL 5 minutes). Complete registration with `POST /api/auth/register/verify`.
       operationId: register_handler_api_auth_register_post
       requestBody:
         content:
@@ -81,8 +87,8 @@ paths:
       tags:
       - Auth
       summary: Verify registration OTP
-      description: Atomically consumes the registration OTP, activates the user, and returns HS256 access
-        and refresh tokens.
+      description: Atomically consumes the registration OTP, activates the user, and
+        returns HS256 access and refresh tokens.
       operationId: register_verify_handler_api_auth_register_verify_post
       requestBody:
         content:
@@ -126,8 +132,9 @@ paths:
       tags:
       - Auth
       summary: Login
-      description: Authenticates with email and password. Returns `200` with tokens for active users,
-        or `202` with `registration_id` when registration is not yet verified.
+      description: Authenticates with email and password. Returns `200` with tokens
+        for active users, or `202` with `registration_id` when registration is not
+        yet verified.
       operationId: login_handler_api_auth_login_post
       requestBody:
         content:
@@ -199,8 +206,8 @@ paths:
       tags:
       - Auth
       summary: Refresh tokens
-      description: 'Rotates a valid refresh token: revokes the old token and returns a new access and
-        refresh token pair.'
+      description: 'Rotates a valid refresh token: revokes the old token and returns
+        a new access and refresh token pair.'
       operationId: refresh_handler_api_auth_refresh_post
       requestBody:
         content:
@@ -216,7 +223,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/WebResponse_LoginRes_'
         '401':
-          description: Invalid, expired, or revoked refresh token, or inactive/banned account
+          description: Invalid, expired, or revoked refresh token, or inactive/banned
+            account
           content:
             application/json:
               schema:
@@ -232,8 +240,9 @@ paths:
       tags:
       - Auth
       summary: Reset password with OTP
-      description: Validates password confirmation and atomically consumes the `RESET_PASSWORD` OTP, updates
-        the password, revokes existing refresh tokens, and returns new tokens.
+      description: Validates password confirmation and atomically consumes the `RESET_PASSWORD`
+        OTP, updates the password, revokes existing refresh tokens, and returns new
+        tokens.
       operationId: reset_password_verify_handler_api_auth_reset_password_verify_post
       requestBody:
         content:
@@ -277,8 +286,8 @@ paths:
       tags:
       - Auth
       summary: Request an OTP
-      description: Generates and dispatches a 6-digit OTP stored in Redis (TTL 5 minutes) with per-email
-        rate limiting.
+      description: Generates and dispatches a 6-digit OTP stored in Redis (TTL 5 minutes)
+        with per-email rate limiting.
       operationId: request_otp_handler_api_auth_otp_post
       requestBody:
         content:
@@ -345,7 +354,8 @@ paths:
       description: 'Returns the authenticated user''s notifications newest first.
 
 
-        **Automatic system notifications (also pushed via Google FCM to all registered devices):**
+        **Automatic system notifications (also pushed via Google FCM to all registered
+        devices):**
 
         - `login_alert`: active user login (`data.event_at`)
 
@@ -373,9 +383,9 @@ paths:
       tags:
       - Notification
       summary: Broadcast a notification to an FCM topic (admin only)
-      description: Requires `admin` role. Sends a push notification to the specified FCM `topic` using
-        Google's Firebase Admin SDK (`token` is ignored) and persists the notification in every user's
-        history.
+      description: Requires `admin` role. Sends a push notification to the specified
+        FCM `topic` using Google's Firebase Admin SDK (`token` is ignored) and persists
+        the notification in every user's history.
       operationId: broadcast_topic_notification_handler_api_user_notifications_post
       requestBody:
         content:
@@ -550,7 +560,8 @@ paths:
       tags:
       - Notification
       summary: Mark a notification as read
-      description: Marks a single notification as read if it belongs to the authenticated user.
+      description: Marks a single notification as read if it belongs to the authenticated
+        user.
       operationId: mark_notification_read_handler_api_user_notification__notif_id__read_patch
       security:
       - bearerAuth: []
@@ -604,8 +615,9 @@ paths:
       tags:
       - Notification
       summary: Create a notification for a user (admin only)
-      description: Requires `admin` role. Persists the notification for the target user and pushes it
-        via Google FCM to the explicit `token` or all registered devices of that user.
+      description: Requires `admin` role. Persists the notification for the target
+        user and pushes it via Google FCM to the explicit `token` or all registered
+        devices of that user.
       operationId: create_user_notification_handler_api_user__user_id__notification_post
       security:
       - bearerAuth: []
@@ -686,8 +698,8 @@ paths:
       tags:
       - Device
       summary: Register a device
-      description: Registers an FCM token for the current user. If the same `fcm_token` already exists,
-        it is reassigned to the current user and its metadata is updated.
+      description: Registers an FCM token for the current user. If the same `fcm_token`
+        already exists, it is reassigned to the current user and its metadata is updated.
       operationId: register_device_handler_api_user_devices_post
       requestBody:
         content:
@@ -861,7 +873,8 @@ paths:
       tags:
       - User
       summary: Update the current user's profile
-      description: Partially updates the authenticated user's profile. Omitted fields remain unchanged.
+      description: Partially updates the authenticated user's profile. Omitted fields
+        remain unchanged.
       operationId: update_me_handler_api_user_me_patch
       requestBody:
         content:
@@ -907,7 +920,8 @@ paths:
       tags:
       - User
       summary: List all users (admin only)
-      description: Returns all users ordered by creation time descending. Requires `admin` role.
+      description: Returns all users ordered by creation time descending. Requires
+        `admin` role.
       operationId: list_users_handler_api_user_get
       responses:
         '200':
@@ -934,7 +948,8 @@ paths:
       tags:
       - User
       summary: Create a user (admin only)
-      description: Creates a user with an initial password equal to their email. Requires `admin` role.
+      description: Creates a user with an initial password equal to their email. Requires
+        `admin` role.
       operationId: create_user_handler_api_user_post
       requestBody:
         content:
@@ -1092,7 +1107,8 @@ paths:
       tags:
       - User
       summary: Delete a user (admin only)
-      description: Deletes a user by UUID and returns the deleted user summary. Requires `admin` role.
+      description: Deletes a user by UUID and returns the deleted user summary. Requires
+        `admin` role.
       operationId: delete_user_handler_api_user__user_id__delete
       security:
       - bearerAuth: []
@@ -1146,8 +1162,8 @@ paths:
       tags:
       - User
       summary: Reset a user's password (admin only)
-      description: Resets the user's password to their email address and revokes active refresh tokens.
-        Requires `admin` role.
+      description: Resets the user's password to their email address and revokes active
+        refresh tokens. Requires `admin` role.
       operationId: reset_user_password_handler_api_user__user_id__reset_password_post
       security:
       - bearerAuth: []
@@ -1186,6 +1202,1438 @@ paths:
                 $ref: '#/components/schemas/WebResponse_NoneType_'
         '404':
           description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/admin/device/feature:
+    get:
+      tags:
+      - IoT Device Features
+      summary: List all IoT device features (admin only)
+      operationId: get_all_feature_handler_api_iot_admin_device_feature_get
+      responses:
+        '200':
+          description: List of device features
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_DeviceFeature__'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - IoT Device Features
+      summary: Create an IoT device feature (admin only)
+      operationId: add_feature_handler_api_iot_admin_device_feature_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceFeatureCreate'
+        required: true
+      responses:
+        '201':
+          description: Feature created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceFeature_'
+        '400':
+          description: Feature name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/iot/admin/device/feature/{feature_id}:
+    get:
+      tags:
+      - IoT Device Features
+      summary: Get an IoT device feature by ID (admin only)
+      operationId: get_one_feature_handler_api_iot_admin_device_feature__feature_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: feature_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Feature Id
+      responses:
+        '200':
+          description: Feature detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceFeature_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Feature not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    patch:
+      tags:
+      - IoT Device Features
+      summary: Update an IoT device feature (admin only)
+      operationId: update_feature_handler_api_iot_admin_device_feature__feature_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: feature_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Feature Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceFeatureUpdate'
+      responses:
+        '200':
+          description: Updated feature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceFeature_'
+        '400':
+          description: Feature name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Feature not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    delete:
+      tags:
+      - IoT Device Features
+      summary: Delete an IoT device feature (admin only)
+      operationId: delete_feature_handler_api_iot_admin_device_feature__feature_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: feature_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Feature Id
+      responses:
+        '204':
+          description: Feature deleted
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Feature not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/admin/device:
+    get:
+      tags:
+      - IoT Devices
+      summary: List all IoT devices (admin only)
+      operationId: get_all_iot_device_handler_api_iot_admin_device_get
+      responses:
+        '200':
+          description: All IoT devices
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_IotDeviceResponse__'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - IoT Devices
+      summary: Register a new IoT device (admin only)
+      operationId: add_iot_device_handler_api_iot_admin_device_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IotDeviceCreate'
+        required: true
+      responses:
+        '201':
+          description: IoT device created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_IotDeviceResponse_'
+        '400':
+          description: Serial already exists or invalid user/feature ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/iot/admin/device/{device_id}:
+    delete:
+      tags:
+      - IoT Devices
+      summary: Permanently delete an IoT device (admin only)
+      operationId: delete_iot_device_handler_api_iot_admin_device__device_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '204':
+          description: IoT device deleted
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device:
+    get:
+      tags:
+      - IoT Devices
+      summary: List IoT devices owned by the current user
+      operationId: get_all_iot_device_user_handler_api_iot_device_get
+      responses:
+        '200':
+          description: User IoT devices
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_IotDeviceResponse__'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/iot/device/{device_id}:
+    get:
+      tags:
+      - IoT Devices
+      summary: Get detail of an IoT device
+      operationId: get_one_iot_device_handler_api_iot_device__device_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: IoT device detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_IotDeviceResponse_'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    patch:
+      tags:
+      - IoT Devices
+      summary: Update an IoT device
+      description: Standard users may only rename devices they own. Admin and moderator
+        roles may update serial, model, user binding, and attached feature IDs.
+      operationId: update_iot_device_handler_api_iot_device__device_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IotDeviceUpdate'
+      responses:
+        '200':
+          description: Updated IoT device
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_IotDeviceResponse_'
+        '400':
+          description: Invalid UUID, duplicate serial, or invalid feature/user ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    delete:
+      tags:
+      - IoT Devices
+      summary: Unbind the current user from an IoT device
+      description: Clears `user_id` on the device owned by the authenticated user.
+      operationId: delete_user_iot_device_handler_api_iot_device__device_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: Unbound IoT device
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_IotDeviceResponse_'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/admin/device/{device_id}/sensor:
+    post:
+      tags:
+      - IoT Sensors
+      summary: Add a sensor to an IoT device (admin only)
+      operationId: add_sensor_handler_api_iot_admin_device__device_id__sensor_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceSensorCreate'
+      responses:
+        '200':
+          description: Sensor created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceSensor_'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    get:
+      tags:
+      - IoT Sensors
+      summary: List all sensors of an IoT device (admin only)
+      operationId: get_all_sensor_admin_handler_api_iot_admin_device__device_id__sensor_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: Device sensors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_DeviceSensor__'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/admin/device/sensor/{sensor_id}:
+    delete:
+      tags:
+      - IoT Sensors
+      summary: Delete a sensor (admin only)
+      operationId: delete_sensor_handler_api_iot_admin_device_sensor__sensor_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: sensor_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Sensor Id
+      responses:
+        '204':
+          description: Sensor deleted
+        '400':
+          description: Invalid `sensor_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Sensor not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device/{device_id}/sensor:
+    get:
+      tags:
+      - IoT Sensors
+      summary: List sensors attached to a device
+      operationId: get_all_sensor_user_handler_api_iot_device__device_id__sensor_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: Device sensors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_DeviceSensor__'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device/{device_id}/sensor/{sensor_id}:
+    patch:
+      tags:
+      - IoT Sensors
+      summary: Update a sensor on an IoT device
+      description: Standard users may only rename sensors on devices they own. Admin
+        and moderator roles may update model and telemetry data as well.
+      operationId: update_sensor_handler_api_iot_device__device_id__sensor__sensor_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      - name: sensor_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Sensor Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceSensorUpdate'
+      responses:
+        '200':
+          description: Updated sensor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceSensor_'
+        '400':
+          description: Invalid UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device or sensor not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/admin/device/{device_id}/relay:
+    post:
+      tags:
+      - IoT Relays
+      summary: Add a relay to an IoT device (admin only)
+      operationId: add_relay_handler_api_iot_admin_device__device_id__relay_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRelayCreate'
+      responses:
+        '201':
+          description: Relay created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelay_'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/admin/device/relay/{relay_id}:
+    delete:
+      tags:
+      - IoT Relays
+      summary: Delete a relay (admin only)
+      operationId: delete_relay_handler_api_iot_admin_device_relay__relay_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: relay_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Relay Id
+      responses:
+        '200':
+          description: Deleted relay
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelay_'
+        '400':
+          description: Invalid `relay_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Relay not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device/{device_id}/relay:
+    get:
+      tags:
+      - IoT Relays
+      summary: List relays attached to a device
+      operationId: get_all_relay_handler_api_iot_device__device_id__relay_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: Device relays
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_DeviceRelay__'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device/{device_id}/relay/command:
+    post:
+      tags:
+      - IoT Relays
+      summary: Send a live MQTT command to one or more relays
+      description: Publishes the formatted command payload (`R1=ON\nR1_D=10\n`) to
+        `device/{device_id}/relay/command` over Mosquitto WSS.
+      operationId: command_relay_handler_api_iot_device__device_id__relay_command_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRelayCommand'
+      responses:
+        '200':
+          description: Command published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelayCommand_'
+        '400':
+          description: Invalid UUID or MQTT broker publish failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device/{device_id}/relay/schedule:
+    get:
+      tags:
+      - IoT Relay Schedules
+      summary: List relay schedules for a device
+      operationId: get_all_scheduler_handler_api_iot_device__device_id__relay_schedule_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      responses:
+        '200':
+          description: Relay schedules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_list_DeviceRelayScheduler__'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    post:
+      tags:
+      - IoT Relay Schedules
+      summary: Create a DB-synced relay schedule (UTC)
+      description: Persists a relay schedule in PostgreSQL with `next_run_at` in UTC.
+        Celery Beat dispatches due schedules through Redis without losing schedules
+        across Redis restarts. When `repeat` is empty, the schedule runs once and
+        automatically disables itself.
+      operationId: add_scheduler_handler_api_iot_device__device_id__relay_schedule_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRelaySchedulerCreate'
+      responses:
+        '200':
+          description: Schedule created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelayScheduler_'
+        '400':
+          description: Invalid `device_id` UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device/{device_id}/relay/schedule/{scheduler_id}:
+    get:
+      tags:
+      - IoT Relay Schedules
+      summary: Get a relay schedule by ID
+      operationId: get_one_scheduler_handler_api_iot_device__device_id__relay_schedule__scheduler_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      - name: scheduler_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Scheduler Id
+      responses:
+        '200':
+          description: Relay schedule detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelayScheduler_'
+        '400':
+          description: Invalid UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device or schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    patch:
+      tags:
+      - IoT Relay Schedules
+      summary: Update a relay schedule
+      operationId: update_scheduler_handler_api_iot_device__device_id__relay_schedule__scheduler_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      - name: scheduler_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Scheduler Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRelaySchedulerUpdate'
+      responses:
+        '200':
+          description: Updated relay schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelayScheduler_'
+        '400':
+          description: Invalid UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device or schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    delete:
+      tags:
+      - IoT Relay Schedules
+      summary: Delete a relay schedule
+      operationId: delete_scheduler_handler_api_iot_device__device_id__relay_schedule__scheduler_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      - name: scheduler_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Scheduler Id
+      responses:
+        '204':
+          description: Relay schedule deleted
+        '400':
+          description: Invalid UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device or schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/device/{device_id}/relay/{relay_id}:
+    get:
+      tags:
+      - IoT Relays
+      summary: Get a relay by ID
+      operationId: get_one_relay_handler_api_iot_device__device_id__relay__relay_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      - name: relay_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Relay Id
+      responses:
+        '200':
+          description: Relay detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelay_'
+        '400':
+          description: Invalid UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device or relay not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+    patch:
+      tags:
+      - IoT Relays
+      summary: Update a relay on an IoT device
+      description: Standard users may only update `name` and `description` on devices
+        they own. Admin and moderator roles may update all relay fields.
+      operationId: update_relay_handler_api_iot_device__device_id__relay__relay_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      - name: relay_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Relay Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRelayUpdate'
+      responses:
+        '200':
+          description: Updated relay
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_DeviceRelay_'
+        '400':
+          description: Invalid UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device or relay not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/iot/stream/device/{device_id}/sensor/{sensor_id}:
+    get:
+      tags:
+      - IoT Streaming
+      summary: Stream real-time sensor telemetry via Server-Sent Events (SSE)
+      description: 'Opens a `text/event-stream` forwarding MQTT messages from `device/{device_id}/sensor/{sensor_id}/telemetry`
+        with 15s keep-alive pings. Authenticates via `Authorization: Bearer <jwt>`
+        header or `?token=<jwt>` query parameter.'
+      operationId: stream_sensor_handler_api_iot_stream_device__device_id__sensor__sensor_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Device Id
+      - name: sensor_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Sensor Id
+      - name: token
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional JWT access token fallback for browser EventSource/WebSocket
+            clients that cannot set the Authorization header.
+          title: Token
+        description: Optional JWT access token fallback for browser EventSource/WebSocket
+          clients that cannot set the Authorization header.
+      responses:
+        '200':
+          description: SSE telemetry stream
+          content:
+            application/json:
+              schema: {}
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: Invalid UUID path parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Device or sensor not found
           content:
             application/json:
               schema:
@@ -1275,6 +2723,503 @@ components:
       - platform
       title: CreateDeviceUser
       description: Request payload for registering or updating a user's FCM device.
+    DeviceFeature:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        description:
+          type: string
+          title: Description
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - name
+      - description
+      - created_at
+      title: DeviceFeature
+      description: Platform-wide IoT device feature.
+    DeviceFeatureCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Name
+          examples:
+          - irrigation
+        description:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Description
+          examples:
+          - Automatic watering relay
+      type: object
+      required:
+      - name
+      - description
+      title: DeviceFeatureCreate
+      description: Request payload for creating an IoT device feature.
+    DeviceFeatureUpdate:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Name
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Description
+      type: object
+      title: DeviceFeatureUpdate
+      description: Request payload for partially updating an IoT device feature.
+    DeviceRelay:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        relay:
+          type: string
+          title: Relay
+        name:
+          type: string
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        status:
+          type: string
+          title: Status
+        is_enable:
+          type: boolean
+          title: Is Enable
+        online_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Online At
+        offline_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Offline At
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+        device_id:
+          type: string
+          format: uuid
+          title: Device Id
+      type: object
+      required:
+      - id
+      - relay
+      - name
+      - status
+      - is_enable
+      - device_id
+      title: DeviceRelay
+      description: Relay actuator attached to an IoT device.
+    DeviceRelayCommand:
+      properties:
+        relay:
+          items:
+            type: string
+          type: array
+          minItems: 1
+          title: Relay
+          examples:
+          - - R1
+            - R2
+        status:
+          $ref: '#/components/schemas/RelayStatus'
+        duration:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Duration
+        scheduler_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Scheduler Id
+      type: object
+      required:
+      - relay
+      - status
+      title: DeviceRelayCommand
+      description: Command payload for switching one or more relays via MQTT.
+    DeviceRelayCreate:
+      properties:
+        relay:
+          type: string
+          maxLength: 3
+          minLength: 1
+          title: Relay
+          examples:
+          - R1
+        name:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Name
+          examples:
+          - Water Pump
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+          title: Description
+        status:
+          type: string
+          maxLength: 10
+          minLength: 1
+          title: Status
+          examples:
+          - 'OFF'
+        is_enable:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Enable
+      type: object
+      required:
+      - relay
+      - name
+      - status
+      title: DeviceRelayCreate
+      description: Request payload for adding a relay to an IoT device (admin only).
+    DeviceRelayScheduler:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        relay:
+          items:
+            type: string
+          type: array
+          title: Relay
+        status:
+          type: string
+          title: Status
+        time:
+          type: string
+          format: time
+          title: Time
+        duration:
+          type: integer
+          title: Duration
+        repeat:
+          items:
+            $ref: '#/components/schemas/EnumDays'
+          type: array
+          title: Repeat
+        is_enable:
+          type: boolean
+          title: Is Enable
+        next_run_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Next Run At
+        last_run_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Run At
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+        created_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Created At
+        device_id:
+          type: string
+          format: uuid
+          title: Device Id
+      type: object
+      required:
+      - id
+      - relay
+      - status
+      - time
+      - duration
+      - repeat
+      - is_enable
+      - device_id
+      title: DeviceRelayScheduler
+      description: Time-based relay automation schedule persisted in PostgreSQL.
+    DeviceRelaySchedulerCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Name
+          examples:
+          - Morning Watering
+        relay:
+          items:
+            type: string
+          type: array
+          minItems: 1
+          title: Relay
+          examples:
+          - - R1
+        status:
+          type: string
+          maxLength: 20
+          minLength: 1
+          title: Status
+          default: 'ON'
+          examples:
+          - 'ON'
+        time:
+          type: string
+          format: time
+          title: Time
+          examples:
+          - 06:30:00
+        duration:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Duration
+          examples:
+          - 60
+        repeat:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/EnumDays'
+            type: array
+          - type: 'null'
+          title: Repeat
+        is_enable:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Enable
+      type: object
+      required:
+      - name
+      - relay
+      - time
+      title: DeviceRelaySchedulerCreate
+      description: Request payload for creating a relay schedule (time in UTC).
+    DeviceRelaySchedulerUpdate:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Name
+        relay:
+          anyOf:
+          - items:
+              type: string
+            type: array
+            minItems: 1
+          - type: 'null'
+          title: Relay
+        status:
+          anyOf:
+          - type: string
+            maxLength: 20
+            minLength: 1
+          - type: 'null'
+          title: Status
+        time:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: Time
+        duration:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Duration
+        repeat:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/EnumDays'
+            type: array
+          - type: 'null'
+          title: Repeat
+        is_enable:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Enable
+      type: object
+      title: DeviceRelaySchedulerUpdate
+      description: Request payload for partially updating a relay schedule.
+    DeviceRelayUpdate:
+      properties:
+        relay:
+          anyOf:
+          - type: string
+            maxLength: 3
+            minLength: 1
+          - type: 'null'
+          title: Relay
+        name:
+          anyOf:
+          - type: string
+            maxLength: 50
+            minLength: 1
+          - type: 'null'
+          title: Name
+        description:
+          anyOf:
+          - type: string
+            maxLength: 255
+          - type: 'null'
+          title: Description
+        status:
+          anyOf:
+          - type: string
+            maxLength: 10
+            minLength: 1
+          - type: 'null'
+          title: Status
+        is_enable:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Enable
+      type: object
+      title: DeviceRelayUpdate
+      description: Request payload for updating a relay on an IoT device.
+    DeviceSensor:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        model:
+          type: string
+          title: Model
+        data:
+          anyOf:
+          - {}
+          - type: 'null'
+          title: Data
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+        device_id:
+          type: string
+          format: uuid
+          title: Device Id
+      type: object
+      required:
+      - id
+      - name
+      - model
+      - device_id
+      title: DeviceSensor
+      description: Sensor module attached to an IoT device.
+    DeviceSensorCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Name
+          examples:
+          - DHT22 Air
+        model:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Model
+          examples:
+          - DHT22
+        data:
+          anyOf:
+          - {}
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - name
+      - model
+      title: DeviceSensorCreate
+      description: Request payload for adding a sensor to an IoT device (admin only).
+    DeviceSensorUpdate:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 50
+            minLength: 1
+          - type: 'null'
+          title: Name
+        model:
+          anyOf:
+          - type: string
+            maxLength: 50
+            minLength: 1
+          - type: 'null'
+          title: Model
+        data:
+          anyOf:
+          - {}
+          - type: 'null'
+          title: Data
+      type: object
+      title: DeviceSensorUpdate
+      description: Request payload for updating a sensor on an IoT device.
     DeviceUser:
       properties:
         id:
@@ -1308,6 +3253,18 @@ components:
       - updated_at
       title: DeviceUser
       description: Registered FCM device belonging to a user.
+    EnumDays:
+      type: string
+      enum:
+      - Monday
+      - Tuesday
+      - Wednesday
+      - Thursday
+      - Friday
+      - Saturday
+      - Sunday
+      title: EnumDays
+      description: Days of week used for recurring relay schedules.
     EventOtp:
       type: string
       enum:
@@ -1343,8 +3300,8 @@ components:
             type: object
           - type: 'null'
           title: Data
-          description: Data tambahan untuk client. Field `type` selalu ditambahkan oleh server dengan
-            nilai yang sama seperti `type` pada body.
+          description: Data tambahan untuk client. Field `type` selalu ditambahkan
+            oleh server dengan nilai yang sama seperti `type` pada body.
           examples:
           - screen: promo-detail
             type: promo
@@ -1417,6 +3374,128 @@ components:
       - environment
       title: HealthResponse
       description: Response payload for the health check endpoint.
+    IotDeviceCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Name
+          examples:
+          - Greenhouse Node A
+        serial:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Serial
+          examples:
+          - SN-GH-001
+        model:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Model
+          examples:
+          - ESP32-S3
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: User Id
+        feature:
+          anyOf:
+          - items:
+              type: integer
+            type: array
+          - type: 'null'
+          title: Feature
+      type: object
+      required:
+      - name
+      - serial
+      - model
+      title: IotDeviceCreate
+      description: Request payload for creating a new IoT device (admin only).
+    IotDeviceResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        serial:
+          type: string
+          title: Serial
+        model:
+          type: string
+          title: Model
+        feature:
+          items:
+            type: string
+          type: array
+          title: Feature
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: User Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - name
+      - serial
+      - model
+      - feature
+      - created_at
+      title: IotDeviceResponse
+      description: IoT hardware device representation with attached feature names.
+    IotDeviceUpdate:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Name
+        serial:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Serial
+        model:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Model
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: User Id
+        feature:
+          anyOf:
+          - items:
+              type: integer
+            type: array
+          - type: 'null'
+          title: Feature
+      type: object
+      title: IotDeviceUpdate
+      description: Request payload for updating an IoT device.
     LoginReq:
       properties:
         identifier:
@@ -1485,8 +3564,8 @@ components:
         type:
           type: string
           title: Type
-          description: 'Jenis notifikasi (juga dikirim pada `data.type` di FCM). Tipe sistem: `login_alert`,
-            `password_reset`; tipe broadcast/custom: mis. `promo`.'
+          description: 'Jenis notifikasi (juga dikirim pada `data.type` di FCM). Tipe
+            sistem: `login_alert`, `password_reset`; tipe broadcast/custom: mis. `promo`.'
           examples:
           - login_alert
         title:
@@ -1507,7 +3586,8 @@ components:
             type: object
           - type: 'null'
           title: Data
-          description: Key-value string tambahan untuk routing/aksi di client. Selalu menyertakan `type`.
+          description: Key-value string tambahan untuk routing/aksi di client. Selalu
+            menyertakan `type`.
         is_read:
           type: boolean
           title: Is Read
@@ -1678,6 +3758,13 @@ components:
       - otp
       title: RegisterVerify
       description: Request payload to verify registration OTP and activate account.
+    RelayStatus:
+      type: string
+      enum:
+      - 'ON'
+      - 'OFF'
+      title: RelayStatus
+      description: Supported relay actuator command states.
     ResetPassword:
       properties:
         email:
@@ -1845,7 +3932,8 @@ components:
       - role
       - status
       title: UserInactive
-      description: Inactive user representation returned before registration OTP is verified.
+      description: Inactive user representation returned before registration OTP is
+        verified.
     UserReq:
       properties:
         first_name:
@@ -2006,6 +4094,241 @@ components:
       - is_valid
       title: VerifyOtpRes
       description: Result of a non-consuming OTP verification.
+    WebResponse_DeviceFeature_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/DeviceFeature'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[DeviceFeature]
+    WebResponse_DeviceRelayCommand_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/DeviceRelayCommand'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[DeviceRelayCommand]
+    WebResponse_DeviceRelayScheduler_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/DeviceRelayScheduler'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[DeviceRelayScheduler]
+    WebResponse_DeviceRelay_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/DeviceRelay'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[DeviceRelay]
+    WebResponse_DeviceSensor_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/DeviceSensor'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[DeviceSensor]
     WebResponse_DeviceUser_:
       properties:
         success:
@@ -2053,6 +4376,53 @@ components:
       - path
       - timestamp
       title: WebResponse[DeviceUser]
+    WebResponse_IotDeviceResponse_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/IotDeviceResponse'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[IotDeviceResponse]
     WebResponse_LoginResInactive_:
       properties:
         success:
@@ -2475,6 +4845,206 @@ components:
       - path
       - timestamp
       title: WebResponse[VerifyOtpRes]
+    WebResponse_list_DeviceFeature__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/DeviceFeature'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[DeviceFeature]]
+    WebResponse_list_DeviceRelayScheduler__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/DeviceRelayScheduler'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[DeviceRelayScheduler]]
+    WebResponse_list_DeviceRelay__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/DeviceRelay'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[DeviceRelay]]
+    WebResponse_list_DeviceSensor__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/DeviceSensor'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[DeviceSensor]]
     WebResponse_list_DeviceUser__:
       properties:
         success:
@@ -2525,6 +5095,56 @@ components:
       - path
       - timestamp
       title: WebResponse[list[DeviceUser]]
+    WebResponse_list_IotDeviceResponse__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/IotDeviceResponse'
+            type: array
+          - type: 'null'
+          title: Data
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[list[IotDeviceResponse]]
     WebResponse_list_Notification__:
       properties:
         success:
@@ -2676,7 +5296,8 @@ components:
   securitySchemes:
     bearerAuth:
       type: http
-      description: HS256 JWT access token returned by login, register verify, refresh, or reset password.
+      description: HS256 JWT access token returned by login, register verify, refresh,
+        or reset password.
       scheme: bearer
       bearerFormat: JWT
 tags:
@@ -2690,3 +5311,15 @@ tags:
   description: User in-app notifications and Google FCM push broadcasts
 - name: Device
   description: User FCM device token registration and management
+- name: IoT Device Features
+  description: Platform-wide IoT device feature catalog (admin only)
+- name: IoT Devices
+  description: IoT hardware device provisioning, listing, and user binding
+- name: IoT Sensors
+  description: Sensors attached to IoT devices and persisted telemetry
+- name: IoT Relays
+  description: Relays attached to IoT devices and live MQTT WSS relay commands
+- name: IoT Relay Schedules
+  description: PostgreSQL-synced UTC relay schedules executed by Celery Beat/Worker
+- name: IoT Streaming
+  description: Real-time MQTT telemetry and relay bridge over SSE and WebSocket

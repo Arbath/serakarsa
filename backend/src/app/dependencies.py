@@ -2,16 +2,27 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 import firebase_admin
-from fastapi import Depends, Request
+from fastapi import Depends, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from starlette.requests import HTTPConnection
 
 from app.config import Settings, get_settings
 from app.domain.auth import AuthServiceProtocol
 from app.domain.device import DeviceServiceProtocol
 from app.domain.exceptions import ForbiddenError, UnauthorizedError
 from app.domain.health import HealthServiceProtocol
+from app.domain.iot_device import (
+    DeviceFeatureRepositoryProtocol,
+    DeviceRelayRepositoryProtocol,
+    DeviceSchedulerRepositoryProtocol,
+    DeviceSensorRepositoryProtocol,
+    IotDeviceRepositoryProtocol,
+    IotDeviceServiceProtocol,
+    MqttBroadcasterProtocol,
+    MqttPublisherProtocol,
+)
 from app.domain.notification import FcmPushProtocol, NotificationServiceProtocol
 from app.domain.otp import OtpSenderProtocol, OtpStoreProtocol
 from app.domain.repositories import (
@@ -27,26 +38,35 @@ from app.services.auth import AuthService
 from app.services.device import DeviceService
 from app.services.fcm_push import GoogleFcmPushService
 from app.services.health import HealthService
+from app.services.iot_device import IotDeviceService
 from app.services.notification import NotificationService
 from app.services.otp_sender import SmtpOtpSender
 from app.services.otp_store import RedisOtpStore
 from app.services.repositories.device_repository import SQLAlchemyDeviceRepository
+from app.services.repositories.iot_device_repository import (
+    SQLAlchemyDeviceFeatureRepository,
+    SQLAlchemyDeviceRelayRepository,
+    SQLAlchemyDeviceSchedulerRepository,
+    SQLAlchemyDeviceSensorRepository,
+    SQLAlchemyIotDeviceRepository,
+)
 from app.services.repositories.notification_repository import SQLAlchemyNotificationRepository
 from app.services.repositories.token_repository import SQLAlchemyTokenRepository
 from app.services.repositories.user_repository import SQLAlchemyUserRepository
 from app.services.user import UserService
+from app.workers.mqtt import MqttBroadcaster
 
 
-def get_app_settings(request: Request) -> Settings:
-    """Provide application settings for FastAPI dependency injection."""
-    settings: Settings | None = getattr(request.app.state, "settings", None)
+def get_app_settings(conn: HTTPConnection) -> Settings:
+    """Provide application settings for FastAPI HTTP and WebSocket dependency injection."""
+    settings: Settings | None = getattr(conn.app.state, "settings", None)
     return settings if settings is not None else get_settings()
 
 
-async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
-    """Yield an async SQLAlchemy session scoped to a single request."""
+async def get_db_session(conn: HTTPConnection) -> AsyncIterator[AsyncSession]:
+    """Yield an async SQLAlchemy session scoped to a single HTTP/WebSocket request."""
     session_factory: async_sessionmaker[AsyncSession] | None = getattr(
-        request.app.state, "session_factory", None
+        conn.app.state, "session_factory", None
     )
     if session_factory is None:
         raise RuntimeError("Database session factory is not initialized")
@@ -58,18 +78,35 @@ async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
             raise
 
 
-def get_redis_client(request: Request) -> Redis:
+def get_redis_client(conn: HTTPConnection) -> Redis:
     """Provide the shared async Redis client attached to app state."""
-    redis_client: Redis | None = getattr(request.app.state, "redis", None)
+    redis_client: Redis | None = getattr(conn.app.state, "redis", None)
     if redis_client is None:
         raise RuntimeError("Redis client is not initialized")
     return redis_client
 
 
-def get_firebase_app(request: Request) -> firebase_admin.App | None:
+def get_firebase_app(conn: HTTPConnection) -> firebase_admin.App | None:
     """Provide the optional Firebase Admin app initialized in lifespan."""
-    app_instance: firebase_admin.App | None = getattr(request.app.state, "firebase_app", None)
+    app_instance: firebase_admin.App | None = getattr(conn.app.state, "firebase_app", None)
     return app_instance
+
+
+def get_mqtt_broadcaster(conn: HTTPConnection) -> MqttBroadcasterProtocol:
+    """Provide the shared MQTT message broadcaster for SSE and WebSocket streams."""
+    broadcaster: MqttBroadcasterProtocol | None = getattr(conn.app.state, "mqtt_broadcaster", None)
+    if broadcaster is None:
+        broadcaster = MqttBroadcaster()
+        conn.app.state.mqtt_broadcaster = broadcaster
+    return broadcaster
+
+
+def get_mqtt_publisher(conn: HTTPConnection) -> MqttPublisherProtocol:
+    """Provide the shared MQTT publisher managed by the FastAPI lifespan."""
+    publisher: MqttPublisherProtocol | None = getattr(conn.app.state, "mqtt_worker", None)
+    if publisher is None:
+        raise RuntimeError("MQTT publisher is not initialized")
+    return publisher
 
 
 def get_user_repository(
@@ -145,6 +182,64 @@ def get_notification_service(
     )
 
 
+def get_device_feature_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DeviceFeatureRepositoryProtocol:
+    """Provide the SQLAlchemy IoT device feature repository."""
+    return SQLAlchemyDeviceFeatureRepository(session=session)
+
+
+def get_iot_device_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> IotDeviceRepositoryProtocol:
+    """Provide the SQLAlchemy IoT device repository."""
+    return SQLAlchemyIotDeviceRepository(session=session)
+
+
+def get_device_sensor_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DeviceSensorRepositoryProtocol:
+    """Provide the SQLAlchemy IoT device sensor repository."""
+    return SQLAlchemyDeviceSensorRepository(session=session)
+
+
+def get_device_relay_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DeviceRelayRepositoryProtocol:
+    """Provide the SQLAlchemy IoT device relay repository."""
+    return SQLAlchemyDeviceRelayRepository(session=session)
+
+
+def get_device_scheduler_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DeviceSchedulerRepositoryProtocol:
+    """Provide the SQLAlchemy IoT relay scheduler repository."""
+    return SQLAlchemyDeviceSchedulerRepository(session=session)
+
+
+def get_iot_device_service(
+    feature_repo: Annotated[
+        DeviceFeatureRepositoryProtocol, Depends(get_device_feature_repository)
+    ],
+    device_repo: Annotated[IotDeviceRepositoryProtocol, Depends(get_iot_device_repository)],
+    sensor_repo: Annotated[DeviceSensorRepositoryProtocol, Depends(get_device_sensor_repository)],
+    relay_repo: Annotated[DeviceRelayRepositoryProtocol, Depends(get_device_relay_repository)],
+    scheduler_repo: Annotated[
+        DeviceSchedulerRepositoryProtocol, Depends(get_device_scheduler_repository)
+    ],
+    mqtt_publisher: Annotated[MqttPublisherProtocol, Depends(get_mqtt_publisher)],
+) -> IotDeviceServiceProtocol:
+    """Provide the concrete IoT device service implementation."""
+    return IotDeviceService(
+        feature_repo=feature_repo,
+        device_repo=device_repo,
+        sensor_repo=sensor_repo,
+        relay_repo=relay_repo,
+        scheduler_repo=scheduler_repo,
+        mqtt_publisher=mqtt_publisher,
+    )
+
+
 def get_device_service(
     device_repo: Annotated[DeviceRepositoryProtocol, Depends(get_device_repository)],
     user_repo: Annotated[UserRepositoryProtocol, Depends(get_user_repository)],
@@ -211,6 +306,33 @@ def get_current_user(
     """Authenticate the caller using a Bearer JWT."""
     token = extract_bearer_credentials(credentials)
     return auth_service.verify_access_token(token)
+
+
+def get_current_user_stream(
+    auth_service: Annotated[AuthServiceProtocol, Depends(get_auth_service)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)] = None,
+    token: Annotated[
+        str | None,
+        Query(
+            description=(
+                "Optional JWT access token fallback for browser EventSource/WebSocket clients "
+                "that cannot set the Authorization header."
+            ),
+        ),
+    ] = None,
+) -> AuthenticatedUser:
+    """Authenticate streaming endpoints via Authorization Bearer header or `?token=` query."""
+    if (
+        credentials is not None
+        and credentials.scheme.lower() == "bearer"
+        and credentials.credentials
+    ):
+        raw_token = credentials.credentials.strip()
+    elif token and token.strip():
+        raw_token = token.strip()
+    else:
+        raise UnauthorizedError("Missing Authorization header")
+    return auth_service.verify_access_token(raw_token)
 
 
 def require_admin(

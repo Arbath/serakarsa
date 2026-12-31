@@ -70,6 +70,105 @@ spec:
               cpu: 500m
               memory: 512Mi
 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serakarsa-celery-worker
+  labels:
+    app: serakarsa-celery-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: serakarsa-celery-worker
+  template:
+    metadata:
+      labels:
+        app: serakarsa-celery-worker
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+        - key: "node-role.kubernetes.io/master"
+          operator: "Exists"
+          effect: "NoSchedule"
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: celery-worker
+          image: ghcr.io/arbath/serakarsa/backend:latest
+          imagePullPolicy: Always
+          command:
+            - celery
+            - -A
+            - app.workers.celery_app:celery_app
+            - worker
+            - --loglevel=info
+          envFrom:
+            - secretRef:
+                name: serakarsa-backend-env
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serakarsa-celery-beat
+  labels:
+    app: serakarsa-celery-beat
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: serakarsa-celery-beat
+  template:
+    metadata:
+      labels:
+        app: serakarsa-celery-beat
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+        - key: "node-role.kubernetes.io/master"
+          operator: "Exists"
+          effect: "NoSchedule"
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: celery-beat
+          image: ghcr.io/arbath/serakarsa/backend:latest
+          imagePullPolicy: Always
+          command:
+            - celery
+            - -A
+            - app.workers.celery_app:celery_app
+            - beat
+            - --loglevel=info
+            - --schedule=/tmp/celerybeat-schedule
+          envFrom:
+            - secretRef:
+                name: serakarsa-backend-env
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
 apiVersion: v1
 kind: Service
 metadata:

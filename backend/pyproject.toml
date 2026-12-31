@@ -9,8 +9,10 @@ description = "Serakarsa Greenhouse REST API and AI Agent backend"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "aiomqtt>=2.3.0",
     "alembic>=1.14.0",
     "asyncpg>=0.30.0",
+    "celery[redis]>=5.4.0",
     "email-validator>=2.2.0",
     "fastapi>=0.168.4",
     "firebase-admin>=6.6.0",
@@ -62,5 +64,5 @@ packages = ["app"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["firebase_admin", "firebase_admin.*", "yaml"]
+module = ["firebase_admin", "firebase_admin.*", "yaml", "celery", "celery.*"]
 ignore_missing_imports = true
