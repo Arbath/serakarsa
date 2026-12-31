@@ -66,3 +66,15 @@ class NotFoundError(AppError):
         code: ResponseCode = ResponseCode.NOT_FOUND,
     ) -> None:
         super().__init__(status_code=404, code=code, message=message)
+
+
+class ConflictError(AppError):
+    """Raised when a request conflicts with current resource or run state."""
+
+    def __init__(
+        self,
+        message: str = "Permintaan sedang diproses",
+        *,
+        code: ResponseCode = ResponseCode.CONFLICT,
+    ) -> None:
+        super().__init__(status_code=409, code=code, message=message)

@@ -1,18 +1,1014 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <title>Serakarsa API Reference</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-  </head>
-  <body>
-    <div id="app"></div>
-    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
-    <script>
-      Scalar.createApiReference("#app", {
-        url: "./openapi.yaml",
-        layout: "modern",
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serakarsa — Sera AI Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/dompurify.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        },
+        colors: {
+          canvas: '#F7FAF7',
+          forest: {
+            DEFAULT: '#155E3B',
+            deep: '#10492E',
+            leaf: '#1F7A4D',
+            soft: '#E8F5EE',
+            line: '#D4E7DC',
+          },
+          ink: {
+            DEFAULT: '#14261C',
+            muted: '#52665B',
+          },
+        },
+      },
+    },
+  };
+</script>
+<style>
+  :root {
+    --bg-canvas: #F7FAF7;
+    --surface: #FFFFFF;
+    --forest: #155E3B;
+    --leaf: #1F7A4D;
+    --mint: #E8F5EE;
+    --line: #D4E7DC;
+    --ink: #14261C;
+    --ink-muted: #52665B;
+  }
+  html, body { height: 100%; background: var(--bg-canvas); color: var(--ink); }
+  .leaf-bg {
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(640px circle at 12% 10%, rgba(31, 122, 77, 0.08), transparent 60%),
+      radial-gradient(520px circle at 88% 92%, rgba(21, 94, 59, 0.07), transparent 60%);
+  }
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md h1, .md h2, .md h3, .md h4 {
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0.75rem 0 0.35rem;
+    line-height: 1.35;
+  }
+  .md h1 { font-size: 1.08rem; }
+  .md h2 { font-size: 1.02rem; }
+  .md h3, .md h4 { font-size: 0.95rem; color: var(--forest); }
+  .md p { margin: 0.45rem 0; line-height: 1.65; }
+  .md ul { list-style: disc; padding-left: 1.25rem; margin: 0.45rem 0; }
+  .md ol { list-style: decimal; padding-left: 1.25rem; margin: 0.45rem 0; }
+  .md li { margin: 0.22rem 0; line-height: 1.58; }
+  .md blockquote {
+    border-left: 3px solid var(--leaf);
+    background: var(--mint);
+    padding: 0.45rem 0.75rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    margin: 0.5rem 0;
+    color: var(--ink);
+  }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 0.75rem 0; }
+  .md a { color: var(--forest); text-decoration: underline; text-underline-offset: 2px; }
+  .md strong { font-weight: 600; color: var(--forest); }
+  .md code {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    background: var(--mint);
+    color: var(--forest);
+    padding: 0.1rem 0.38rem;
+    border-radius: 0.35rem;
+    font-size: 0.84em;
+    word-break: break-word;
+  }
+  .md pre {
+    background: #10261B;
+    color: #E7F5ED;
+    padding: 0.85rem 1rem;
+    border-radius: 0.7rem;
+    overflow-x: auto;
+    margin: 0.6rem 0;
+  }
+  .md pre code { background: none; color: inherit; padding: 0; word-break: normal; }
+  .md table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 0.65rem 0;
+    font-size: 0.875rem;
+  }
+  .md th {
+    background: var(--mint);
+    color: var(--forest);
+    text-align: left;
+    font-weight: 600;
+  }
+  .md th, .md td { border: 1px solid var(--line); padding: 0.4rem 0.7rem; }
+  .md tr:nth-child(even) td { background: #FAFDFB; }
+  .dots span {
+    display: inline-block;
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-right: 0.22rem;
+    border-radius: 9999px;
+    background: var(--leaf);
+    animation: blink 1.2s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.22; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .dots span { animation: none; } }
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+
+<!-- ============================ LOGIN ============================ -->
+<main id="login" class="min-h-full leaf-bg flex flex-col justify-between p-4 sm:p-6">
+  <div class="max-w-5xl w-full mx-auto flex items-center justify-between pt-1">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-forest text-white grid place-items-center" aria-hidden="true">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <span class="font-bold text-ink tracking-tight">Serakarsa</span>
+    </div>
+    <a href="/api" class="text-sm font-medium text-forest hover:text-forest-deep underline-offset-4 hover:underline">
+      Dokumentasi API
+    </a>
+  </div>
+
+  <div class="w-full max-w-md mx-auto my-8 bg-white rounded-2xl border border-forest-line p-7 sm:p-8 shadow-[0_12px_36px_-18px_rgba(21,94,59,0.22)]">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-ink tracking-tight">Masuk ke Sera</h1>
+      <p class="mt-1.5 text-sm text-ink-muted leading-relaxed">
+        Pantau sensor greenhouse, atur relay serta jadwal, dan kelola akun Serakarsa melalui percakapan dengan persetujuan langsung.
+      </p>
+    </div>
+
+    <form id="login-form" class="space-y-4" autocomplete="on">
+      <div>
+        <label for="email" class="block text-sm font-medium text-ink mb-1.5">Email</label>
+        <input
+          id="email"
+          type="email"
+          required
+          autocomplete="username"
+          placeholder="nama@serakarsa.com"
+          class="w-full rounded-xl border border-forest-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 outline-none focus:border-forest-leaf focus:ring-2 focus:ring-forest-soft"
+        >
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-medium text-ink mb-1.5">Kata sandi</label>
+        <div class="relative">
+          <input
+            id="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan kata sandi"
+            class="w-full rounded-xl border border-forest-line bg-white pl-3.5 pr-11 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 outline-none focus:border-forest-leaf focus:ring-2 focus:ring-forest-soft"
+          >
+          <button
+            id="toggle-password"
+            type="button"
+            aria-label="Tampilkan kata sandi"
+            aria-pressed="false"
+            class="absolute inset-y-0 right-1.5 my-auto h-8 w-8 rounded-lg grid place-items-center text-ink-muted hover:text-forest hover:bg-forest-soft transition-colors focus:outline-none focus:ring-2 focus:ring-forest-leaf"
+          >
+            <svg id="eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg id="eye-closed" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+              <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+              <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+              <path d="m2 2 20 20"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p id="login-error" role="alert" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
+      <button
+        id="login-btn"
+        type="submit"
+        class="w-full rounded-xl bg-forest hover:bg-forest-leaf disabled:opacity-60 text-white font-semibold text-sm py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-forest-leaf focus:ring-offset-2"
+      >
+        Masuk
+      </button>
+    </form>
+  </div>
+
+  <footer class="text-center text-xs text-ink-muted pb-2">
+    Serakarsa Greenhouse &amp; IoT Platform
+  </footer>
+</main>
+
+<!-- ============================= CHAT ============================= -->
+<div id="app" class="hidden h-full flex flex-col bg-canvas">
+  <header class="bg-white border-b border-forest-line shrink-0">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-forest text-white grid place-items-center shrink-0" aria-hidden="true">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-ink leading-tight truncate">Sera</h1>
+          <span class="text-xs font-medium text-forest bg-forest-soft px-2 py-0.5 rounded-full">Serakarsa</span>
+        </div>
+        <p class="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5">
+          <span id="dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="status">Menghubungkan…</span>
+        </p>
+      </div>
+      <span id="who" class="hidden md:block text-xs text-ink-muted truncate max-w-[11rem]"></span>
+      <a
+        href="/api"
+        class="hidden sm:inline-flex items-center text-xs font-medium px-2.5 py-1.5 rounded-lg text-forest hover:bg-forest-soft focus:outline-none focus:ring-2 focus:ring-forest-leaf"
+      >
+        API Docs
+      </a>
+      <button
+        id="clear"
+        type="button"
+        title="Hapus riwayat percakapan"
+        class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-forest-line bg-white hover:bg-forest-soft text-ink focus:outline-none focus:ring-2 focus:ring-forest-leaf"
+      >
+        Hapus riwayat
+      </button>
+      <button
+        id="logout"
+        type="button"
+        class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg bg-forest hover:bg-forest-leaf text-white focus:outline-none focus:ring-2 focus:ring-forest-leaf focus:ring-offset-1"
+      >
+        Keluar
+      </button>
+    </div>
+  </header>
+
+  <div id="msgs" class="flex-1 overflow-y-auto">
+    <div class="max-w-3xl mx-auto px-4 py-6">
+      <div id="empty" class="py-10 sm:py-14 max-w-xl mx-auto">
+        <div class="w-12 h-12 rounded-2xl bg-forest-soft text-forest grid place-items-center mb-4" aria-hidden="true">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <h2 id="greet" class="text-2xl font-bold text-ink tracking-tight">Halo!</h2>
+        <p class="mt-1.5 text-sm text-ink-muted leading-relaxed">
+          Saya Sera, asisten Serakarsa Anda. Tanyakan kondisi sensor, status relay, jadwal aktif, notifikasi, atau profil akun. Aksi penting akan selalu meminta persetujuan Anda terlebih dahulu.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button type="button" class="sug rounded-xl border border-forest-line bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-forest-leaf hover:bg-forest-soft transition-colors text-left">
+            Cek perangkat dan status relay saya
+          </button>
+          <button type="button" class="sug rounded-xl border border-forest-line bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-forest-leaf hover:bg-forest-soft transition-colors text-left">
+            Tampilkan pembacaan sensor terbaru
+          </button>
+          <button type="button" class="sug rounded-xl border border-forest-line bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-forest-leaf hover:bg-forest-soft transition-colors text-left">
+            Lihat jadwal relay yang aktif
+          </button>
+          <button type="button" class="sug rounded-xl border border-forest-line bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-forest-leaf hover:bg-forest-soft transition-colors text-left">
+            Cek notifikasi terbaru saya
+          </button>
+        </div>
+      </div>
+
+      <div id="pending-dock" class="hidden mb-4 space-y-3"></div>
+      <div id="list" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-forest-line shrink-0">
+    <form id="composer" class="max-w-3xl mx-auto p-3 sm:px-4 flex items-end gap-2.5">
+      <label for="input" class="sr-only">Pesan untuk Sera</label>
+      <textarea
+        id="input"
+        rows="1"
+        maxlength="4000"
+        placeholder="Tulis pesan untuk Sera… (Enter kirim, Shift+Enter baris baru)"
+        class="flex-1 resize-none max-h-40 rounded-xl border border-forest-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 outline-none focus:bg-white focus:border-forest-leaf focus:ring-2 focus:ring-forest-soft"
+      ></textarea>
+      <button
+        id="send"
+        type="submit"
+        class="rounded-xl bg-forest hover:bg-forest-leaf disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm px-5 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-forest-leaf focus:ring-offset-2"
+      >
+        Kirim
+      </button>
+    </form>
+  </footer>
+</div>
+
+<div id="toast" role="status" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 max-w-[90vw] bg-ink text-white text-sm px-4 py-2.5 rounded-xl shadow-lg border-l-4 border-emerald-400"></div>
+
+<script>
+/* ---------- Konfigurasi ---------- */
+const API_BASE = ""; // same-origin: otomatis mengikuti host FastAPI ini
+const STORE_KEY = "serakarsa_session";
+const TOOLS = {
+  tool_get_my_devices: "Cek perangkat IoT",
+  tool_get_sensors: "Cek sensor",
+  tool_get_relay_status: "Cek status relay",
+  tool_get_schedules: "Cek jadwal relay",
+  tool_control_relay: "Kontrol relay",
+  tool_schedule_relay: "Buat jadwal relay",
+  tool_edit_schedule: "Ubah jadwal relay",
+  tool_delete_schedule: "Hapus jadwal relay",
+  tool_update_device: "Ubah perangkat IoT",
+  tool_update_sensor: "Ubah sensor",
+  tool_update_relay: "Ubah relay",
+  tool_unbind_device: "Lepas perangkat IoT",
+  tool_get_my_profile: "Cek profil",
+  tool_update_my_profile: "Ubah profil",
+  tool_request_reset_password_otp: "Kirim OTP reset sandi",
+  tool_reset_password_with_otp: "Reset kata sandi",
+  tool_list_my_notifications: "Cek notifikasi",
+  tool_mark_notification_read: "Tandai dibaca",
+  tool_mark_all_notifications_read: "Tandai semua dibaca",
+  tool_delete_notification: "Hapus notifikasi",
+  tool_send_notification: "Kirim notifikasi",
+  tool_broadcast_notification: "Broadcast notifikasi",
+  tool_list_fcm_devices: "Cek perangkat FCM",
+  tool_delete_fcm_device: "Hapus perangkat FCM",
+  tool_list_pending_approvals: "Cek persetujuan tertunda",
+  tool_confirm_pending_action: "Konfirmasi aksi",
+  tool_reject_pending_action: "Batalkan aksi",
+  tool_admin_list_users: "Daftar pengguna",
+  tool_admin_create_user: "Buat pengguna",
+  tool_admin_delete_user: "Hapus pengguna",
+  tool_admin_reset_user_password: "Reset sandi pengguna",
+  tool_admin_list_all_devices: "Semua perangkat IoT",
+  tool_admin_list_features: "Daftar fitur perangkat",
+};
+
+/* ---------- State ---------- */
+const $ = (id) => document.getElementById(id);
+let auth = null; // { access, refresh, user }
+try { auth = JSON.parse(localStorage.getItem(STORE_KEY)); } catch {}
+let refreshing = null, streamCtl = null, lastSeq = null, pendingId = null, busy = false;
+const bubbles = new Map();        // message_id -> bubble
+const approvalCards = new Map();  // approval_id -> card element
+
+const persist = () =>
+  auth ? localStorage.setItem(STORE_KEY, JSON.stringify(auth)) : localStorage.removeItem(STORE_KEY);
+const expOf = (t) => {
+  try {
+    return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000 || 0;
+  } catch { return 0; }
+};
+const toast = (msg) => {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.add("hidden"), 4500);
+};
+const escapeHtml = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- Auth ---------- */
+function setSession(d) {
+  auth = {
+    access: d.access_token,
+    refresh: d.refresh_token || auth?.refresh,
+    user: d.user || auth?.user,
+  };
+  persist();
+}
+
+function refreshSession() {
+  refreshing ??= (async () => {
+    try {
+      const r = await fetch(API_BASE + "/api/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: auth?.refresh }),
       });
-    </script>
-  </body>
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false || !j.data?.access_token) {
+        throw new Error(j.message || "Sesi berakhir");
+      }
+      setSession(j.data);
+    } catch {
+      logout(false);
+      throw new Error("Sesi berakhir, silakan masuk kembali.");
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+async function authed(path, opts = {}, retry = true) {
+  if (!auth?.access) throw new Error("Silakan masuk terlebih dahulu.");
+  const exp = expOf(auth.access);
+  if (exp && exp - Date.now() < 30000 && auth.refresh) await refreshSession();
+  const res = await fetch(API_BASE + path, {
+    ...opts,
+    headers: { ...opts.headers, Authorization: "Bearer " + auth.access },
+  });
+  if (res.status === 401 && retry && auth.refresh) {
+    await refreshSession();
+    return authed(path, opts, false);
+  }
+  return res;
+}
+
+async function call(path, method = "GET", body) {
+  const res = await authed(path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.success === false) {
+    const errMsg = j.errors?.reason || j.errors?.[0]?.message || j.message || `Terjadi kesalahan (HTTP ${res.status})`;
+    throw Object.assign(new Error(errMsg), { status: res.status, code: j.code });
+  }
+  return j.data;
+}
+
+$("toggle-password").addEventListener("click", () => {
+  const input = $("password");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  $("eye-open").classList.toggle("hidden", show);
+  $("eye-closed").classList.toggle("hidden", !show);
+  $("toggle-password").setAttribute("aria-pressed", String(show));
+  $("toggle-password").setAttribute(
+    "aria-label",
+    show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+  );
+  input.focus({ preventScroll: true });
+});
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("login-error"), btn = $("login-btn");
+  err.classList.add("hidden");
+  btn.disabled = true;
+  btn.textContent = "Memproses…";
+  try {
+    const r = await fetch(API_BASE + "/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identifier: $("email").value.trim(),
+        password: $("password").value,
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.success === false) {
+      throw new Error(j.errors?.reason || j.message || "Email atau kata sandi salah.");
+    }
+    if (!j.data?.access_token) {
+      throw new Error("Akun belum aktif. Selesaikan verifikasi OTP pendaftaran terlebih dahulu.");
+    }
+    setSession(j.data);
+    $("password").value = "";
+    enterChat();
+  } catch (ex) {
+    err.textContent = ex instanceof TypeError ? "Tidak dapat terhubung ke server." : ex.message;
+    err.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Masuk";
+  }
+});
+
+async function logout(revokeRemote = true) {
+  const refreshToken = auth?.refresh;
+  const accessToken = auth?.access;
+  streamCtl?.abort();
+  streamCtl = null;
+  auth = null;
+  persist();
+  lastSeq = null;
+  pendingId = null;
+  bubbles.clear();
+  approvalCards.clear();
+  $("list").innerHTML = "";
+  $("pending-dock").innerHTML = "";
+  $("pending-dock").classList.add("hidden");
+  setBusy(false);
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+
+  if (revokeRemote && accessToken && refreshToken) {
+    fetch(API_BASE + "/api/auth/logout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + accessToken,
+      },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    }).catch(() => {});
+  }
+}
+$("logout").onclick = () => logout(true);
+
+/* ---------- Tampilan chat ---------- */
+function enterChat() {
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  const u = auth.user || {};
+  $("who").textContent = u.email || "";
+  $("who").classList.toggle("hidden", !u.email);
+  $("greet").textContent = "Halo" + (u.first_name ? ", " + u.first_name : "") + "!";
+  $("list").innerHTML = "";
+  $("pending-dock").innerHTML = "";
+  $("pending-dock").classList.add("hidden");
+  bubbles.clear();
+  approvalCards.clear();
+  updateEmpty();
+  loadHistory();
+  loadPendingApprovals();
+  connectStream();
+  $("input").focus();
+}
+
+const updateEmpty = () => {
+  const hasContent = $("list").children.length > 0 || $("pending-dock").children.length > 0;
+  $("empty").classList.toggle("hidden", hasContent);
+};
+const scrollDown = () => { const m = $("msgs"); m.scrollTop = m.scrollHeight; };
+
+function formatInlineSafe(raw) {
+  let s = escapeHtml(raw);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  // Bersihkan simbol markdown tak berpasangan agar tidak mengganggu pembaca
+  s = s.replace(/\*\*/g, "").replace(/(^|\s)#{1,6}\s+/g, "$1");
+  return s;
+}
+
+function renderFallbackMarkdown(text) {
+  const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+  const html = [];
+  let inUl = false, inOl = false, inPre = false, preBuf = [];
+  const closeLists = () => {
+    if (inUl) { html.push("</ul>"); inUl = false; }
+    if (inOl) { html.push("</ol>"); inOl = false; }
+  };
+  for (const rawLine of lines) {
+    if (rawLine.trim().startsWith("```")) {
+      closeLists();
+      if (inPre) {
+        html.push("<pre><code>" + escapeHtml(preBuf.join("\n")) + "</code></pre>");
+        preBuf = [];
+        inPre = false;
+      } else {
+        inPre = true;
+      }
+      continue;
+    }
+    if (inPre) { preBuf.push(rawLine); continue; }
+    const trimmed = rawLine.trim();
+    if (!trimmed) { closeLists(); continue; }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) { closeLists(); html.push("<hr>"); continue; }
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      closeLists();
+      const lvl = hMatch[1].length;
+      html.push(`<h${lvl}>${formatInlineSafe(hMatch[2])}</h${lvl}>`);
+      continue;
+    }
+    const ulMatch = trimmed.match(/^(?:[-*•])\s+(.+)$/);
+    if (ulMatch) {
+      if (inOl) { html.push("</ol>"); inOl = false; }
+      if (!inUl) { html.push("<ul>"); inUl = true; }
+      html.push(`<li>${formatInlineSafe(ulMatch[1])}</li>`);
+      continue;
+    }
+    const olMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (olMatch) {
+      if (inUl) { html.push("</ul>"); inUl = false; }
+      if (!inOl) { html.push("<ol>"); inOl = true; }
+      html.push(`<li>${formatInlineSafe(olMatch[1])}</li>`);
+      continue;
+    }
+    if (trimmed.startsWith(">")) {
+      closeLists();
+      html.push(`<blockquote>${formatInlineSafe(trimmed.replace(/^>\s*/, ""))}</blockquote>`);
+      continue;
+    }
+    closeLists();
+    html.push(`<p>${formatInlineSafe(trimmed)}</p>`);
+  }
+  closeLists();
+  if (inPre) html.push("<pre><code>" + escapeHtml(preBuf.join("\n")) + "</code></pre>");
+  return html.join("");
+}
+
+function cleanStreamingMarkdown(text, streaming) {
+  let clean = String(text || "").replace(/\r\n/g, "\n");
+  if (!streaming) return clean;
+  // Saat masih streaming, jangan tampilkan simbol markdown gantung di ujung kalimat
+  clean = clean.replace(/(\*\*|__|`|#{1,6}\s*)$/, "");
+  const boldCount = (clean.match(/\*\*/g) || []).length;
+  if (boldCount % 2 === 1) {
+    const idx = clean.lastIndexOf("**");
+    clean = clean.slice(0, idx) + clean.slice(idx + 2);
+  }
+  const tickCount = (clean.match(/`/g) || []).length;
+  if (tickCount % 2 === 1) {
+    const idx = clean.lastIndexOf("`");
+    clean = clean.slice(0, idx) + clean.slice(idx + 1);
+  }
+  return clean;
+}
+
+function md(el, text, streaming = false) {
+  el.classList.add("md");
+  const prepared = cleanStreamingMarkdown(text, streaming);
+  let html = "";
+  if (window.marked && window.DOMPurify) {
+    try {
+      html = DOMPurify.sanitize(marked.parse(prepared, { gfm: true, breaks: true }));
+    } catch {
+      html = "";
+    }
+  }
+  el.innerHTML = html || renderFallbackMarkdown(prepared);
+}
+
+function addUser(text) {
+  const row = document.createElement("div");
+  row.className = "flex justify-end";
+  const b = document.createElement("div");
+  b.className = "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-forest text-white text-sm px-4 py-2.5 leading-relaxed";
+  b.textContent = text;
+  row.append(b);
+  $("list").append(row);
+  updateEmpty();
+  scrollDown();
+}
+
+function addAssistant() {
+  const row = document.createElement("div");
+  row.className = "flex gap-2.5 items-start";
+  row.innerHTML = `
+    <div class="shrink-0 w-8 h-8 rounded-xl bg-forest-soft text-forest border border-forest-line grid place-items-center text-xs font-bold" aria-hidden="true">S</div>
+    <div class="min-w-0 max-w-[85%] flex-1 space-y-2">
+      <div data-chips class="flex flex-wrap gap-1.5 empty:hidden"></div>
+      <div data-approvals class="space-y-2 empty:hidden"></div>
+      <div data-body class="break-words rounded-2xl rounded-tl-md bg-white border border-forest-line px-4 py-3 text-sm text-ink"></div>
+    </div>`;
+  $("list").append(row);
+  updateEmpty();
+  return {
+    chips: row.querySelector("[data-chips]"),
+    approvals: row.querySelector("[data-approvals]"),
+    body: row.querySelector("[data-body]"),
+    text: "",
+    ids: {},
+    raf: 0,
+  };
+}
+
+function paint(b, now = false) {
+  const draw = () => {
+    b.raf = 0;
+    if (!b.text) {
+      b.body.innerHTML = '<span class="dots" aria-label="Sera sedang memproses"><span></span><span></span><span></span></span>';
+      return;
+    }
+    md(b.body, b.text, !now);
+    scrollDown();
+  };
+  if (now) { cancelAnimationFrame(b.raf); draw(); }
+  else b.raf ||= requestAnimationFrame(draw);
+}
+
+function bubbleFor(id) {
+  if (!bubbles.has(id)) {
+    const b = addAssistant();
+    paint(b, true);
+    bubbles.set(id, b);
+  }
+  return bubbles.get(id);
+}
+
+function chip(b, d) {
+  const name = TOOLS[d.content] || d.content;
+  const el = document.createElement("span");
+  el.className = "inline-flex items-center gap-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 text-xs font-medium";
+  el.textContent = "Menjalankan " + name + "…";
+  el.title = JSON.stringify(d.metadata?.args ?? {});
+  b.chips.append(el);
+  b.ids[d.metadata?.id] = { el, name };
+}
+
+function chipDone(b, d) {
+  const c = b.ids[d.metadata?.tool_call_id];
+  if (!c) return;
+  const failed = /^(GAGAL|DITOLAK)/.test(d.content || "");
+  const waiting = /^MENUNGGU_PERSETUJUAN/.test(d.content || "");
+  if (failed) {
+    c.el.className = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700 border-red-200";
+    c.el.textContent = "✕ " + c.name;
+  } else if (waiting) {
+    c.el.className = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-300";
+    c.el.textContent = "Menunggu persetujuan · " + c.name;
+  } else {
+    c.el.className = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium bg-forest-soft text-forest border-forest-line";
+    c.el.textContent = "✓ " + c.name;
+  }
+  c.el.title = d.content || "";
+}
+
+/* ---------- Kartu Human-in-the-Loop (HITL) ---------- */
+function renderApprovalCard(container, info) {
+  const id = info.approval_id;
+  if (!id || approvalCards.has(id)) return;
+  const toolLabel = TOOLS[info.tool_name] || info.tool_name || "Aksi";
+  const card = document.createElement("div");
+  card.className = "rounded-xl border border-amber-300 bg-amber-50/70 p-3.5 text-sm";
+  card.dataset.approvalId = id;
+  card.innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="font-semibold text-amber-900">Persetujuan diperlukan — ${escapeHtml(toolLabel)}</p>
+        <p class="mt-1 text-ink leading-relaxed">${escapeHtml(info.summary || "")}</p>
+      </div>
+    </div>
+    <div data-actions class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" data-approve class="rounded-lg bg-forest hover:bg-forest-leaf disabled:opacity-50 text-white text-xs font-semibold px-3.5 py-1.5 transition-colors">
+        Setujui &amp; Jalankan
+      </button>
+      <button type="button" data-reject class="rounded-lg border border-red-200 bg-white hover:bg-red-50 disabled:opacity-50 text-red-700 text-xs font-semibold px-3.5 py-1.5 transition-colors">
+        Tolak
+      </button>
+      <span class="text-xs text-ink-muted ml-auto font-mono">#${escapeHtml(id.slice(0, 8))}</span>
+    </div>
+    <p data-result class="hidden mt-2.5 text-xs whitespace-pre-wrap break-words rounded-lg px-3 py-2"></p>`;
+
+  const approveBtn = card.querySelector("[data-approve]");
+  const rejectBtn = card.querySelector("[data-reject]");
+  approveBtn.onclick = () => submitApprovalDecision(id, true);
+  rejectBtn.onclick = () => submitApprovalDecision(id, false);
+
+  container.append(card);
+  approvalCards.set(id, card);
+  updateEmpty();
+  scrollDown();
+}
+
+function markApprovalCard(id, status, resultText) {
+  const card = approvalCards.get(id);
+  if (!card) return;
+  const actions = card.querySelector("[data-actions]");
+  const resultEl = card.querySelector("[data-result]");
+  const isApproved = status === "approved";
+
+  card.className = isApproved
+    ? "rounded-xl border border-forest-line bg-forest-soft/70 p-3.5 text-sm"
+    : "rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm";
+
+  if (actions) {
+    actions.innerHTML = `<span class="text-xs font-semibold ${isApproved ? "text-forest" : "text-ink-muted"}">${isApproved ? "✓ Disetujui dan dijalankan" : "✕ Dibatalkan oleh pengguna"}</span>`;
+  }
+  if (resultEl && resultText) {
+    resultEl.textContent = resultText;
+    resultEl.className = "mt-2 text-xs whitespace-pre-wrap break-words rounded-lg px-3 py-2 bg-white border border-forest-line text-ink";
+  }
+}
+
+async function submitApprovalDecision(approvalId, approved) {
+  const card = approvalCards.get(approvalId);
+  const buttons = card ? card.querySelectorAll("button") : [];
+  buttons.forEach((btn) => { btn.disabled = true; });
+  try {
+    const res = await call(`/api/agent/chat/approval/${encodeURIComponent(approvalId)}`, "POST", { approved });
+    markApprovalCard(approvalId, res.status, res.result);
+    toast(approved ? "Aksi disetujui dan dijalankan." : "Aksi dibatalkan.");
+  } catch (e) {
+    buttons.forEach((btn) => { btn.disabled = false; });
+    toast("Gagal memproses persetujuan: " + e.message);
+  }
+}
+
+async function loadPendingApprovals() {
+  try {
+    const data = await call("/api/agent/chat/approvals");
+    const dock = $("pending-dock");
+    if (!data?.approvals?.length) return;
+    dock.classList.remove("hidden");
+    for (const item of data.approvals) {
+      renderApprovalCard(dock, item);
+    }
+  } catch {}
+}
+
+function setBusy(v) {
+  busy = v;
+  $("send").disabled = v;
+  $("send").textContent = v ? "Memproses…" : "Kirim";
+}
+
+function onEvent(d) {
+  const b = bubbleFor(d.message_id);
+  switch (d.type) {
+    case "start":
+      setBusy(true);
+      break;
+    case "token":
+      setBusy(true);
+      b.text += d.content || "";
+      paint(b);
+      break;
+    case "tool_call":
+      setBusy(true);
+      b.text = "";
+      chip(b, d);
+      paint(b);
+      break;
+    case "tool_result":
+      chipDone(b, d);
+      break;
+    case "approval_required":
+      renderApprovalCard(b.approvals, d.metadata || {});
+      break;
+    case "approval_resolved":
+      if (d.metadata?.approval_id) {
+        markApprovalCard(d.metadata.approval_id, d.metadata.status, d.content || "");
+      }
+      break;
+    case "done":
+      b.text = d.content || b.text || "(Tidak ada jawaban)";
+      paint(b, true);
+      end(d);
+      break;
+    case "error":
+      b.text = "Terjadi kendala: " + (d.content || "Kesalahan tidak diketahui.");
+      paint(b, true);
+      end(d);
+      break;
+  }
+}
+
+function end(d) {
+  if (pendingId === d.message_id) pendingId = null;
+  setBusy(false);
+  scrollDown();
+}
+
+/* ---------- Riwayat ---------- */
+async function loadHistory() {
+  try {
+    const data = await call("/api/agent/chat/history");
+    if ($("list").children.length) return;
+    for (const m of data.messages || []) {
+      if (m.role === "user") addUser(m.content);
+      else {
+        const b = addAssistant();
+        b.text = m.content;
+        paint(b, true);
+      }
+    }
+    scrollDown();
+  } catch (e) {
+    if (auth) toast("Gagal memuat riwayat: " + e.message);
+  }
+}
+
+$("clear").onclick = async () => {
+  if (busy || !confirm("Hapus seluruh riwayat percakapan dan persetujuan tertunda?")) return;
+  try {
+    await call("/api/agent/chat", "DELETE");
+    $("list").innerHTML = "";
+    $("pending-dock").innerHTML = "";
+    $("pending-dock").classList.add("hidden");
+    bubbles.clear();
+    approvalCards.clear();
+    updateEmpty();
+    toast("Riwayat percakapan dihapus.");
+  } catch (e) {
+    toast(e.message);
+  }
+};
+
+/* ---------- Stream SSE (fetch + Authorization header) ---------- */
+function setStatus(kind) {
+  const map = {
+    connecting: ["bg-amber-500", "Menghubungkan…"],
+    online: ["bg-emerald-500", "Terhubung"],
+    offline: ["bg-red-500", "Terputus, mencoba lagi…"],
+  };
+  $("dot").className = "w-2 h-2 rounded-full " + map[kind][0];
+  $("status").textContent = map[kind][1];
+}
+
+function handleBlock(block) {
+  let ev = "message", data = "", id = null;
+  for (const line of block.split("\n")) {
+    if (line.startsWith("event:")) ev = line.slice(6).trim();
+    else if (line.startsWith("id:")) id = line.slice(3).trim();
+    else if (line.startsWith("data:")) data += line.slice(5).trimStart();
+  }
+  if (!data) return;
+  let j;
+  try { j = JSON.parse(data); } catch { return; }
+  if (id && /^\d+$/.test(id)) lastSeq = +id;
+  if (ev === "connected") return;
+  if (j.success === false) {
+    toast(j.message || "Stream bermasalah");
+    return;
+  }
+  if (j.data?.type) onEvent(j.data);
+}
+
+async function connectStream() {
+  streamCtl?.abort();
+  const ctl = streamCtl = new AbortController();
+  let delay = 1000;
+  while (!ctl.signal.aborted) {
+    try {
+      setStatus("connecting");
+      const q = lastSeq == null && pendingId ? "?message_id=" + encodeURIComponent(pendingId) : "";
+      const headers = { Accept: "text/event-stream" };
+      if (lastSeq != null) headers["Last-Event-ID"] = String(lastSeq);
+      const res = await authed(`/api/agent/chat/response${q}`, { signal: ctl.signal, headers });
+      if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+      setStatus("online");
+      delay = 1000;
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value.replace(/\r\n/g, "\n");
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          handleBlock(buf.slice(0, i));
+          buf = buf.slice(i + 2);
+        }
+      }
+    } catch {
+      if (ctl.signal.aborted) return;
+    }
+    if (ctl.signal.aborted) return;
+    setStatus("offline");
+    await new Promise((r) => setTimeout(r, delay));
+    delay = Math.min(delay * 2, 15000);
+  }
+}
+
+/* ---------- Kirim pesan ---------- */
+async function send(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  $("input").value = "";
+  $("input").style.height = "auto";
+  addUser(text);
+  setBusy(true);
+  try {
+    const d = await call("/api/agent/chat", "POST", { message: text });
+    pendingId = d.message_id;
+  } catch (e) {
+    setBusy(false);
+    toast(e.status === 409 ? "Pesan sebelumnya masih diproses. Tunggu sebentar." : e.message);
+  }
+}
+
+$("composer").addEventListener("submit", (e) => {
+  e.preventDefault();
+  send($("input").value);
+});
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    send($("input").value);
+  }
+});
+$("input").addEventListener("input", (e) => {
+  e.target.style.height = "auto";
+  e.target.style.height = e.target.scrollHeight + "px";
+});
+document.querySelectorAll(".sug").forEach((b) => {
+  b.onclick = () => send(b.textContent.trim());
+});
+
+/* ---------- Mulai ---------- */
+if (auth?.access && auth?.user?.id) enterChat();
+</script>
+</body>
 </html>

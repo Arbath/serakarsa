@@ -4,8 +4,9 @@ info:
   description: 'Monolithic REST API for **Serakarsa Greenhouse** — documenting Health,
     Authentication (register, login, Redis-backed OTP, refresh token rotation, password
     reset), User Management, In-App & Google FCM Push Notifications, Registered FCM
-    Devices, and IoT Devices (features, sensors, relays, live MQTT WSS commands, DB-synced
-    Celery schedules, and streams).
+    Devices, IoT Devices (features, sensors, relays, live MQTT WSS commands, DB-synced
+    Celery schedules, and streams), and **Sera AI Agent** (native ReAct chat, SSE
+    streaming, and Human-in-the-Loop approvals).
 
 
     **Authentication**
@@ -16,8 +17,7 @@ info:
 
     - Admin endpoints additionally require the `admin` role in the JWT claims.
 
-    - IoT SSE & WebSocket streams accept `Authorization: Bearer <access_token>` or
-    `?token=<jwt>`.
+    - SSE & WebSocket streams accept `Authorization: Bearer <access_token>` or `?token=<jwt>`.
 
 
     **Response envelope**
@@ -2644,6 +2644,241 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/agent/chat:
+    post:
+      tags:
+      - Agent
+      summary: Send a chat message to Sera AI Agent
+      description: Accepts a user message, acquires a per-user Redis lock, and starts
+        Sera's ReAct loop in the background. Stream real-time events via `GET /api/agent/chat/response`.
+      operationId: send_chat_handler_api_agent_chat_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+        required: true
+      responses:
+        '202':
+          description: Chat processing initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_ChatAcceptedData_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '409':
+          description: A previous chat message is still being processed (`CHAT_IN_PROGRESS`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Agent
+      summary: Clear the authenticated user's chat history and pending approvals
+      description: Clear stored conversation history and pending approvals for the
+        authenticated user.
+      operationId: clear_chat_history_handler_api_agent_chat_delete
+      responses:
+        '200':
+          description: Chat history cleared
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_HistoryClearedData_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/agent/chat/response:
+    get:
+      tags:
+      - Agent
+      summary: Stream Sera AI Agent events over Server-Sent Events (SSE)
+      description: 'Subscribes to the authenticated user''s Redis Pub/Sub + replay
+        buffer channel. Emits `connected`, `start`, `token`, `tool_call`, `tool_result`,
+        `approval_required`, `approval_resolved`, `done`, and `error` events wrapped
+        in the standard `WebResponse` envelope. Supports `Authorization: Bearer <jwt>`
+        or `?token=<jwt>`, as well as `Last-Event-ID` / `?last_event_id=` and `?message_id=`
+        replay.'
+      operationId: stream_chat_response_handler_api_agent_chat_response_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: message_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          description: Replay event milik `message_id` ini.
+          title: Message Id
+        description: Replay event milik `message_id` ini.
+      - name: last_event_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          description: Alternatif query parameter untuk header `Last-Event-ID`.
+          title: Last Event Id
+        description: Alternatif query parameter untuk header `Last-Event-ID`.
+      - name: token
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional JWT access token fallback for browser EventSource/WebSocket
+            clients that cannot set the Authorization header.
+          title: Token
+        description: Optional JWT access token fallback for browser EventSource/WebSocket
+          clients that cannot set the Authorization header.
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last-Event-Id
+      responses:
+        '200':
+          description: SSE event stream
+          content:
+            application/json:
+              schema: {}
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+  /api/agent/chat/history:
+    get:
+      tags:
+      - Agent
+      summary: Get the authenticated user's chat history with Sera
+      description: Retrieve stored conversation history for the authenticated user.
+      operationId: get_chat_history_handler_api_agent_chat_history_get
+      responses:
+        '200':
+          description: Chat history retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_ChatHistoryData_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/agent/chat/approvals:
+    get:
+      tags:
+      - Agent
+      summary: List pending Human-in-the-Loop approvals proposed by Sera
+      description: Returns active mutation actions (relay control, schedules, profile/password
+        updates, notifications, etc.) awaiting explicit user confirmation.
+      operationId: list_pending_approvals_handler_api_agent_chat_approvals_get
+      responses:
+        '200':
+          description: Pending approvals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_PendingApprovalsData_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+      security:
+      - bearerAuth: []
+  /api/agent/chat/approval/{approval_id}:
+    post:
+      tags:
+      - Agent
+      summary: Approve or reject a pending Sera HITL action
+      description: When `approved=true`, executes the pending action natively against
+        FastAPI services using the authenticated user's permissions and publishes
+        `approval_resolved` on SSE. When `approved=false`, cancels the pending action.
+      operationId: resolve_approval_handler_api_agent_chat_approval__approval_id__post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: approval_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Approval Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecisionRequest'
+      responses:
+        '200':
+          description: Approval resolved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_ApprovalResolutionData_'
+        '401':
+          description: Missing, invalid, or expired Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '404':
+          description: Pending approval not found or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
+        '422':
+          description: Request body failed schema validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponse_NoneType_'
 components:
   schemas:
     AndroidConfig:
@@ -2693,6 +2928,129 @@ components:
       - normal
       title: AndroidPriority
       description: FCM Android message priority.
+    ApprovalDecisionRequest:
+      properties:
+        approved:
+          type: boolean
+          title: Approved
+          description: Set `true` untuk mengeksekusi aksi, atau `false` untuk membatalkan.
+        reason:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Reason
+          description: Alasan opsional saat menyetujui atau menolak aksi.
+      type: object
+      required:
+      - approved
+      title: ApprovalDecisionRequest
+      description: Payload for approving or rejecting a pending HITL agent action.
+    ApprovalResolutionData:
+      properties:
+        approval_id:
+          type: string
+          title: Approval Id
+        tool_name:
+          type: string
+          title: Tool Name
+        summary:
+          type: string
+          title: Summary
+        status:
+          type: string
+          enum:
+          - approved
+          - rejected
+          title: Status
+        result:
+          type: string
+          title: Result
+        resolved_at:
+          type: string
+          title: Resolved At
+      type: object
+      required:
+      - approval_id
+      - tool_name
+      - summary
+      - status
+      - result
+      - resolved_at
+      title: ApprovalResolutionData
+      description: Result returned after resolving a pending HITL action.
+    ChatAcceptedData:
+      properties:
+        message_id:
+          type: string
+          title: Message Id
+        user_id:
+          type: string
+          title: User Id
+        status:
+          type: string
+          const: processing
+          title: Status
+          default: processing
+      type: object
+      required:
+      - message_id
+      - user_id
+      title: ChatAcceptedData
+      description: Immediate response returned when a chat message is accepted for
+        background processing.
+    ChatHistoryData:
+      properties:
+        user_id:
+          type: string
+          title: User Id
+        messages:
+          items:
+            $ref: '#/components/schemas/ChatHistoryItem'
+          type: array
+          title: Messages
+      type: object
+      required:
+      - user_id
+      - messages
+      title: ChatHistoryData
+      description: Conversation history returned for the authenticated user.
+    ChatHistoryItem:
+      properties:
+        role:
+          type: string
+          enum:
+          - user
+          - assistant
+          title: Role
+        content:
+          type: string
+          title: Content
+        created_at:
+          type: string
+          title: Created At
+      type: object
+      required:
+      - role
+      - content
+      - created_at
+      title: ChatHistoryItem
+      description: Single conversation turn stored in Redis history.
+    ChatRequest:
+      properties:
+        message:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Message
+          description: Pesan pengguna untuk AI Agent Sera.
+          examples:
+          - Cek kondisi sensor greenhouse saya sekarang
+      type: object
+      required:
+      - message
+      title: ChatRequest
+      description: Request payload for submitting a chat message to Sera.
     CreateDeviceUser:
       properties:
         name:
@@ -3374,6 +3732,20 @@ components:
       - environment
       title: HealthResponse
       description: Response payload for the health check endpoint.
+    HistoryClearedData:
+      properties:
+        user_id:
+          type: string
+          title: User Id
+        cleared:
+          type: boolean
+          title: Cleared
+          default: true
+      type: object
+      required:
+      - user_id
+      title: HistoryClearedData
+      description: Confirmation returned after clearing a user's chat history.
     IotDeviceCreate:
       properties:
         name:
@@ -3656,6 +4028,62 @@ components:
       - total_pages
       title: PaginationMeta
       description: Pagination metadata returned on paginated list responses.
+    PendingApprovalItem:
+      properties:
+        approval_id:
+          type: string
+          title: Approval Id
+        user_id:
+          type: string
+          title: User Id
+        message_id:
+          type: string
+          title: Message Id
+        tool_name:
+          type: string
+          title: Tool Name
+        summary:
+          type: string
+          title: Summary
+        args:
+          additionalProperties: true
+          type: object
+          title: Args
+        created_at:
+          type: string
+          title: Created At
+        expires_at:
+          type: string
+          title: Expires At
+      type: object
+      required:
+      - approval_id
+      - user_id
+      - message_id
+      - tool_name
+      - summary
+      - args
+      - created_at
+      - expires_at
+      title: PendingApprovalItem
+      description: Action proposed by Sera that is awaiting explicit human confirmation.
+    PendingApprovalsData:
+      properties:
+        user_id:
+          type: string
+          title: User Id
+        approvals:
+          items:
+            $ref: '#/components/schemas/PendingApprovalItem'
+          type: array
+          title: Approvals
+      type: object
+      required:
+      - user_id
+      - approvals
+      title: PendingApprovalsData
+      description: List of active pending human-in-the-loop approvals for the current
+        user.
     RefreshTokenReq:
       properties:
         refresh_token:
@@ -3809,6 +4237,9 @@ components:
       - OTP_SEND
       - INVALID_OTP
       - TO_MANY_ATTEMPTS
+      - CHAT_IN_PROGRESS
+      - STREAM_ERROR
+      - CONFLICT
       title: ResponseCode
       description: Machine-readable status and error codes defined in OpenAPI.
     RoleUsers:
@@ -4094,6 +4525,147 @@ components:
       - is_valid
       title: VerifyOtpRes
       description: Result of a non-consuming OTP verification.
+    WebResponse_ApprovalResolutionData_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/ApprovalResolutionData'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[ApprovalResolutionData]
+    WebResponse_ChatAcceptedData_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/ChatAcceptedData'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[ChatAcceptedData]
+    WebResponse_ChatHistoryData_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/ChatHistoryData'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[ChatHistoryData]
     WebResponse_DeviceFeature_:
       properties:
         success:
@@ -4376,6 +4948,53 @@ components:
       - path
       - timestamp
       title: WebResponse[DeviceUser]
+    WebResponse_HistoryClearedData_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/HistoryClearedData'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[HistoryClearedData]
     WebResponse_IotDeviceResponse_:
       properties:
         success:
@@ -4657,6 +5276,53 @@ components:
       - path
       - timestamp
       title: WebResponse[OtpRes]
+    WebResponse_PendingApprovalsData_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        status:
+          type: integer
+          title: Status
+        code:
+          anyOf:
+          - $ref: '#/components/schemas/ResponseCode'
+          - type: 'null'
+          default: SUCCESS
+        message:
+          type: string
+          title: Message
+        path:
+          type: string
+          title: Path
+        timestamp:
+          type: string
+          title: Timestamp
+        errors:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          - type: 'null'
+          title: Errors
+        meta:
+          anyOf:
+          - $ref: '#/components/schemas/PaginationMeta'
+          - type: 'null'
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/PendingApprovalsData'
+          - type: 'null'
+      type: object
+      required:
+      - success
+      - status
+      - message
+      - path
+      - timestamp
+      title: WebResponse[PendingApprovalsData]
     WebResponse_RegisterRes_:
       properties:
         success:
@@ -5323,3 +5989,5 @@ tags:
   description: PostgreSQL-synced UTC relay schedules executed by Celery Beat/Worker
 - name: IoT Streaming
   description: Real-time MQTT telemetry and relay bridge over SSE and WebSocket
+- name: Agent
+  description: Sera AI Agent ReAct chat, SSE streaming, history, and HITL approvals

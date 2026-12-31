@@ -47,8 +47,16 @@ async def test_home_serves_index_html_and_openapi_yaml(client: httpx.AsyncClient
     home_res = await client.get("/")
     assert home_res.status_code == 200
     assert "text/html" in home_res.headers["content-type"]
-    assert "./openapi.yaml" in home_res.text
-    assert "Scalar.createApiReference" in home_res.text
+    assert "Serakarsa" in home_res.text
+    assert "/api/auth/login" in home_res.text
+    assert "/api/agent/chat" in home_res.text
+    assert 'id="toggle-password"' in home_res.text
+
+    docs_res = await client.get("/api")
+    assert docs_res.status_code == 200
+    assert "text/html" in docs_res.headers["content-type"]
+    assert "/openapi.yaml" in docs_res.text
+    assert "Scalar.createApiReference" in docs_res.text
 
     yaml_res = await client.get("/openapi.yaml")
     assert yaml_res.status_code == 200
@@ -56,3 +64,4 @@ async def test_home_serves_index_html_and_openapi_yaml(client: httpx.AsyncClient
     parsed = yaml.safe_load(yaml_res.text)
     assert parsed["openapi"] == "3.1.0"
     assert "/api/auth/login" in parsed["paths"]
+    assert "/api/agent/chat" in parsed["paths"]

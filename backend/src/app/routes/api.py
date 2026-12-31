@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.routes import auth, device, docs, health, iot_device, notification, user
+from app.routes import agent, auth, device, docs, health, iot_device, notification, user
 
 api_router = APIRouter()
 api_router.include_router(docs.router)
@@ -13,3 +13,4 @@ api_router.include_router(device.router)
 api_router.include_router(user.router)
 api_router.include_router(iot_device.router)
 api_router.include_router(iot_device.stream_router)
+api_router.include_router(agent.router)

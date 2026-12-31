@@ -33,7 +33,7 @@ RUN groupadd --system appuser \
     && useradd --system --gid appuser --home /app --shell /sbin/nologin appuser
 
 COPY --from=builder /opt/venv /opt/venv
-COPY --chown=appuser:appuser alembic.ini index.html openapi.yaml ./
+COPY --chown=appuser:appuser alembic.ini index.html docs.html openapi.yaml ./
 COPY --chown=appuser:appuser alembic/ ./alembic/
 COPY --chown=appuser:appuser src/ ./src/
 

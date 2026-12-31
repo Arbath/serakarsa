@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.requests import HTTPConnection
 
 from app.config import Settings, get_settings
+from app.domain.agent import AgentChatServiceProtocol, AgentEventBusProtocol
 from app.domain.auth import AuthServiceProtocol
 from app.domain.device import DeviceServiceProtocol
 from app.domain.exceptions import ForbiddenError, UnauthorizedError
@@ -107,6 +108,22 @@ def get_mqtt_publisher(conn: HTTPConnection) -> MqttPublisherProtocol:
     if publisher is None:
         raise RuntimeError("MQTT publisher is not initialized")
     return publisher
+
+
+def get_agent_event_bus(conn: HTTPConnection) -> AgentEventBusProtocol:
+    """Provide the shared Agent SSE event bus initialized in lifespan."""
+    bus: AgentEventBusProtocol | None = getattr(conn.app.state, "agent_event_bus", None)
+    if bus is None:
+        raise RuntimeError("Agent event bus is not initialized")
+    return bus
+
+
+def get_agent_chat_service(conn: HTTPConnection) -> AgentChatServiceProtocol:
+    """Provide the shared Sera AgentChatService initialized in lifespan."""
+    service: AgentChatServiceProtocol | None = getattr(conn.app.state, "agent_chat_service", None)
+    if service is None:
+        raise RuntimeError("Agent chat service is not initialized")
+    return service
 
 
 def get_user_repository(

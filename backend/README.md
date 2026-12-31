@@ -25,10 +25,10 @@ Direktori `backend/` berisi layanan server **REST API** dan mesin orkestrasi **A
 - **IoT Device & Zone Management:** CRUD node perangkat IoT (sensor dan modul relay) serta pengelompokannya per zona greenhouse.
 - **Sensor Telemetry Ingestion & Query:** Menerima data pembacaan sensor dari perangkat ESP32 (suhu udara, kelembapan udara, kelembapan tanah, intensitas cahaya) dan menyediakan data *real-time* maupun riwayat ke aplikasi Android.
 - **Actuator Relay Control:** Mengelola status dan antrean perintah aktuator (pompa air, kipas ventilasi, *mist maker*, *grow light*) baik dari kontrol manual maupun eksekusi agen AI.
-- **AI Agent & Human-in-the-Loop Orchestrator:**
-  - Menerjemahkan instruksi bahasa alami petani menjadi pemanggilan *tool* pembacaan sensor dan analisis kondisi greenhouse.
-  - Menyusun rekomendasi tindakan kritis dalam status menunggu persetujuan (*pending approval*).
-  - Mengeksekusi perubahan relay hanya setelah pengguna mengirimkan konfirmasi **Approve** dari aplikasi Android.
+- **AI Agent (Sera) & Human-in-the-Loop Orchestrator:**
+  - Menerjemahkan instruksi bahasa alami pengguna menjadi pemanggilan *tool* native FastAPI untuk kontrol relay/jadwal IoT, baca sensor, profil akun, reset password, notifikasi, hingga manajemen admin.
+  - Menyusun rencana aksi mutasi dalam status menunggu persetujuan (*pending approval*) dengan event SSE `approval_required` dan endpoint `POST /api/agent/chat/approval/{approval_id}` serta dukungan konfirmasi langsung lewat chat.
+  - Mengalirkan respons real-time via SSE (`GET /api/agent/chat/response`) dengan Redis Pub/Sub + replay buffer (`Last-Event-ID`).
 
 ---
 

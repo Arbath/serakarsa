@@ -48,6 +48,20 @@ class Settings(BaseSettings):
     deepseek_model: str = "DeepSeek-V4.1-Flash-1214"
     deepseek_base_url: str = "https://api.deepseek.com/v1"
 
+    # Konfigurasi AI Agent (Sera)
+    agent_timezone: str = "Asia/Jakarta"
+    agent_llm_temperature: float = 0.2
+    agent_llm_timeout_seconds: float = 60.0
+    agent_redis_key_prefix: str = "agent"
+    agent_history_ttl_seconds: int = 86_400
+    agent_history_max_messages: int = 40
+    agent_event_replay_ttl_seconds: int = 3_600
+    agent_run_lock_ttl_seconds: int = 180
+    agent_approval_ttl_seconds: int = 600
+    agent_run_timeout_seconds: float = 120.0
+    agent_recursion_limit: int = 25
+    agent_sse_heartbeat_seconds: float = 15.0
+
     iot_api_key: str = ""
 
     # Konfigurasi MQTT Broker (default Mosquitto WSS)

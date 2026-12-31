@@ -2,6 +2,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -16,6 +17,19 @@ from app.database import create_db_engine, create_session_factory
 from app.domain.exceptions import AppError
 from app.models.enums import ResponseCode
 from app.routes.api import api_router
+from app.services.agent_chat import AgentChatService
+from app.services.agent_redis import (
+    AgentRedisKeys,
+    RedisAgentEventBus,
+    RedisAgentRunLock,
+    RedisChatHistoryRepository,
+    RedisPendingApprovalStore,
+)
+from app.services.agent_runner import NativeLangChainAgentRunner
+from app.services.agent_tools import (
+    NativeAgentActionExecutor,
+    build_sqlalchemy_agent_services_factory,
+)
 from app.services.fcm_push import init_firebase_app
 from app.utils.response import build_response, format_validation_errors
 from app.workers.mqtt import MqttBroadcaster, MqttWorker
@@ -25,14 +39,15 @@ logger = logging.getLogger(__name__)
 OPENAPI_DESCRIPTION = """\
 Monolithic REST API for **Serakarsa Greenhouse** — documenting Health, Authentication \
 (register, login, Redis-backed OTP, refresh token rotation, password reset), User Management, \
-In-App & Google FCM Push Notifications, Registered FCM Devices, and IoT Devices \
-(features, sensors, relays, live MQTT WSS commands, DB-synced Celery schedules, and streams).
+In-App & Google FCM Push Notifications, Registered FCM Devices, IoT Devices \
+(features, sensors, relays, live MQTT WSS commands, DB-synced Celery schedules, and streams), \
+and **Sera AI Agent** (native ReAct chat, SSE streaming, and Human-in-the-Loop approvals).
 
 **Authentication**
 
 - **Bearer JWT (`HS256`)** — send `Authorization: Bearer <access_token>` on protected endpoints.
 - Admin endpoints additionally require the `admin` role in the JWT claims.
-- IoT SSE & WebSocket streams accept `Authorization: Bearer <access_token>` or `?token=<jwt>`.
+- SSE & WebSocket streams accept `Authorization: Bearer <access_token>` or `?token=<jwt>`.
 
 **Response envelope**
 
@@ -77,15 +92,20 @@ OPENAPI_TAGS = [
         "name": "IoT Streaming",
         "description": "Real-time MQTT telemetry and relay bridge over SSE and WebSocket",
     },
+    {
+        "name": "Agent",
+        "description": "Sera AI Agent ReAct chat, SSE streaming, history, and HITL approvals",
+    },
 ]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Manage database engine, Redis client, Firebase Admin, and MQTT WSS worker lifecycle."""
+    """Manage database, Redis, Firebase, MQTT WSS worker, and Sera agent lifecycle."""
     settings: Settings = app.state.settings
     db_engine = None
     redis_client: Redis | None = None
+    agent_chat_service: AgentChatService | None = None
 
     if settings.async_database_url:
         db_engine = create_db_engine(settings.async_database_url)
@@ -113,9 +133,59 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.mqtt_worker = mqtt_worker
     mqtt_worker.start()
 
+    if redis_client is not None:
+        agent_keys = AgentRedisKeys(settings.agent_redis_key_prefix)
+        event_bus = RedisAgentEventBus(
+            redis_client,
+            agent_keys,
+            replay_ttl_seconds=settings.agent_event_replay_ttl_seconds,
+            seq_ttl_seconds=settings.agent_history_ttl_seconds,
+        )
+        history_repo = RedisChatHistoryRepository(
+            redis_client,
+            agent_keys,
+            ttl_seconds=settings.agent_history_ttl_seconds,
+            max_messages=settings.agent_history_max_messages,
+        )
+        run_lock = RedisAgentRunLock(redis_client, agent_keys)
+        approval_store = RedisPendingApprovalStore(redis_client, agent_keys)
+        services_scope = build_sqlalchemy_agent_services_factory(
+            settings=settings,
+            session_factory=app.state.session_factory,
+            redis_client=redis_client,
+            firebase_app=app.state.firebase_app,
+            mqtt_publisher=mqtt_worker,
+        )
+        executor = NativeAgentActionExecutor(
+            services_scope=services_scope,
+            tz=ZoneInfo(settings.agent_timezone),
+        )
+        runner = NativeLangChainAgentRunner(
+            settings=settings,
+            services_scope=services_scope,
+            approvals=approval_store,
+            executor=executor,
+        )
+        agent_chat_service = AgentChatService(
+            history=history_repo,
+            events=event_bus,
+            locks=run_lock,
+            approvals=approval_store,
+            executor=executor,
+            runner=runner,
+            settings=settings,
+        )
+        app.state.agent_event_bus = event_bus
+        app.state.agent_chat_service = agent_chat_service
+    else:
+        app.state.agent_event_bus = None
+        app.state.agent_chat_service = None
+
     try:
         yield
     finally:
+        if agent_chat_service is not None:
+            await agent_chat_service.shutdown()
         await mqtt_worker.stop()
         if redis_client is not None:
             await redis_client.aclose()
@@ -129,6 +199,7 @@ def _http_status_to_code(status_code: int) -> ResponseCode:
         status.HTTP_401_UNAUTHORIZED: ResponseCode.AUTH_INVALID_CREDENTIALS,
         status.HTTP_403_FORBIDDEN: ResponseCode.PERMISSION_DENIED,
         status.HTTP_404_NOT_FOUND: ResponseCode.NOT_FOUND,
+        status.HTTP_409_CONFLICT: ResponseCode.CONFLICT,
         status.HTTP_422_UNPROCESSABLE_CONTENT: ResponseCode.VALIDATION_ERROR,
     }
     return mapping.get(status_code, ResponseCode.INTERNAL_ERROR)
@@ -183,6 +254,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = app_settings
     app.state.mqtt_broadcaster = MqttBroadcaster()
     app.state.mqtt_worker = None
+    app.state.agent_event_bus = None
+    app.state.agent_chat_service = None
 
     allow_credentials = "*" not in app_settings.cors_origins
     app.add_middleware(

@@ -1,12 +1,17 @@
 from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
 from fastapi import FastAPI
+from langchain_core.messages import AIMessageChunk
 
 from app.config import Settings
 from app.dependencies import (
+    get_agent_chat_service,
+    get_agent_event_bus,
     get_device_feature_repository,
     get_device_relay_repository,
     get_device_repository,
@@ -25,9 +30,28 @@ from app.dependencies import (
 from app.domain.entities import UserRecord
 from app.main import create_app
 from app.models.enums import GenderUsers, RoleUsers, StatusUsers
+from app.services.agent_chat import AgentChatService
+from app.services.agent_runner import NativeLangChainAgentRunner
+from app.services.agent_tools import (
+    AgentServicesBundle,
+    AgentServicesScopeFactory,
+    NativeAgentActionExecutor,
+)
+from app.services.auth import AuthService
+from app.services.device import DeviceService
+from app.services.iot_device import IotDeviceService
+from app.services.notification import NotificationService
+from app.services.user import UserService
 from app.utils.security import create_access_token, hash_password
 from app.utils.uuid import generate_uuid7
 from app.workers.mqtt import MqttBroadcaster
+from tests.fakes.agent import (
+    FakeAgentEventBus,
+    FakeAgentRunLock,
+    FakeChatHistoryRepository,
+    FakePendingApprovalStore,
+    FakeScriptedChatModel,
+)
 from tests.fakes.iot_device import (
     FakeDeviceFeatureRepository,
     FakeDeviceRelayRepository,
@@ -135,6 +159,131 @@ def mqtt_broadcaster() -> MqttBroadcaster:
 
 
 @pytest.fixture
+def agent_history_repo() -> FakeChatHistoryRepository:
+    return FakeChatHistoryRepository()
+
+
+@pytest.fixture
+def agent_event_bus() -> FakeAgentEventBus:
+    return FakeAgentEventBus()
+
+
+@pytest.fixture
+def agent_run_lock() -> FakeAgentRunLock:
+    return FakeAgentRunLock()
+
+
+@pytest.fixture
+def agent_approval_store() -> FakePendingApprovalStore:
+    return FakePendingApprovalStore()
+
+
+@pytest.fixture
+def agent_services_scope(
+    test_settings: Settings,
+    user_repo: FakeUserRepository,
+    token_repo: FakeTokenRepository,
+    otp_store: FakeOtpStore,
+    otp_sender: FakeOtpSender,
+    notification_repo: FakeNotificationRepository,
+    device_repo: FakeDeviceRepository,
+    fcm_push: FakeFcmPushService,
+    feature_repo: FakeDeviceFeatureRepository,
+    iot_device_repo: FakeIotDeviceRepository,
+    sensor_repo: FakeDeviceSensorRepository,
+    relay_repo: FakeDeviceRelayRepository,
+    scheduler_repo: FakeDeviceSchedulerRepository,
+    mqtt_publisher: FakeMqttPublisher,
+) -> AgentServicesScopeFactory:
+    @asynccontextmanager
+    async def _scope() -> AsyncIterator[AgentServicesBundle]:
+        notification_service = NotificationService(
+            notification_repo=notification_repo,
+            device_repo=device_repo,
+            user_repo=user_repo,
+            fcm_push=fcm_push,
+        )
+        device_service = DeviceService(device_repo=device_repo, user_repo=user_repo)
+        user_service = UserService(
+            user_repo=user_repo,
+            token_repo=token_repo,
+            notification_service=notification_service,
+        )
+        auth_service = AuthService(
+            settings=test_settings,
+            user_repo=user_repo,
+            token_repo=token_repo,
+            otp_store=otp_store,
+            otp_sender=otp_sender,
+            notification_service=notification_service,
+        )
+        iot_service = IotDeviceService(
+            feature_repo=feature_repo,
+            device_repo=iot_device_repo,
+            sensor_repo=sensor_repo,
+            relay_repo=relay_repo,
+            scheduler_repo=scheduler_repo,
+            mqtt_publisher=mqtt_publisher,
+        )
+        yield AgentServicesBundle(
+            iot_service=iot_service,
+            user_service=user_service,
+            notification_service=notification_service,
+            device_service=device_service,
+            auth_service=auth_service,
+        )
+
+    return _scope
+
+
+@pytest.fixture
+def agent_executor(
+    test_settings: Settings,
+    agent_services_scope: AgentServicesScopeFactory,
+) -> NativeAgentActionExecutor:
+    return NativeAgentActionExecutor(
+        services_scope=agent_services_scope,
+        tz=ZoneInfo(test_settings.agent_timezone),
+    )
+
+
+@pytest.fixture
+def agent_chat_model() -> FakeScriptedChatModel:
+    return FakeScriptedChatModel(
+        turns=[[AIMessageChunk(content="Halo, saya Sera! Ada yang bisa saya bantu?")]]
+    )
+
+
+@pytest.fixture
+def agent_chat_service(
+    test_settings: Settings,
+    agent_history_repo: FakeChatHistoryRepository,
+    agent_event_bus: FakeAgentEventBus,
+    agent_run_lock: FakeAgentRunLock,
+    agent_approval_store: FakePendingApprovalStore,
+    agent_executor: NativeAgentActionExecutor,
+    agent_services_scope: AgentServicesScopeFactory,
+    agent_chat_model: FakeScriptedChatModel,
+) -> AgentChatService:
+    runner = NativeLangChainAgentRunner(
+        settings=test_settings,
+        services_scope=agent_services_scope,
+        approvals=agent_approval_store,
+        executor=agent_executor,
+        llm=agent_chat_model,  # type: ignore[arg-type]
+    )
+    return AgentChatService(
+        history=agent_history_repo,
+        events=agent_event_bus,
+        locks=agent_run_lock,
+        approvals=agent_approval_store,
+        executor=agent_executor,
+        runner=runner,
+        settings=test_settings,
+    )
+
+
+@pytest.fixture
 def app(
     test_settings: Settings,
     user_repo: FakeUserRepository,
@@ -151,6 +300,8 @@ def app(
     scheduler_repo: FakeDeviceSchedulerRepository,
     mqtt_publisher: FakeMqttPublisher,
     mqtt_broadcaster: MqttBroadcaster,
+    agent_event_bus: FakeAgentEventBus,
+    agent_chat_service: AgentChatService,
 ) -> Iterator[FastAPI]:
     """Create a fresh FastAPI app wired to test fakes and clean overrides after each test."""
     application = create_app(settings=test_settings)
@@ -168,6 +319,8 @@ def app(
     application.dependency_overrides[get_device_scheduler_repository] = lambda: scheduler_repo
     application.dependency_overrides[get_mqtt_publisher] = lambda: mqtt_publisher
     application.dependency_overrides[get_mqtt_broadcaster] = lambda: mqtt_broadcaster
+    application.dependency_overrides[get_agent_event_bus] = lambda: agent_event_bus
+    application.dependency_overrides[get_agent_chat_service] = lambda: agent_chat_service
     try:
         yield application
     finally:
