@@ -10,9 +10,9 @@
     "cabai.md",
     "melon.md"
   ],
-  "embedding_provider": "fastembed",
-  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "embedding_provider": "openai",
+  "embedding_model": "text-embedding-bge-m3",
   "chunk_size": 750,
   "chunk_overlap": 120,
-  "built_at": "2026-12-31T02:22:34.875879Z"
+  "built_at": "2026-12-31T02:34:44.997680Z"
 }

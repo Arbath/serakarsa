@@ -67,9 +67,11 @@ def build_rag_embeddings(settings: Settings) -> Embeddings:
         kwargs: dict[str, Any] = {
             "model": settings.rag_embedding_model,
             "api_key": SecretStr(api_key),
+            "check_embedding_ctx_length": False,
         }
-        if settings.rag_embedding_base_url.strip():
-            kwargs["base_url"] = settings.rag_embedding_base_url.strip()
+        base_url = settings.rag_embedding_base_url.strip() or settings.deepseek_base_url.strip()
+        if base_url:
+            kwargs["base_url"] = base_url
         return OpenAIEmbeddings(**kwargs)
 
     cache_dir = settings.rag_fastembed_cache_dir.strip() or None
@@ -230,18 +232,40 @@ class FaissCultivationRetriever:
         resolved_embeddings = embeddings or build_rag_embeddings(settings)
         index_dir = resolve_project_path(settings.rag_index_dir)
         faiss_file = index_dir / "index.faiss"
+        expected_model = (
+            settings.rag_embedding_model
+            if settings.rag_embedding_provider == "openai"
+            else settings.rag_fastembed_model
+        )
 
-        if not faiss_file.is_file():
+        needs_build = not faiss_file.is_file()
+        if not needs_build and embeddings is None:
+            manifest_path = index_dir / _MANIFEST_FILENAME
+            if manifest_path.is_file():
+                try:
+                    existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                    if (
+                        existing_manifest.get("embedding_provider")
+                        != settings.rag_embedding_provider
+                        or existing_manifest.get("embedding_model") != expected_model
+                    ):
+                        logger.info(
+                            "FAISS manifest (%s/%s) differs from config (%s/%s); rebuilding...",
+                            existing_manifest.get("embedding_provider"),
+                            existing_manifest.get("embedding_model"),
+                            settings.rag_embedding_provider,
+                            expected_model,
+                        )
+                        needs_build = True
+                except (ValueError, OSError):
+                    needs_build = True
+
+        if needs_build:
             knowledge_dir = resolve_project_path(settings.rag_knowledge_dir)
             logger.info(
-                "FAISS index not found at %s; building from %s...",
+                "Building FAISS RAG index at %s from %s...",
                 index_dir,
                 knowledge_dir,
-            )
-            model_name = (
-                settings.rag_embedding_model
-                if settings.rag_embedding_provider == "openai"
-                else settings.rag_fastembed_model
             )
             manifest = build_faiss_index(
                 knowledge_dir,
@@ -250,7 +274,7 @@ class FaissCultivationRetriever:
                 chunk_size=settings.rag_chunk_size,
                 chunk_overlap=settings.rag_chunk_overlap,
                 embedding_provider=settings.rag_embedding_provider,
-                embedding_model=model_name,
+                embedding_model=expected_model,
             )
             logger.info(
                 "Built FAISS RAG index (%d chunks, crops=%s)",
