@@ -67,7 +67,7 @@ Secara fungsional, kode Kotlin pada folder ini mengorganisasikan komponen aplika
 
 ## 6. Kredensial Pengujian Cepat
 
-Untuk pengujian cepat (*smoke test*) setelah aplikasi berjalan dan terhubung ke backend, gunakan kredensial demo yang tercantum pada [README Utama](../README.md#8-demo-credentials).
+Untuk pengujian cepat (*smoke test*) setelah aplikasi berjalan dan terhubung ke backend, gunakan kredensial demo yang tercantum pada [README Utama](../README.md#7-demo-credentials).
 
 ---
 
