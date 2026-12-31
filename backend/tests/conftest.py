@@ -66,6 +66,7 @@ from tests.fakes.notification import (
     FakeNotificationRepository,
 )
 from tests.fakes.otp import FakeOtpSender, FakeOtpStore
+from tests.fakes.rag import FakeCultivationRetriever
 from tests.fakes.repositories import FakeTokenRepository, FakeUserRepository
 
 
@@ -85,6 +86,7 @@ def test_settings() -> Settings:
         otp_expire_seconds=300,
         otp_rate_limit_max_attempts=3,
         otp_rate_limit_window_seconds=300,
+        rag_enabled=False,
     )
 
 
@@ -255,6 +257,11 @@ def agent_chat_model() -> FakeScriptedChatModel:
 
 
 @pytest.fixture
+def rag_retriever() -> FakeCultivationRetriever:
+    return FakeCultivationRetriever()
+
+
+@pytest.fixture
 def agent_chat_service(
     test_settings: Settings,
     agent_history_repo: FakeChatHistoryRepository,
@@ -263,6 +270,7 @@ def agent_chat_service(
     agent_approval_store: FakePendingApprovalStore,
     agent_executor: NativeAgentActionExecutor,
     agent_services_scope: AgentServicesScopeFactory,
+    rag_retriever: FakeCultivationRetriever,
     agent_chat_model: FakeScriptedChatModel,
 ) -> AgentChatService:
     runner = NativeLangChainAgentRunner(
@@ -270,6 +278,7 @@ def agent_chat_service(
         services_scope=agent_services_scope,
         approvals=agent_approval_store,
         executor=agent_executor,
+        rag_retriever=rag_retriever,
         llm=agent_chat_model,  # type: ignore[arg-type]
     )
     return AgentChatService(

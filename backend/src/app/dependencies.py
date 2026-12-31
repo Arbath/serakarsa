@@ -26,6 +26,7 @@ from app.domain.iot_device import (
 )
 from app.domain.notification import FcmPushProtocol, NotificationServiceProtocol
 from app.domain.otp import OtpSenderProtocol, OtpStoreProtocol
+from app.domain.rag import CultivationRetriever
 from app.domain.repositories import (
     DeviceRepositoryProtocol,
     NotificationRepositoryProtocol,
@@ -124,6 +125,12 @@ def get_agent_chat_service(conn: HTTPConnection) -> AgentChatServiceProtocol:
     if service is None:
         raise RuntimeError("Agent chat service is not initialized")
     return service
+
+
+def get_rag_retriever(conn: HTTPConnection) -> CultivationRetriever | None:
+    """Provide the singleton cultivation SOP retriever initialized in lifespan."""
+    retriever: CultivationRetriever | None = getattr(conn.app.state, "rag_retriever", None)
+    return retriever
 
 
 def get_user_repository(

@@ -62,6 +62,20 @@ class Settings(BaseSettings):
     agent_recursion_limit: int = 25
     agent_sse_heartbeat_seconds: float = 15.0
 
+    # Konfigurasi RAG (FAISS Lokal — modular agar siap migrasi ke pgvector)
+    rag_enabled: bool = True
+    rag_knowledge_dir: str = "knowledge"
+    rag_index_dir: str = "rag_index"
+    rag_embedding_provider: Literal["fastembed", "openai"] = "fastembed"
+    rag_fastembed_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    rag_fastembed_cache_dir: str = ""
+    rag_embedding_api_key: str = ""
+    rag_embedding_base_url: str = ""
+    rag_embedding_model: str = "text-embedding-3-small"
+    rag_chunk_size: int = 750
+    rag_chunk_overlap: int = 120
+    rag_top_k: int = 4
+
     iot_api_key: str = ""
 
     # Konfigurasi MQTT Broker (default Mosquitto WSS)

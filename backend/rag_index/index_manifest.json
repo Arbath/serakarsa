@@ -1,0 +1,18 @@
+{
+  "crops": [
+    "bayam",
+    "cabai",
+    "melon"
+  ],
+  "chunk_count": 40,
+  "sources": [
+    "bayam.md",
+    "cabai.md",
+    "melon.md"
+  ],
+  "embedding_provider": "fastembed",
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "chunk_size": 750,
+  "chunk_overlap": 120,
+  "built_at": "2026-12-31T02:22:34.875879Z"
+}

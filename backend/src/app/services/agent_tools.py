@@ -27,6 +27,7 @@ from app.domain.device import DeviceServiceProtocol
 from app.domain.exceptions import AppError, ForbiddenError
 from app.domain.iot_device import IotDeviceServiceProtocol, MqttPublisherProtocol
 from app.domain.notification import NotificationServiceProtocol
+from app.domain.rag import CultivationRetriever
 from app.domain.user import UserServiceProtocol
 from app.models.auth import AuthenticatedUser, OtpReq, ResetPassword
 from app.models.enums import (
@@ -422,6 +423,28 @@ class ApprovalIdInput(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
 
 
+class SearchCultivationGuideInput(BaseModel):
+    """Input untuk mencari standar operasional (SOP) budidaya greenhouse Serakarsa."""
+
+    query: str = Field(
+        ...,
+        min_length=2,
+        max_length=500,
+        description=(
+            "Topik atau pertanyaan SOP yang dicari, mis. 'ambang batas suhu fase generatif', "
+            "'aturan pompa irigasi kelembapan tanah', atau 'penanganan stres panas'."
+        ),
+    )
+    crop: str | None = Field(
+        default=None,
+        max_length=50,
+        description=(
+            "OPSIONAL. Filter nama komoditas tanaman (mis. 'cabai', 'bayam', 'melon'). "
+            "Isi bila komoditas sudah diketahui agar hasil pencarian lebih akurat."
+        ),
+    )
+
+
 # ------------------------------------------------------------------
 # Native Action Executor (runs ONLY after human approval)
 # ------------------------------------------------------------------
@@ -704,6 +727,7 @@ def build_sera_tools(
     executor: AgentActionExecutorProtocol,
     tz: ZoneInfo,
     approval_ttl_seconds: int,
+    rag_retriever: CultivationRetriever | None = None,
     on_event: Callable[[AgentStreamItem], Awaitable[None]] | None = None,
 ) -> list[BaseTool]:
     """Build role-scoped native FastAPI tools for Sera with Hybrid HITL guardrails."""
@@ -748,6 +772,36 @@ def build_sera_tools(
             f"setuju/batal di chat berikutnya). JANGAN panggil tool_confirm_pending_action "
             f"pada giliran ini."
         )
+
+    # =================== KNOWLEDGE BASE (RAG SOP BUDIDAYA) ===================
+
+    @tool("search_cultivation_guide", args_schema=SearchCultivationGuideInput)
+    async def search_cultivation_guide(query: str, crop: str | None = None) -> str:
+        """Mencari panduan budidaya (SOP) greenhouse terkurasi: ambang batas sensor per fase
+        tanam, rekomendasi durasi/kondisi relay, dan penanganan anomali."""
+        if rag_retriever is None:
+            return "GAGAL: Basis pengetahuan panduan budidaya (RAG) sedang tidak aktif."
+        try:
+            chunks = await rag_retriever.search(query, crop=crop)
+        except Exception as exc:
+            return f"GAGAL mencari panduan budidaya: {exc}"
+
+        if not chunks:
+            available = rag_retriever.available_crops()
+            avail_text = ", ".join(available) if available else "belum tersedia"
+            return (
+                f"KOSONG: Tidak ditemukan potongan SOP yang cocok untuk query '{query}'"
+                f"{f' pada komoditas {crop}' if crop else ''}. "
+                f"Komoditas yang tersedia di SOP saat ini: {avail_text}."
+            )
+
+        blocks: list[str] = []
+        for idx, chunk in enumerate(chunks, start=1):
+            blocks.append(
+                f"[{idx}] Sumber: {chunk.source} | Komoditas: {chunk.crop} | "
+                f"Bagian: {chunk.section}\n{chunk.content}"
+            )
+        return "REFERENSI SOP BUDIDAYA SERAKARSA:\n\n" + "\n\n---\n\n".join(blocks)
 
     # =================== IoT READ-ONLY TOOLS ===================
 
@@ -1226,6 +1280,7 @@ def build_sera_tools(
         return cancel_msg
 
     tools: list[BaseTool] = [
+        search_cultivation_guide,
         get_my_devices,
         get_sensors,
         get_relay_status,

@@ -27,6 +27,7 @@ Direktori `backend/` berisi layanan server **REST API** dan mesin orkestrasi **A
 - **Actuator Relay Control:** Mengelola status dan antrean perintah aktuator (pompa air, kipas ventilasi, *mist maker*, *grow light*) baik dari kontrol manual maupun eksekusi agen AI.
 - **AI Agent (Sera) & Human-in-the-Loop Orchestrator:**
   - Menerjemahkan instruksi bahasa alami pengguna menjadi pemanggilan *tool* native FastAPI untuk kontrol relay/jadwal IoT, baca sensor, profil akun, reset password, notifikasi, hingga manajemen admin.
+  - Dilengkapi **RAG Panduan Budidaya (SOP)** berbasis **FAISS Lokal** (`search_cultivation_guide`, dokumen di `knowledge/`) agar rekomendasi ambang batas sensor dan aksi relay berbasis SOP terkurasi. Lihat panduan lengkap di [`RAG_GUIDE.md`](./RAG_GUIDE.md).
   - Menyusun rencana aksi mutasi dalam status menunggu persetujuan (*pending approval*) dengan event SSE `approval_required` dan endpoint `POST /api/agent/chat/approval/{approval_id}` serta dukungan konfirmasi langsung lewat chat.
   - Mengalirkan respons real-time via SSE (`GET /api/agent/chat/response`) dengan Redis Pub/Sub + replay buffer (`Last-Event-ID`).
 

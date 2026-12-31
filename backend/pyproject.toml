@@ -14,11 +14,15 @@ dependencies = [
     "asyncpg>=0.30.0",
     "celery[redis]>=5.4.0",
     "email-validator>=2.2.0",
+    "faiss-cpu>=1.9.0",
     "fastapi>=0.168.4",
+    "fastembed>=0.5.0",
     "firebase-admin>=6.6.0",
     "httpx>=0.29.0",
+    "langchain-community>=0.3.0",
     "langchain-core>=1.9.6",
     "langchain-openai>=1.8.11",
+    "langchain-text-splitters>=0.3.0",
     "pwdlib[argon2]>=0.2.1",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.10.0",
@@ -64,5 +68,18 @@ packages = ["app"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["firebase_admin", "firebase_admin.*", "yaml", "celery", "celery.*"]
+module = [
+    "firebase_admin",
+    "firebase_admin.*",
+    "yaml",
+    "celery",
+    "celery.*",
+    "faiss",
+    "fastembed",
+    "fastembed.*",
+    "langchain_community",
+    "langchain_community.*",
+    "langchain_text_splitters",
+    "langchain_text_splitters.*",
+]
 ignore_missing_imports = true

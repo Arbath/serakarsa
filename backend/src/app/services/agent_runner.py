@@ -25,6 +25,7 @@ from app.domain.agent import (
     EventType,
     PendingApprovalStoreProtocol,
 )
+from app.domain.rag import CultivationRetriever
 from app.models.auth import AuthenticatedUser
 from app.services.agent_prompts import build_sera_system_prompt
 from app.services.agent_tools import (
@@ -78,12 +79,14 @@ class NativeLangChainAgentRunner:
         services_scope: AgentServicesScopeFactory,
         approvals: PendingApprovalStoreProtocol,
         executor: AgentActionExecutorProtocol,
+        rag_retriever: CultivationRetriever | None = None,
         llm: BaseChatModel | None = None,
     ) -> None:
         self._settings = settings
         self._services_scope = services_scope
         self._approvals = approvals
         self._executor = executor
+        self._rag_retriever = rag_retriever
         self._llm = llm
 
     def _resolve_llm(self) -> BaseChatModel:
@@ -114,6 +117,7 @@ class NativeLangChainAgentRunner:
             executor=self._executor,
             tz=tz,
             approval_ttl_seconds=self._settings.agent_approval_ttl_seconds,
+            rag_retriever=self._rag_retriever,
             on_event=_collect_side_event,
         )
         tool_map = {t.name: t for t in tools}

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -15,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.config import Settings, get_settings
 from app.database import create_db_engine, create_session_factory
 from app.domain.exceptions import AppError
+from app.domain.rag import CultivationRetriever
 from app.models.enums import ResponseCode
 from app.routes.api import api_router
 from app.services.agent_chat import AgentChatService
@@ -31,6 +33,7 @@ from app.services.agent_tools import (
     build_sqlalchemy_agent_services_factory,
 )
 from app.services.fcm_push import init_firebase_app
+from app.services.rag import FaissCultivationRetriever
 from app.utils.response import build_response, format_validation_errors
 from app.workers.mqtt import MqttBroadcaster, MqttWorker
 
@@ -133,6 +136,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.mqtt_worker = mqtt_worker
     mqtt_worker.start()
 
+    rag_retriever: CultivationRetriever | None = None
+    if settings.rag_enabled:
+        try:
+            rag_retriever = await asyncio.to_thread(
+                FaissCultivationRetriever.load_or_build,
+                settings,
+            )
+        except Exception:
+            logger.exception(
+                "Failed initializing local FAISS RAG retriever; continuing without RAG"
+            )
+    app.state.rag_retriever = rag_retriever
+
     if redis_client is not None:
         agent_keys = AgentRedisKeys(settings.agent_redis_key_prefix)
         event_bus = RedisAgentEventBus(
@@ -165,6 +181,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             services_scope=services_scope,
             approvals=approval_store,
             executor=executor,
+            rag_retriever=rag_retriever,
         )
         agent_chat_service = AgentChatService(
             history=history_repo,
@@ -254,6 +271,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = app_settings
     app.state.mqtt_broadcaster = MqttBroadcaster()
     app.state.mqtt_worker = None
+    app.state.rag_retriever = None
     app.state.agent_event_bus = None
     app.state.agent_chat_service = None
 
