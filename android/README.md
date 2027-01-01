@@ -1,8 +1,8 @@
-# AgroAgent — Android Client (Kotlin)
+# Serakarsa — Android Client (Kotlin)
 
 [← Kembali ke Dokumentasi Utama Monorepo](../README.md)
 
-Direktori `android/` berisi kode sumber aplikasi mobile **AgroAgent** yang dibangun menggunakan **Kotlin** untuk platform Android. Aplikasi ini menjadi antarmuka utama bagi petani greenhouse untuk memantau kondisi lingkungan secara *real-time*, mengelola perangkat IoT, mengontrol aktuator relay, serta berinteraksi dengan **AI Agent** melalui mekanisme persetujuan **Human-in-the-Loop**.
+Direktori `android/` berisi kode sumber aplikasi mobile **Serakarsa** yang dibangun menggunakan **Kotlin** untuk platform Android. Aplikasi ini menjadi antarmuka utama bagi petani greenhouse untuk memantau kondisi lingkungan secara *real-time*, mengelola perangkat IoT, mengontrol aktuator relay, serta berinteraksi dengan **AI Agent** melalui mekanisme persetujuan **Human-in-the-Loop**.
 
 ---
 
@@ -23,7 +23,7 @@ Direktori `android/` berisi kode sumber aplikasi mobile **AgroAgent** yang diban
 - **Manajemen Perangkat IoT:** Mendaftarkan, memperbarui, mengelompokkan berdasarkan zona greenhouse, dan menghapus node perangkat ESP32 (sensor & modul relay).
 - **Kontrol Aktuator Relay Manual:** Mengaktifkan atau mematikan aktuator (pompa air, kipas ventilasi, *mist maker*, lampu *grow light*) secara langsung melalui antarmuka aplikasi.
 - **Asisten AI & Approval Gate (Human-in-the-Loop):**
-  - Antarmuka percakapan bahasa alami dengan agen AI AgroAgent.
+  - Antarmuka percakapan bahasa alami dengan agen AI Serakarsa.
   - Menampilkan rencana aksi yang disusun agen AI sebelum eksekusi pada aktuator kritis.
   - Menyediakan tombol **Setujui (Approve)** atau **Tolak (Reject)** agar kontrol akhir tetap berada di tangan pengguna.
 

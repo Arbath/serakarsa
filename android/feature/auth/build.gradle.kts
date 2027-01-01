@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.feature.auth"
+    namespace = "com.teknohole.serakarsa.feature.auth"
     compileSdk {
         version = release(37)
     }

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.feature.notification"
+    namespace = "com.teknohole.serakarsa.feature.notification"
     compileSdk {
         version = release(37)
     }

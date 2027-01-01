@@ -32,4 +32,6 @@
     <string name="notification_cd_category_personal">Notifikasi pribadi</string>
     <string name="notification_cd_category_promo">Notifikasi promo</string>
     <string name="notification_cd_category_system">Notifikasi sistem</string>
+    <string name="notification_category_empty">Belum ada notifikasi %1$s</string>
+    <string name="notification_filter_empty_hint">Pilih Semua untuk melihat notifikasi dari kategori lain.</string>
 </resources>
