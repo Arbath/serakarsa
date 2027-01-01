@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.core.data"
+    namespace = "com.teknohole.serakarsa.core.data"
     compileSdk {
         version = release(37)
     }

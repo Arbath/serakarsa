@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.core.datastore"
+    namespace = "com.teknohole.serakarsa.core.datastore"
     compileSdk {
         version = release(37)
     }

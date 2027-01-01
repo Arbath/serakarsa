@@ -1,4 +1,4 @@
-com.teknohole.feature.notification
+com.teknohole.serakarsa.feature.notification
 string notification_cancel
 string notification_cd_category_personal
 string notification_cd_category_promo

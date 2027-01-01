@@ -4,7 +4,7 @@
     "type": "AAPT_FRIENDLY_MERGED_MANIFESTS",
     "kind": "Directory"
   },
-  "applicationId": "com.teknohole.feature.notification",
+  "applicationId": "com.teknohole.serakarsa.feature.notification",
   "variantName": "debug",
   "elements": [
     {

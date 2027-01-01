@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.feature.aichat"
+    namespace = "com.teknohole.serakarsa.feature.aichat"
     compileSdk {
         version = release(37)
     }

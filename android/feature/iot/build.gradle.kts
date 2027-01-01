@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.feature.iot"
+    namespace = "com.teknohole.serakarsa.feature.iot"
     compileSdk {
         version = release(37)
     }

@@ -12,4 +12,7 @@
     <string name="iot_error_form_sensor_name_too_long">Nama Sensor tidak boleh lebih dari 50 karakter</string>
     <string name="iot_error_form_sensor_name_too_short">Nama Sensor harus lebih dari 3 karakter</string>
     <string name="iot_success_edit_sensor">Berhasil mengubah nama sensor</string>
+    <string name="iot_device_list_title">Daftar Perangkat</string>
+    <string name="iot_device_list_count">%1$d Perangkat</string>
+    <string name="iot_device_list_empty">Belum ada perangkat IoT.</string>
 </resources>

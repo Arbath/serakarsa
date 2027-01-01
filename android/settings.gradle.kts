@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Wong Tani"
+rootProject.name = "Serakarsa"
 include(":app")
 include(":core:common")
 include(":core:designsystem")
