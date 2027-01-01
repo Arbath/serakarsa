@@ -148,7 +148,7 @@ fun NotificationScreen(
 
             when {
                 state.isLoading -> NotificationSkeleton()
-                state.isEmpty -> NotificationEmptyState()
+                state.isEmpty -> NotificationEmptyState(filter = state.filter)
                 else -> NotificationList(
                     groups = state.groups,
                     onItemClicked = viewModel::onItemClicked,

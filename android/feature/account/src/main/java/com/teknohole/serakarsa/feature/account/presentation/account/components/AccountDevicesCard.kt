@@ -20,11 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsDelete
+import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsManageAccounts
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotifications
+import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.feature.account.R
 
 @Composable
@@ -159,11 +161,12 @@ private fun LoadingRow() {
 
 @Composable
 private fun EmptyRow() {
-    Text(
-        text = stringResource(R.string.account_devices_empty),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(16.dp)
+    SerakarsaEmptyState(
+        icon = MaterialSymbolsManageAccounts,
+        title = stringResource(R.string.account_devices_empty),
+        description = stringResource(R.string.account_devices_empty_hint),
+        modifier = Modifier.padding(horizontal = 16.dp),
+        compact = true
     )
 }
 
@@ -183,4 +186,4 @@ private fun ErrorRow(message: String, onRetryClick: () -> Unit) {
 
 /** Token tidak pernah ditampilkan utuh. */
 private fun UserDevice.maskedToken(): String =
-    if (fcmToken.length <= 8) fcmToken else "${fcmToken.take(4)}…${fcmToken.takeLast(4)}"
+    if (fcmToken.length <= 8) fcmToken else "${fcmToken.take(4)}â€¦${fcmToken.takeLast(4)}"

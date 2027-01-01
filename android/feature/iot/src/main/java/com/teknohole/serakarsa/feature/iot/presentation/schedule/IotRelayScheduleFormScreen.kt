@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,8 +39,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.state.FormField
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBackButton
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaTextField
@@ -48,9 +49,11 @@ import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDurationPickerDialog
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsCheck
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSchedule
+import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsToggleOn
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
 import com.teknohole.serakarsa.feature.iot.presentation.schedule.components.DayOfWeekListChipSelector
 import com.teknohole.serakarsa.feature.iot.presentation.schedule.components.IotScheduleStatusToggle
 import com.teknohole.serakarsa.feature.iot.presentation.schedule.components.IotSelectableRelayItem
@@ -59,6 +62,7 @@ import com.teknohole.serakarsa.feature.iot.presentation.utils.formatDurationText
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotRelayScheduleFormScreen(
@@ -322,10 +326,11 @@ private fun IotRelayScheduleFormContent(
             availableRelays.isEmpty() -> {
                 item {
 
-                    Text(
-                        text = "Belum ada relay yang tersedia pada perangkat anda, tidak dapat membuat penjadwalan.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    SerakarsaEmptyState(
+                        icon = MaterialSymbolsToggleOn,
+                        title = stringResource(IotR.string.iot_schedule_relay_empty),
+                        description = stringResource(IotR.string.iot_schedule_relay_hint),
+                        compact = true
                     )
                 }
             }

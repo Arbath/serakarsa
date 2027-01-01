@@ -23,6 +23,7 @@ import com.teknohole.serakarsa.feature.home.presentation.home.components.HomeScr
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToAiChat: (String) -> Unit,
     onNavigateToDetailIot: (String) -> Unit,
@@ -51,6 +52,7 @@ fun HomeScreen(
     }
 
     Scaffold(
+        bottomBar = bottomBar,
         topBar = {
             HomeScreenTopBar(
                 unreadNotificationCount = unreadNotificationCount,

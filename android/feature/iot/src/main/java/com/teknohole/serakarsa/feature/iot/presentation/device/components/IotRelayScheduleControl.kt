@@ -18,18 +18,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
+import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSchedule
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.feature.iot.domain.model.DummyIotRelaysSchedule
 import com.teknohole.serakarsa.feature.iot.domain.model.IotRelaysSchedule
 import com.teknohole.serakarsa.feature.iot.presentation.device.components.skeleton.IotRelaysScheduleItemSkeleton
+import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotRelayScheduleControl(
@@ -101,10 +105,11 @@ fun IotRelayScheduleControl(
                 }
 
                 schedules.isEmpty() -> {
-                    Text(
-                        text = "Belum ada jadwal yang dibuat.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    SerakarsaEmptyState(
+                        icon = MaterialSymbolsSchedule,
+                        title = stringResource(IotR.string.iot_schedule_empty),
+                        description = stringResource(IotR.string.iot_schedule_hint),
+                        compact = true
                     )
                 }
 

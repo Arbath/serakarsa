@@ -16,14 +16,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
-import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
+import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsToggleOn
 import com.teknohole.serakarsa.core.designsystem.utils.asString
+import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
 import com.teknohole.serakarsa.feature.iot.presentation.device.components.skeleton.IotRelayItemSkeleton
+import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotRelayControl(
@@ -96,10 +100,11 @@ fun IotRelayControl(
                 }
 
                 relays.isEmpty() -> {
-                    Text(
-                        text = "Belum ada relay yang terhubung.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    SerakarsaEmptyState(
+                        icon = MaterialSymbolsToggleOn,
+                        title = stringResource(IotR.string.iot_relay_empty),
+                        description = stringResource(IotR.string.iot_relay_hint),
+                        compact = true
                     )
                 }
 

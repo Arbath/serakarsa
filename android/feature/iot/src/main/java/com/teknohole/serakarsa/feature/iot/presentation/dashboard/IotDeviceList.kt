@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -29,9 +31,11 @@ import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
+import com.teknohole.serakarsa.core.designsystem.icons.FluentuiSystemIconsIot
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
@@ -144,6 +148,17 @@ private fun IotDashboardUiState.IotDashboardContent(
             isRefreshing = devicesState is UiResource.Loading && devicesState.previousData != null,
             onRefresh = onRefresh
         ) {
+            if (devices != null && devices.isEmpty()) {
+                SerakarsaEmptyState(
+                    icon = FluentuiSystemIconsIot,
+                    title = stringResource(R.string.iot_device_list_empty),
+                    description = stringResource(R.string.iot_device_list_hint),
+                    modifier = Modifier.fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 80.dp)
+                )
+                return@PullToRefreshBox
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
@@ -158,12 +173,6 @@ private fun IotDashboardUiState.IotDashboardContent(
                         )
                     }
                     devices == null -> items(3) { IotDeviceItemSkeleton(shimmerProgress) }
-                    devices.isEmpty() -> item {
-                        Text(
-                            stringResource(R.string.iot_device_list_empty),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                     else -> items(devices, key = { it.device.id }) { item ->
                         IotDeviceItem(
                             deviceUiItem = item,

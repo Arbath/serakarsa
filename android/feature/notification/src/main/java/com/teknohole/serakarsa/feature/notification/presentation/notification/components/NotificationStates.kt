@@ -1,33 +1,29 @@
 package com.teknohole.serakarsa.feature.notification.presentation.notification.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialog
 import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialogHeader
@@ -35,6 +31,8 @@ import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotificati
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsWarning
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.feature.notification.R
+import com.teknohole.serakarsa.feature.notification.presentation.notification.NotificationFilter
+import com.teknohole.serakarsa.feature.notification.presentation.notification.labelRes
 
 @Composable
 fun NotificationPermissionBanner(
@@ -77,41 +75,20 @@ fun NotificationPermissionBanner(
 }
 
 @Composable
-fun NotificationEmptyState(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(72.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = MaterialSymbolsNotifications,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        Text(
-            text = stringResource(R.string.notification_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 16.dp)
+fun NotificationEmptyState(
+    modifier: Modifier = Modifier,
+    filter: NotificationFilter = NotificationFilter.ALL
+) {
+    val all = filter == NotificationFilter.ALL
+    SerakarsaEmptyState(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        icon = MaterialSymbolsNotifications,
+        title = if (all) stringResource(R.string.notification_empty_title)
+            else stringResource(R.string.notification_category_empty, stringResource(filter.labelRes())),
+        description = stringResource(
+            if (all) R.string.notification_empty_subtitle else R.string.notification_filter_empty_hint
         )
-        Text(
-            text = stringResource(R.string.notification_empty_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp)
-        )
-    }
+    )
 }
 
 @Composable

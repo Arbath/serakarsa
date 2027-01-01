@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AccountScreen(
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
     viewModel: AccountViewModel = hiltViewModel(),
     onEditProfileClick: () -> Unit = {},
     onNavigateToResetPassword: (String) -> Unit = {},
@@ -89,6 +90,7 @@ fun AccountScreen(
     }
 
     Scaffold(
+        bottomBar = bottomBar,
         modifier = modifier,
         topBar = {
             AccountTopBar(

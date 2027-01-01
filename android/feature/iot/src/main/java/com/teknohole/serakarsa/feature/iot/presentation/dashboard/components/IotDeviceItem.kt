@@ -23,28 +23,32 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
-import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceFeature
-import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
 import com.teknohole.serakarsa.core.designsystem.R
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDot
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaOutlinedButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22Item
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22ItemSkeleton
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsArrowForward
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsEdit
+import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsWidgets
 import com.teknohole.serakarsa.core.designsystem.icons.PhosphorPlant
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.core.designsystem.utils.toIcon
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
+import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceFeature
+import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
 import com.teknohole.serakarsa.feature.iot.presentation.dashboard.IotDeviceUiItem
+import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
+import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotDeviceItem(
@@ -149,23 +153,32 @@ fun IotDeviceItem(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(items = device.features, key = { it.value }) {
-                        SerakarsaChip(
-                            text = it.label,
-                            surfaceColor = MaterialTheme.colorScheme.surfaceContainer,
-                            prefixIcon = {
-                                Icon(
-                                    it.toIcon(),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        )
+                if (device.features.isEmpty()) {
+                    SerakarsaEmptyState(
+                        icon = MaterialSymbolsWidgets,
+                        title = stringResource(IotR.string.iot_features_empty),
+                        description = stringResource(IotR.string.iot_features_hint),
+                        compact = true
+                    )
+                } else {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(items = device.features, key = { it.value }) {
+                            SerakarsaChip(
+                                text = it.label,
+                                surfaceColor = MaterialTheme.colorScheme.surfaceContainer,
+                                prefixIcon = {
+                                    Icon(
+                                        it.toIcon(),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -234,10 +247,11 @@ fun IotDeviceItem(
                     }
 
                     sensors.isEmpty() -> {
-                        Text(
-                            text = "Belum ada modul sensor yang terhubung.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        SerakarsaEmptyState(
+                            icon = SensorIcon,
+                            title = stringResource(IotR.string.iot_sensor_empty),
+                            description = stringResource(IotR.string.iot_sensor_hint),
+                            compact = true
                         )
                     }
 

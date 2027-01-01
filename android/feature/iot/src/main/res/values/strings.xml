@@ -14,5 +14,17 @@
     <string name="iot_success_edit_sensor">Berhasil mengubah nama sensor</string>
     <string name="iot_device_list_title">Daftar Perangkat</string>
     <string name="iot_device_list_count">%1$d Perangkat</string>
-    <string name="iot_device_list_empty">Belum ada perangkat IoT.</string>
+    <string name="iot_device_list_empty">Belum ada perangkat IoT</string>
+    <string name="iot_device_list_hint">Perangkat yang terhubung ke akunmu akan muncul di sini. Tarik ke bawah untuk memperbarui daftar.</string>
+    <string name="iot_sensor_empty">Belum ada sensor</string>
+    <string name="iot_sensor_hint">Data akan tampil setelah sensor terhubung ke perangkat ini.</string>
+    <string name="iot_relay_empty">Belum ada relay</string>
+    <string name="iot_relay_hint">Hubungkan relay ke perangkat ini untuk mengontrolnya dari aplikasi.</string>
+    <string name="iot_schedule_empty">Belum ada jadwal</string>
+    <string name="iot_schedule_hint">Ketuk tombol + untuk mengatur waktu nyala dan mati relay.</string>
+    <string name="iot_schedule_relay_empty">Tidak ada relay yang tersedia</string>
+    <string name="iot_schedule_relay_hint">Hubungkan relay terlebih dahulu agar jadwal bisa dibuat.</string>
+    <string name="iot_features_empty">Belum ada fitur</string>
+    <string name="iot_features_hint">Fitur akan muncul setelah perangkat mengirim konfigurasinya.</string>
+    <string name="iot_target_empty">Belum dipilih</string>
 </resources>

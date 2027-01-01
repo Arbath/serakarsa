@@ -41,6 +41,7 @@ import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsEdit
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsMoreVert
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSchedule
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsTimelapse
+import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsToggleOn
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.feature.iot.domain.model.DummyIotRelaysSchedule
 import com.teknohole.serakarsa.feature.iot.domain.model.IotRelaysSchedule
@@ -50,6 +51,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.teknohole.serakarsa.core.designsystem.R as CoreR
+import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotRelaysScheduleItem(
@@ -175,6 +177,24 @@ fun IotRelaysScheduleItem(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
+                            if (schedule.relays.isEmpty()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        MaterialSymbolsToggleOn,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        stringResource(IotR.string.iot_target_empty),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                             schedule.relays.forEach { relay ->
                                 Box(
                                     modifier = Modifier

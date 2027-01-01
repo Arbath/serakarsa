@@ -24,16 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
-import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
-import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensor
-import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
 import com.teknohole.serakarsa.core.designsystem.R
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDot
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaPagerDotIndicator
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22ItemSkeleton
@@ -42,6 +38,13 @@ import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
+import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
+import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensor
+import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
+import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
+import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotDeviceDetailInformation(
@@ -232,10 +235,11 @@ fun IotDeviceDetailInformation(
                     }
 
                     sensors.isEmpty() -> {
-                        Text(
-                            text = "Belum ada modul sensor yang terhubung.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        SerakarsaEmptyState(
+                            icon = SensorIcon,
+                            title = stringResource(IotR.string.iot_sensor_empty),
+                            description = stringResource(IotR.string.iot_sensor_hint),
+                            compact = true
                         )
                     }
 
