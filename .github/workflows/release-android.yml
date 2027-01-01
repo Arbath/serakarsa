@@ -3,7 +3,7 @@ name: Release Android APK
 on:
   push:
     tags:
-      - 'v*.*.*-fe'
+      - "v*.*.*-fe"
 
 concurrency:
   group: release-android-${{ github.ref }}
@@ -24,10 +24,12 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: "25"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-37 build-tools;37.0.0"
 
       - name: Accept Android SDK licenses
         shell: bash
