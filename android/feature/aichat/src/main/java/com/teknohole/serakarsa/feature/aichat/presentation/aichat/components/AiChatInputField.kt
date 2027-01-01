@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSend
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 import com.teknohole.serakarsa.feature.aichat.R
@@ -81,16 +82,16 @@ fun AiChatInputField(
                         .clickable(enabled = isCanSend) {
                             onSendClick()
                         }
-                        .padding(8.dp),
+                        .size(Dimensions.touchTarget),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = MaterialSymbolsSend,
                         contentDescription = stringResource(R.string.ai_chat_input_cd_send_message),
                         tint = if (isCanSend) {
-                            MaterialTheme.colorScheme.surface
+                            MaterialTheme.colorScheme.onPrimary
                         } else {
-                            MaterialTheme.colorScheme.outline
+                            MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         modifier = Modifier.size(20.dp)
                     )

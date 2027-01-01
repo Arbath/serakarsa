@@ -36,9 +36,7 @@ data object SetNewPassOtpRoute
 data object ResetPassDoneRoute
 
 @Serializable
-data class AiChatRoute(
-    val userId: String
-)
+data object AiChatRoute
 
 @Serializable
 data object AccountEditProfileRoute

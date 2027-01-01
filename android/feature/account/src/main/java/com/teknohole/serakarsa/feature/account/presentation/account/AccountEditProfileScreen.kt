@@ -2,7 +2,6 @@ package com.teknohole.serakarsa.feature.account.presentation.account
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,9 +44,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.teknohole.serakarsa.core.common.domain.Gender
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaAsyncContent
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBackButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDatePicker
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFieldSkeleton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaRadioButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
@@ -56,13 +57,14 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVis
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaTextField
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.event
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.feature.account.R
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountAvatar
 import java.text.SimpleDateFormat
 import java.util.Locale
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
 
 @Composable
 fun AccountEditProfileScreen(
@@ -99,16 +101,15 @@ fun AccountEditProfileScreen(
             }
         }
     ) { innerPadding ->
-        if (state.isLoadingProfile) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
+        SerakarsaAsyncContent(
+            isLoading = state.isLoadingProfile,
+            loading = {
+                SerakarsaFieldSkeleton(
+                    modifier = Modifier.padding(innerPadding).padding(16.dp),
+                    count = 6
+                )
             }
-        } else {
+        ) {
             AccountEditProfileContent(
                 state = state,
                 modifier = Modifier.padding(innerPadding),
@@ -181,7 +182,7 @@ fun AccountEditProfileContent(
         SerakarsaCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
             ) {
                 AccountAvatar(
                     fullName = fullName,
@@ -190,17 +191,17 @@ fun AccountEditProfileContent(
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
                 ) {
                     Text(
                         text = fullName,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.cardTitle,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.account_edit_profile_subtitle_instruction),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

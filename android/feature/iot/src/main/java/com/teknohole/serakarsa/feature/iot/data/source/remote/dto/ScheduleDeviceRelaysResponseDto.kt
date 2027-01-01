@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class ScheduleDeviceRelaysResponseDto(
     @SerializedName("id") val id: String,
-    @SerializedName("name") val name: String,
+    @SerializedName("name") val name: String?,
     @SerializedName("relay") val relay: List<String>,
     @SerializedName("status") val status: String,
     @SerializedName("time") val time: String,

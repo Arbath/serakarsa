@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -39,7 +40,7 @@ fun DayOfWeekListChipSelector(
             val isSelected = dayOfWeek in selectedDays
             Box(
                 modifier = Modifier
-                    .width(45.dp)
+                    .sizeIn(minWidth = Dimensions.touchTarget, minHeight = Dimensions.touchTarget)
                     .clip(shape = MaterialTheme.shapes.small)
                     .background(color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
                     .toggleable(
@@ -59,7 +60,7 @@ fun DayOfWeekListChipSelector(
                 Text(
                     dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("id", "ID")),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal),
-                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center)
                 )
             }

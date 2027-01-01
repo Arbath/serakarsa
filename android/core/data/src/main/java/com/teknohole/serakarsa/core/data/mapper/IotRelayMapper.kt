@@ -8,7 +8,7 @@ fun RelayResponseDto.toDomain(): IotRelay {
         id = id,
         relay = relay,
         name = name,
-        description = description,
+        description = description.orEmpty(),
         status = status.fromStringStatusToBoolean(),
         deviceId = deviceId,
         lastOnlineAt = lastOnlineAt,

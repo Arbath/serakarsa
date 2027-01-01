@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,14 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
-import com.teknohole.serakarsa.core.designsystem.icons.BootstrapDroplet
-import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsDeviceThermostat
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.icons.sensors
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
+import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
 
 @Composable
 fun IotDeviceSensorDHT22Item(
@@ -33,6 +34,7 @@ fun IotDeviceSensorDHT22Item(
     sensorData: IotDeviceSensorData.IotSensorDataDHT22,
     modifier: Modifier = Modifier,
     isDeviceConnected: Boolean = true,
+    action: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -46,7 +48,7 @@ fun IotDeviceSensorDHT22Item(
             .background(
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             )
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(Dimensions.cardGap),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -58,65 +60,31 @@ fun IotDeviceSensorDHT22Item(
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
-            Spacer(Modifier.size(6.dp))
-            Text(
-                sensorName,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            Box(
-                modifier = Modifier
-                    .clip(
-                        MaterialTheme.shapes.extraSmall
-                    )
-                    .border(
-                        width = 0.5.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                        shape = MaterialTheme.shapes.extraSmall
-                    )
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    )
-                    .padding(4.dp)
+            Spacer(Modifier.size(Dimensions.itemGap))
+            FlowRow(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(Dimensions.itemGap),
+                verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
             ) {
                 Text(
-                    "DHT22",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
+                    text = sensorName,
+                    style = MaterialTheme.typography.cardTitle,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+                SerakarsaChip(text = "DHT22")
             }
-
+            action?.invoke()
         }
-        Spacer(Modifier.size(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-
-            IotSensorItemCard(
-                icon = MaterialSymbolsDeviceThermostat,
-                title = "Suhu",
-                data = "${sensorData.temperature}°C",
-                isEnabled = isDeviceConnected
-            )
-            IotSensorItemCard(
-                isEnabled = isDeviceConnected,
-                icon = BootstrapDroplet,
-                title = "Kelembaban",
-                data = "${sensorData.humidity}%"
-            )
-        }
-        Spacer(Modifier.size(12.dp))
-        if (sensorCount > 1)
+        Spacer(Modifier.size(Dimensions.cardGap))
+        SensorReadings(sensorData, isDeviceConnected)
+        if (sensorCount > 1) {
             Text(
                 "+${sensorCount - 1} modul lainnya",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.align(
-                    Alignment.End
-                )
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.End).padding(top = Dimensions.itemGap)
             )
+        }
     }
 }
 

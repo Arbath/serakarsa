@@ -13,13 +13,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
+import com.teknohole.serakarsa.core.designsystem.theme.iconColors
 
 @Composable
 fun SerakarsaChip(
     text: String,
     modifier: Modifier = Modifier,
     onSurfaceColor: Color = MaterialTheme.colorScheme.onSurface,
-    surfaceColor: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
+    surfaceColor: Color = MaterialTheme.colorScheme.iconColors(IconRole.Action).background,
     suffixIcon: @Composable (() -> Unit)? = null,
     prefixIcon: @Composable (() -> Unit)? = null
 ) {
@@ -35,15 +38,15 @@ fun SerakarsaChip(
                 shape = CircleShape
             )
             .padding(
-                horizontal = 10.dp, vertical = 4.dp
+                horizontal = Dimensions.itemGap, vertical = Dimensions.smallGap
             ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
     ) {
         prefixIcon?.invoke()
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             color = onSurfaceColor
         )
         suffixIcon?.invoke()

@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 
@@ -22,8 +23,8 @@ import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 fun SerakarsaCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    shape: Shape = MaterialTheme.shapes.medium,
-    padding: PaddingValues = PaddingValues(16.dp),
+    shape: Shape = MaterialTheme.shapes.large,
+    padding: PaddingValues = PaddingValues(Dimensions.contentPadding),
     backgroundColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable () -> Unit
 ) {

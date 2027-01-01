@@ -17,7 +17,9 @@ enum class NotificationFilter(val category: NotificationCategory?) {
 
 data class NotificationItemUiModel(
     val notification: AppNotification,
-    val timeLabel: UiText
+    val timeLabel: UiText,
+    val isExiting: Boolean = false,
+    val swipeAttempt: Int = 0
 )
 
 data class NotificationGroupUiModel(

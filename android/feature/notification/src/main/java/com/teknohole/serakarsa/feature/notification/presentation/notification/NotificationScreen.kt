@@ -3,13 +3,11 @@ package com.teknohole.serakarsa.feature.notification.presentation.notification
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -41,14 +39,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.teknohole.serakarsa.core.domain.model.notification.NotificationCategory
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaAsyncContent
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBackButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
-import com.teknohole.serakarsa.core.designsystem.icons.cards_star
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsMoreVert
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotifications
+import com.teknohole.serakarsa.core.designsystem.icons.cards_star
 import com.teknohole.serakarsa.core.designsystem.icons.person
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
+import com.teknohole.serakarsa.core.designsystem.theme.iconColors
 import com.teknohole.serakarsa.core.designsystem.utils.asString
+import com.teknohole.serakarsa.core.domain.model.notification.NotificationCategory
 import com.teknohole.serakarsa.feature.notification.R
 import com.teknohole.serakarsa.feature.notification.presentation.notification.components.NotificationDeleteAllDialog
 import com.teknohole.serakarsa.feature.notification.presentation.notification.components.NotificationEmptyState
@@ -146,14 +148,20 @@ fun NotificationScreen(
                 onSelected = viewModel::onFilterSelected
             )
 
-            when {
-                state.isLoading -> NotificationSkeleton()
-                state.isEmpty -> NotificationEmptyState(filter = state.filter)
-                else -> NotificationList(
-                    groups = state.groups,
-                    onItemClicked = viewModel::onItemClicked,
-                    onDeleteClicked = viewModel::onDeleteClicked
-                )
+            SerakarsaAsyncContent(
+                isLoading = state.isLoading && state.groups.isEmpty(),
+                loading = { NotificationSkeleton() }
+            ) {
+                if (state.isEmpty) {
+                    NotificationEmptyState(filter = state.filter)
+                } else {
+                    NotificationList(
+                        groups = state.groups,
+                        onItemClicked = viewModel::onItemClicked,
+                        onDeleteClicked = viewModel::onDeleteClicked,
+                        onExitFinished = viewModel::onExitFinished
+                    )
+                }
             }
         }
     }
@@ -174,7 +182,7 @@ private fun NotificationFilterRow(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.itemGap),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(NotificationFilter.entries) { filter ->
@@ -191,7 +199,7 @@ private fun NotificationFilterRow(
                 },
                 colors = SuggestionChipDefaults.suggestionChipColors(
                     containerColor = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
+                        MaterialTheme.colorScheme.iconColors(IconRole.Action).background
                     } else {
                         MaterialTheme.colorScheme.surface
                     },
@@ -210,31 +218,39 @@ private fun NotificationFilterRow(
 private fun NotificationList(
     groups: List<NotificationGroupUiModel>,
     onItemClicked: (com.teknohole.serakarsa.core.domain.model.notification.AppNotification) -> Unit,
-    onDeleteClicked: (com.teknohole.serakarsa.core.domain.model.notification.AppNotification) -> Unit
+    onDeleteClicked: (com.teknohole.serakarsa.core.domain.model.notification.AppNotification) -> Unit,
+    onExitFinished: (String) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = Dimensions.contentPadding, vertical = Dimensions.itemGap),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         groups.forEach { group ->
             item(key = "header-${group.label}") {
-                Text(
-                    text = group.label.asString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                )
+                NotificationExit(visible = group.items.any { !it.isExiting }) {
+                    Text(
+                        text = group.label.asString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                    )
+                }
             }
             items(
                 items = group.items,
                 key = { item -> item.notification.id }
             ) { item ->
-                NotificationItem(
-                    item = item,
-                    onOpen = { onItemClicked(item.notification) },
-                    onDelete = { onDeleteClicked(item.notification) }
-                )
+                NotificationExit(
+                    visible = !item.isExiting,
+                    onFinished = { onExitFinished(item.notification.id) }
+                ) {
+                    NotificationItem(
+                        item = item,
+                        onOpen = { onItemClicked(item.notification) },
+                        onDelete = { onDeleteClicked(item.notification) }
+                    )
+                }
             }
         }
         item { Spacer(modifier = Modifier.height(24.dp)) }

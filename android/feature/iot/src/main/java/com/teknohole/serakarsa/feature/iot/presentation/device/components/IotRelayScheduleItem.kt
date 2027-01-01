@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDropdownMenu
@@ -42,7 +43,12 @@ import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsMoreVert
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSchedule
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsTimelapse
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsToggleOn
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
+import com.teknohole.serakarsa.core.designsystem.theme.iconColors
+import com.teknohole.serakarsa.feature.iot.R as IotR
 import com.teknohole.serakarsa.feature.iot.domain.model.DummyIotRelaysSchedule
 import com.teknohole.serakarsa.feature.iot.domain.model.IotRelaysSchedule
 import com.teknohole.serakarsa.feature.iot.presentation.utils.formatDurationText
@@ -50,8 +56,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
-import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotRelaysScheduleItem(
@@ -95,7 +99,7 @@ fun IotRelaysScheduleItem(
                     )
                     Text(
                         schedule.name,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.cardTitle,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .weight(1f)
@@ -109,7 +113,7 @@ fun IotRelaysScheduleItem(
                 ) {
                     Text(
                         schedule.time.format(timeFormatter),
-                        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.alignByBaseline()
                     )
@@ -120,11 +124,11 @@ fun IotRelaysScheduleItem(
                         modifier = Modifier.alignByBaseline()
                     )
                 }
-                Spacer(Modifier.size(10.dp))
+                Spacer(Modifier.size(Dimensions.cardGap))
                 SerakarsaChip(
                     text = if (schedule.status) "Menyalakan Relay" else "Mematikan Relay",
                     onSurfaceColor = if (schedule.status) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    surfaceColor = if (schedule.status) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.errorContainer,
+                    surfaceColor = if (schedule.status) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.iconColors(IconRole.Danger).background,
                     prefixIcon = {
                         Icon(
                             MaterialSymbolsBolt,
@@ -134,7 +138,7 @@ fun IotRelaysScheduleItem(
                         )
                     }
                 )
-                Spacer(Modifier.size(10.dp))
+                Spacer(Modifier.size(Dimensions.cardGap))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -151,7 +155,7 @@ fun IotRelaysScheduleItem(
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal)
                     )
                 }
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Dimensions.cardGap))
                 if (schedule.repeatWeekdays != null)
                     DayOfWeekListChip(selectedDay = schedule.repeatWeekdays)
                 HorizontalDivider(
@@ -225,7 +229,7 @@ fun IotRelaysScheduleItem(
                 anchor = {
                     Box(
                         modifier = Modifier
-                            .size(50.dp)
+                            .size(Dimensions.touchTarget)
                             .clip(CircleShape)
                             .clickable {
                                 dropdownMenuExpanded = true

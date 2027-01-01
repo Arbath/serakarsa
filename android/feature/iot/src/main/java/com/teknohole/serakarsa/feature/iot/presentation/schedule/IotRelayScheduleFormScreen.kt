@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,10 +37,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.state.FormField
-import com.teknohole.serakarsa.core.common.utils.dataOrNull
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBackButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButton
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaResourceContent
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSkeletonList
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaTextField
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaTimePicker
@@ -50,10 +50,12 @@ import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDura
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsCheck
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSchedule
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsToggleOn
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
+import com.teknohole.serakarsa.feature.iot.R as IotR
 import com.teknohole.serakarsa.feature.iot.presentation.schedule.components.DayOfWeekListChipSelector
 import com.teknohole.serakarsa.feature.iot.presentation.schedule.components.IotScheduleStatusToggle
 import com.teknohole.serakarsa.feature.iot.presentation.schedule.components.IotSelectableRelayItem
@@ -62,7 +64,6 @@ import com.teknohole.serakarsa.feature.iot.presentation.utils.formatDurationText
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotRelayScheduleFormScreen(
@@ -118,7 +119,7 @@ fun IotRelayScheduleFormScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap)
                 ) {
                     SerakarsaFilledButton(
                         text = "Simpan Jadwal",
@@ -160,12 +161,11 @@ private fun IotRelayScheduleFormContent(
     var showDurationPicker by remember { mutableStateOf(false) }
 
     val relayUiState = uiState.availableRelays
-    val availableRelays = relayUiState.dataOrNull()
     LazyColumn(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap),
+        verticalArrangement = Arrangement.spacedBy(Dimensions.contentPadding)
     ) {
         item {
 
@@ -235,7 +235,7 @@ private fun IotRelayScheduleFormContent(
         item {
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -288,60 +288,32 @@ private fun IotRelayScheduleFormContent(
                 )
             }
         }
-        when {
-            availableRelays == null -> {
-                when (relayUiState) {
-                    is UiResource.Error -> {
-                        item {
-
-                            Text(
-                                text = relayUiState.message.asString(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
+        item(key = "relay-selection") {
+            SerakarsaResourceContent(
+                resource = relayUiState,
+                loading = {
+                    SerakarsaSkeletonList(spacing = 6.dp) {
+                        IotSelectableRelayItemSkeleton(shimmerProgress = shimmerProgress)
                     }
-
-                    is UiResource.Loading -> {
-                        item {
-
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Spacer(Modifier.size(1.dp))
-                                repeat(3) {
-                                    IotSelectableRelayItemSkeleton(
-                                        shimmerProgress = shimmerProgress
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    is UiResource.Success -> Unit
                 }
-            }
-
-            availableRelays.isEmpty() -> {
-                item {
-
+            ) { relays ->
+                if (relays.isEmpty()) {
                     SerakarsaEmptyState(
                         icon = MaterialSymbolsToggleOn,
                         title = stringResource(IotR.string.iot_schedule_relay_empty),
                         description = stringResource(IotR.string.iot_schedule_relay_hint),
                         compact = true
                     )
-                }
-            }
-
-            else -> {
-                items(items = availableRelays, key = { it.id }) { relay ->
-                    IotSelectableRelayItem(
-                        relay = relay,
-                        isSelected = relay.relay in uiState.selectedRelays.value,
-                        onRelaySelected = { relay -> onToggleRelay(relay.relay) }
-                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        relays.forEach { relay ->
+                            IotSelectableRelayItem(
+                                relay = relay,
+                                isSelected = relay.relay in uiState.selectedRelays.value,
+                                onRelaySelected = { onToggleRelay(it.relay) }
+                            )
+                        }
+                    }
                 }
             }
         }

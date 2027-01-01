@@ -30,15 +30,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.teknohole.serakarsa.core.domain.model.DummyUser
-import com.teknohole.serakarsa.core.domain.repository.UserDevice
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
+import com.teknohole.serakarsa.core.domain.model.DummyUser
+import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.feature.account.R
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDeleteAccountCard
+import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDeleteAccountDialog
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDeviceDeleteDialog
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDevicesCard
-import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDeleteAccountDialog
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountLogoutCard
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountProfileCard
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountSectionHeader
@@ -189,8 +190,8 @@ fun AccountScreenContent(
             .background(MaterialTheme.colorScheme.background)
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap),
+        verticalArrangement = Arrangement.spacedBy(Dimensions.sectionGap)
     ) {
         AccountProfileCard(
             fullName = fullName,
@@ -199,7 +200,7 @@ fun AccountScreenContent(
             onEditClick = onEditProfileClick
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)) {
             AccountSectionHeader(
                 title = stringResource(R.string.account_section_account_settings),
                 actionText = stringResource(R.string.account_privacy_system),
@@ -217,7 +218,7 @@ fun AccountScreenContent(
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)) {
             AccountSectionHeader(
                 title = stringResource(R.string.account_section_devices)
             )
@@ -232,7 +233,7 @@ fun AccountScreenContent(
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)) {
             AccountSectionHeader(
                 title = stringResource(R.string.account_section_help)
             )
@@ -242,7 +243,7 @@ fun AccountScreenContent(
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)) {
             AccountSectionHeader(
                 title = stringResource(R.string.account_section_session)
             )

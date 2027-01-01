@@ -16,11 +16,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
-import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
+import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
 
 @Composable
 fun IotSelectableRelayItem(
@@ -55,7 +57,7 @@ fun IotSelectableRelayItem(
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
             ) {
                 Column {
                     Text(
@@ -65,14 +67,14 @@ fun IotSelectableRelayItem(
                     )
                     Text(
                         relay.name,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.cardTitle,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Text(
                     relay.description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

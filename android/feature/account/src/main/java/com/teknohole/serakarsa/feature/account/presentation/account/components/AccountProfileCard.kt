@@ -1,7 +1,6 @@
 package com.teknohole.serakarsa.feature.account.presentation.account.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,9 +24,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaPhotoProfile
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsEdit
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 import com.teknohole.serakarsa.feature.account.R
 
 @Composable
@@ -40,12 +42,12 @@ fun AccountProfileCard(
 ) {
     SerakarsaCard(
         modifier = modifier.fillMaxWidth(),
-        padding = PaddingValues(16.dp),
+        padding = PaddingValues(Dimensions.contentPadding),
         shape = MaterialTheme.shapes.large
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
         ) {
             AccountAvatar(
                 fullName = fullName,
@@ -54,38 +56,27 @@ fun AccountProfileCard(
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
             ) {
                 Text(
                     text = fullName,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
+                    style = MaterialTheme.typography.cardTitle,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = email,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline,
-                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.10f))
-                    .clickable(onClick = onEditClick),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = MaterialSymbolsEdit,
-                    contentDescription = stringResource(R.string.account_cd_edit_profile),
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.primaryContainer
+            IconButton(onClick = onEditClick) {
+                SerakarsaBoxIcon(
+                    iconImageVector = MaterialSymbolsEdit,
+                    contentDescription = stringResource(R.string.account_cd_edit_profile)
                 )
             }
         }

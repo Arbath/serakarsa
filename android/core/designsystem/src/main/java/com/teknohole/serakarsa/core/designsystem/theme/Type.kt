@@ -4,6 +4,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.teknohole.serakarsa.core.designsystem.R
 
 
@@ -24,13 +25,64 @@ val AppTypography = Typography(
     headlineLarge = baseline.headlineLarge.copy(fontFamily = plusJakartaSansFamily),
     headlineMedium = baseline.headlineMedium.copy(fontFamily = plusJakartaSansFamily),
     headlineSmall = baseline.headlineSmall.copy(fontFamily = plusJakartaSansFamily),
-    titleLarge = baseline.titleLarge.copy(fontFamily = plusJakartaSansFamily),
-    titleMedium = baseline.titleMedium.copy(fontFamily = plusJakartaSansFamily),
-    titleSmall = baseline.titleSmall.copy(fontFamily = plusJakartaSansFamily),
-    bodyLarge = baseline.bodyLarge.copy(fontFamily = plusJakartaSansFamily),
-    bodyMedium = baseline.bodyMedium.copy(fontFamily = plusJakartaSansFamily),
-    bodySmall = baseline.bodySmall.copy(fontFamily = plusJakartaSansFamily),
-    labelLarge = baseline.labelLarge.copy(fontFamily = plusJakartaSansFamily),
-    labelMedium = baseline.labelMedium.copy(fontFamily = plusJakartaSansFamily),
-    labelSmall = baseline.labelSmall.copy(fontFamily = plusJakartaSansFamily),
+    titleLarge = baseline.titleLarge.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 22.sp,
+        lineHeight = 30.sp,
+        fontWeight = FontWeight.Bold
+    ),
+    titleMedium = baseline.titleMedium.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.Medium
+    ),
+    titleSmall = baseline.titleSmall.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    bodyLarge = baseline.bodyLarge.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 14.sp,
+        lineHeight = 22.sp,
+        fontWeight = FontWeight.Normal
+    ),
+    bodyMedium = baseline.bodyMedium.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 14.sp,
+        lineHeight = 22.sp,
+        fontWeight = FontWeight.Normal
+    ),
+    bodySmall = baseline.bodySmall.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 13.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.Normal
+    ),
+    labelLarge = baseline.labelLarge.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    labelMedium = baseline.labelMedium.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 12.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.Medium
+    ),
+    labelSmall = baseline.labelSmall.copy(
+        fontFamily = plusJakartaSansFamily,
+        fontSize = 12.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.Medium
+    ),
 )
+
+val Typography.sectionTitle
+    get() = titleMedium.copy(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold)
+
+val Typography.cardTitle
+    get() = titleMedium.copy(fontWeight = FontWeight.SemiBold)

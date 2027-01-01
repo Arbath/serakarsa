@@ -4,9 +4,9 @@ import com.teknohole.serakarsa.feature.aichat.domain.model.request.AiChatSendReq
 import com.teknohole.serakarsa.feature.aichat.domain.repository.AiChatRepository
 import javax.inject.Inject
 
-class SendAiChatByUserId @Inject constructor(
+class SendAiChatUseCase @Inject constructor(
     private val repository: AiChatRepository
 ) {
-    suspend operator fun invoke(userId: String, request: AiChatSendRequest) =
-        repository.sendAiChatByUserId(userId, request)
+    suspend operator fun invoke(request: AiChatSendRequest) =
+        repository.sendAiChat(request)
 }

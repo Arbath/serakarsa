@@ -207,6 +207,8 @@ class NotificationViewModelTest {
         viewModel.onDeleteClicked(item)
         advanceUntilIdle()
 
+        assertTrue(viewModel.uiState.value.groups.single().items.single().isExiting)
+        viewModel.onExitFinished(item.id)
         assertEquals(listOf("a"), repository.deleted)
         assertTrue(viewModel.uiState.value.isEmpty)
     }
@@ -284,7 +286,42 @@ class NotificationViewModelTest {
         assertEquals(listOf("cached"), items.map { it.notification.id })
     }
 
+    @Test
+    fun slowDelete_hidesRowAfterExitAndIgnoresDuplicateSwipe() = runTest {
+        val item = notification("a")
+        repository.items.value = listOf(item)
+        repository.deleteGate = kotlinx.coroutines.CompletableDeferred()
+        viewModel = buildViewModel()
+        advanceUntilIdle()
+        viewModel.onDeleteClicked(item)
+        viewModel.onDeleteClicked(item)
+        advanceUntilIdle()
+        viewModel.onExitFinished(item.id)
+        assertTrue(viewModel.uiState.value.isEmpty)
+        assertEquals(listOf("a"), repository.deleted)
+        repository.deleteGate?.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isEmpty)
+    }
+
+    @Test
+    fun failedDelete_restoresSwipeAndRow() = runTest {
+        val item = notification("a")
+        repository.items.value = listOf(item)
+        viewModel = buildViewModel()
+        advanceUntilIdle()
+        repository.failDelete = true
+        viewModel.onDeleteClicked(item)
+        advanceUntilIdle()
+        val row = viewModel.uiState.value.groups.single().items.single()
+        assertFalse(row.isExiting)
+        assertEquals(1, row.swipeAttempt)
+        assertTrue(viewModel.uiEvent.first() is NotificationUiEvent.ShowMessage)
+    }
+
     private class FakeInboxRepository : NotificationInboxRepository {
+        var deleteGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+        var failDelete = false
         var failRefresh = false
         val items = MutableStateFlow<List<AppNotification>>(emptyList())
         val markedRead = mutableListOf<String>()
@@ -317,6 +354,8 @@ class NotificationViewModelTest {
 
         override suspend fun deleteNotification(id: String) {
             deleted += id
+            deleteGate?.await()
+            if (failDelete) error("delete failed")
             items.value = items.value.filterNot { it.id == id }
         }
 

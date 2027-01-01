@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -32,11 +30,14 @@ import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaResourceContent
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSkeletonList
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.FluentuiSystemIconsIot
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.sectionTitle
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
@@ -113,42 +114,58 @@ private fun IotDashboardUiState.IotDashboardContent(
     onRefresh: () -> Unit = {},
     onEditDeviceName: (IotDevice) -> Unit = {}
 ) {
-    val devices = devicesState.dataOrNull()
-    val shimmerProgress = rememberShimmerProgress()
-
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.background)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.iot_device_list_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
-            )
-            if (devices != null) {
-                SerakarsaChip(
-                    text = stringResource(R.string.iot_device_list_count, devices.size),
-                    surfaceColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f),
-                    onSurfaceColor = MaterialTheme.colorScheme.primary
-                )
-            } else if (devicesState is UiResource.Loading) {
-                SerakarsaShimmerPlaceholder(
-                    shimmerProgress,
-                    modifier = Modifier
-                        .height(18.dp)
-                        .width(65.dp)
-                )
-            }
-        }
+        IotDeviceSection(
+            onNavigateToDetail = onNavigateToDetail,
+            onRefresh = onRefresh,
+            onEditDeviceName = onEditDeviceName
+        )
+    }
+}
 
-        PullToRefreshBox(
-            isRefreshing = devicesState is UiResource.Loading && devicesState.previousData != null,
-            onRefresh = onRefresh
-        ) {
-            if (devices != null && devices.isEmpty()) {
+@Composable
+internal fun IotDashboardUiState.IotDeviceSection(
+    onNavigateToDetail: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onEditDeviceName: (IotDevice) -> Unit
+) {
+    val devices = devicesState.dataOrNull()
+    val shimmerProgress = rememberShimmerProgress()
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.iot_device_list_title),
+            style = MaterialTheme.typography.sectionTitle,
+            modifier = Modifier.weight(1f)
+        )
+        if (devices != null) {
+            SerakarsaChip(
+                text = stringResource(R.string.iot_device_list_count, devices.size),
+                surfaceColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f),
+                onSurfaceColor = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+
+    PullToRefreshBox(
+        isRefreshing = devicesState is UiResource.Loading && devicesState.previousData != null,
+        onRefresh = onRefresh
+    ) {
+        SerakarsaResourceContent(
+            resource = devicesState,
+            loading = {
+                SerakarsaSkeletonList(
+                    modifier = Modifier.padding(top = 16.dp),
+                    spacing = 16.dp
+                ) { IotDeviceItemSkeleton(shimmerProgress) }
+            }
+        ) { deviceItems ->
+            if (deviceItems.isEmpty()) {
                 SerakarsaEmptyState(
                     icon = FluentuiSystemIconsIot,
                     title = stringResource(R.string.iot_device_list_empty),
@@ -157,23 +174,13 @@ private fun IotDashboardUiState.IotDashboardContent(
                         .verticalScroll(rememberScrollState())
                         .padding(bottom = 80.dp)
                 )
-                return@PullToRefreshBox
-            }
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                when {
-                    devices == null && devicesState is UiResource.Error -> item {
-                        Text(
-                            devicesState.message.asString(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                    devices == null -> items(3) { IotDeviceItemSkeleton(shimmerProgress) }
-                    else -> items(devices, key = { it.device.id }) { item ->
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
+                ) {
+                    items(deviceItems, key = { it.device.id }) { item ->
                         IotDeviceItem(
                             deviceUiItem = item,
                             shimmerProgress = shimmerProgress,

@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +42,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaClickableText
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
@@ -51,11 +51,11 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaTextField
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.visibility
 import com.teknohole.serakarsa.core.designsystem.icons.visibility_off
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
-import com.teknohole.serakarsa.feature.auth.domain.model.LoginResult
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.feature.auth.R as AuthR
+import com.teknohole.serakarsa.feature.auth.domain.model.LoginResult
 
 @Composable
 fun LoginScreen(
@@ -173,9 +173,9 @@ fun LoginContent(
             Column {
                 Text(
                     text = stringResource(AuthR.string.auth_login_title),
-                    style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold)
+                    style = MaterialTheme.typography.titleLarge
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Dimensions.itemGap))
                 Text(
                     text = stringResource(AuthR.string.auth_login_subtitle_instruction),
                     style = MaterialTheme.typography.bodyMedium,
@@ -184,7 +184,7 @@ fun LoginContent(
             }
         }
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(Dimensions.sectionGap))
 
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -216,7 +216,7 @@ fun LoginContent(
                         Icon(
                             imageVector = if (isPasswordVisible) visibility else visibility_off,
                             contentDescription = stringResource(CoreR.string.core_cd_toggle_password_visibility),
-                            tint = Color.LightGray
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
@@ -241,7 +241,7 @@ fun LoginContent(
             )
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(Dimensions.contentPadding))
 
         Row(
             modifier = Modifier
@@ -252,7 +252,7 @@ fun LoginContent(
             Text(
                 stringResource(AuthR.string.auth_login_prompt_dont_have_account),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(4.dp))
             SerakarsaClickableText(

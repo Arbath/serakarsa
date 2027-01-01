@@ -7,33 +7,40 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.common.utils.UiText
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
-import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsDelete
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
+import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
+import com.teknohole.serakarsa.core.domain.model.notification.AppNotification
+import com.teknohole.serakarsa.core.domain.model.notification.NotificationCategory
 import com.teknohole.serakarsa.feature.notification.R
 import com.teknohole.serakarsa.feature.notification.presentation.notification.NotificationItemUiModel
 import com.teknohole.serakarsa.feature.notification.presentation.notification.contentDescriptionRes
 import com.teknohole.serakarsa.feature.notification.presentation.notification.icon
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,64 +50,37 @@ fun NotificationItem(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                onDelete()
-                true
-            } else {
-                false
-            }
-        }
-    )
+    val dismissState = key(item.swipeAttempt) { rememberSwipeToDismissBoxState() }
 
     SwipeToDismissBox(
         state = dismissState,
         modifier = modifier,
         enableDismissFromStartToEnd = false,
+        onDismiss = { direction ->
+            if (direction == SwipeToDismissBoxValue.EndToStart) onDelete()
+        },
         backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                Icon(
-                    imageVector = MaterialSymbolsDelete,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer
-                )
-            }
+            SwipeDeleteBackground(offset = dismissState::requireOffset)
         }
     ) {
         val notification = item.notification
         SerakarsaCard(
             onClick = onOpen,
             padding = PaddingValues(0.dp),
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(Dimensions.contentPadding),
+                horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = notification.category.icon(),
-                        contentDescription = stringResource(notification.category.contentDescriptionRes()),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                SerakarsaBoxIcon(
+                    iconImageVector = notification.category.icon(),
+                    contentDescription = stringResource(notification.category.contentDescriptionRes()),
+                    role = IconRole.Neutral
+                )
 
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
@@ -111,11 +91,11 @@ fun NotificationItem(
                             text = notification.title.ifBlank {
                                 stringResource(R.string.notification_title)
                             },
-                            style = MaterialTheme.typography.titleSmall.copy(
+                            style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = if (notification.isRead) FontWeight.Medium else FontWeight.Bold
                             ),
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -143,11 +123,34 @@ fun NotificationItem(
                     Text(
                         text = item.timeLabel.asString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }
             }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun NotificationItemPreview() {
+    SerakarsaTheme {
+        Box(Modifier.padding(10.dp)) {
+            NotificationItem(
+                item = NotificationItemUiModel(
+                    notification = AppNotification(
+                        id = "1",
+                        title = "testing",
+                        body = "testing123",
+                        category = NotificationCategory.SYSTEM,
+                        receivedAt = Date(),
+                        isRead = false
+                    ), timeLabel = UiText.DynamicString("10.00")
+                ),
+                onOpen = {},
+                onDelete = {}
+            )
         }
     }
 }

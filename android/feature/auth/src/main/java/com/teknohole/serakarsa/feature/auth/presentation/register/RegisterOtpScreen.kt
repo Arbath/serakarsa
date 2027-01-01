@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.state.FormField
@@ -34,6 +33,7 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaOtpField
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.feature.auth.R
@@ -119,7 +119,7 @@ fun RegisterOtpAppBar(
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
-            navigationIconContentColor = Color.Black
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         modifier = modifier
     )
@@ -141,16 +141,16 @@ fun RegisterOtpUiState.RegisterOtpContent(
     ) {
         Text(
             text = stringResource(R.string.auth_register_otp_title),
-            style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold),
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.align(Alignment.Start)
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Dimensions.itemGap))
         Text(
             text = stringResource(R.string.auth_register_otp_subtitle_instruction, this@RegisterOtpContent.email),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(Dimensions.sectionGap))
         SerakarsaOtpField(
             otpValue = otp.value,
             onOtpValueChanged = onOtpChanged,
@@ -167,7 +167,7 @@ fun RegisterOtpUiState.RegisterOtpContent(
             )
         }
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(Dimensions.sectionGap))
         SerakarsaFilledButton(
             onClick = onVerifyClicked,
             text = stringResource(R.string.auth_register_otp_btn_verify),

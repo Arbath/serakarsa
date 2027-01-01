@@ -21,10 +21,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.teknohole.serakarsa.core.designsystem.icons.LucideBotMessageSquare
 import com.teknohole.serakarsa.feature.home.R
 
@@ -86,15 +84,12 @@ fun HomeScreenAIChatFloatingActionButton(
             Column {
                 Text(
                     stringResource(R.string.home_fab_ai_title),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.labelLarge
                 )
                 Text(
                     stringResource(R.string.home_fab_ai_subtitle),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(
-                            alpha = 0.9f
-                        )
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 )
             }

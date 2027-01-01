@@ -14,6 +14,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 
 @Composable
 fun IotSensorItemCard(
@@ -23,13 +25,6 @@ fun IotSensorItemCard(
     data: String,
     isEnabled: Boolean = true
 ) {
-    val iconColor =
-        if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val iconBackgroundColor =
-        if (isEnabled) MaterialTheme.colorScheme.primary.copy(
-            alpha = 0.1f
-        ) else MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
-
     val titleTextColor =
         if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
 
@@ -46,17 +41,17 @@ fun IotSensorItemCard(
         SerakarsaBoxIcon(
             icon,
             contentDescription = null,
-            backgroundColor = iconBackgroundColor,
-            iconColor = iconColor,
-            iconSize = 15, boxInnerPadding = 18
+            role = if (isEnabled) IconRole.Action else IconRole.Neutral,
+            iconSize = 18.dp,
+            containerSize = 32.dp
         )
         Column {
             Text(
                 title,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(data, style = MaterialTheme.typography.titleLarge, color = titleTextColor)
+            Text(data, style = MaterialTheme.typography.cardTitle, color = titleTextColor)
         }
     }
 }

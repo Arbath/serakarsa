@@ -6,7 +6,7 @@ data class RelayResponseDto(
     @SerializedName("id") val id: String,
     @SerializedName("relay") val relay: String,
     @SerializedName("name") val name: String,
-    @SerializedName("description") val description: String,
+    @SerializedName("description") val description: String?,
     @SerializedName("status") val status: String,
     @SerializedName("online_at") val lastOnlineAt: String?,
     @SerializedName("offline_at") val lastOfflineAt: String?,

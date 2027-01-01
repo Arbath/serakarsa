@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -26,8 +25,8 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.icons.LucideBotMessageSquare
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
-import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
+import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 
 @Composable
 fun UserChatBubbleSkeletonItem(
@@ -112,10 +111,6 @@ fun AiBotChatBubbleSkeletonItem(
         SerakarsaBoxIcon(
             iconImageVector = LucideBotMessageSquare,
             contentDescription = "Logo AI",
-            iconSize = 20,
-            boxInnerPadding = 20,
-            iconColor = Color.White,
-            backgroundColor = MaterialTheme.colorScheme.primary,
             shape = CircleShape
         )
         Spacer(Modifier.size(10.dp))

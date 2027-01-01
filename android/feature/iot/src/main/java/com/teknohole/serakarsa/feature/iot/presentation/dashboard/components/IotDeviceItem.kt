@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -30,14 +31,17 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDot
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaOutlinedButton
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaResourceContent
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22Item
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22ItemSkeleton
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsArrowForward
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsEdit
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsWidgets
 import com.teknohole.serakarsa.core.designsystem.icons.PhosphorPlant
+import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
@@ -46,9 +50,8 @@ import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
 import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceFeature
 import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
-import com.teknohole.serakarsa.feature.iot.presentation.dashboard.IotDeviceUiItem
-import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
 import com.teknohole.serakarsa.feature.iot.R as IotR
+import com.teknohole.serakarsa.feature.iot.presentation.dashboard.IotDeviceUiItem
 
 @Composable
 fun IotDeviceItem(
@@ -62,13 +65,6 @@ fun IotDeviceItem(
 
 //    val isDeviceConnected = device.status == IotStatus.CONNECTED
     val isDeviceConnected = true
-    val iconColor =
-        if (isDeviceConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val iconBackgroundColor =
-        if (isDeviceConnected) MaterialTheme.colorScheme.primary.copy(
-            alpha = 0.1f
-        ) else MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
-
     val chipSurfaceColor =
         if (isDeviceConnected) statusActiveGreenLight.copy(alpha = 0.1f) else MaterialTheme.colorScheme.outline.copy(
             alpha = 0.1f
@@ -83,7 +79,7 @@ fun IotDeviceItem(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -91,15 +87,7 @@ fun IotDeviceItem(
             ) {
                 SerakarsaBoxIcon(
                     iconImageVector = PhosphorPlant,
-                    contentDescription = stringResource(R.string.core_cd_icon_iot),
-                    iconSize = 24,
-                    boxInnerPadding = 20,
-                    backgroundColor = iconBackgroundColor,
-                    iconColor = iconColor,
-                    useBorder = true,
-                    borderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.05f),
-                    borderWidth = 1,
-                    shape = MaterialTheme.shapes.large
+                    contentDescription = stringResource(R.string.core_cd_icon_iot)
                 )
                 Column(
                     modifier = Modifier.weight(1f)
@@ -112,6 +100,7 @@ fun IotDeviceItem(
                             .clickable(
                                 onClick = onEditDeviceName
                             )
+                            .heightIn(min = Dimensions.touchTarget)
                             .padding(
                                 horizontal = 8.dp,
                                 vertical = 4.dp
@@ -119,7 +108,8 @@ fun IotDeviceItem(
                     ) {
                         Text(
                             device.name,
-                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.cardTitle,
                             color = titleTextColor
                         )
                         Icon(
@@ -132,7 +122,7 @@ fun IotDeviceItem(
                     Text(
                         device.model,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
@@ -163,7 +153,7 @@ fun IotDeviceItem(
                 } else {
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
                     ) {
                         items(items = device.features, key = { it.value }) {
                             SerakarsaChip(
@@ -183,12 +173,13 @@ fun IotDeviceItem(
                 }
             }
 
-            val hasSensorFeature =
-                device.features.any { it == IotDeviceFeature.HUMIDITY || it == IotDeviceFeature.TEMPERATURE }
-
-            if (hasSensorFeature) {
-                val sensorState = deviceUiItem.sensorsState
-                val sensors = sensorState.dataOrNull()
+            val sensorState = deviceUiItem.sensorsState
+            val sensors = sensorState.dataOrNull()
+            val hasSensorFeature = device.features.any {
+                it == IotDeviceFeature.HUMIDITY || it == IotDeviceFeature.TEMPERATURE ||
+                    it == IotDeviceFeature.TELEMETRY
+            }
+            if (hasSensorFeature || !sensors.isNullOrEmpty()) {
                 val sensorCount = sensors?.size
 
                 Column(
@@ -205,57 +196,28 @@ fun IotDeviceItem(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        when {
-                            sensorCount != null && sensorCount > 0 -> {
-                                SerakarsaChip(
-                                    text = "1 dari $sensorCount modul",
-                                    surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    onSurfaceColor = MaterialTheme.colorScheme.primary
-                                )
-                            }
-
-                            deviceUiItem.sensorsState is UiResource.Loading && sensors == null -> {
-                                SerakarsaShimmerPlaceholder(
-                                    shimmerProgress,
-                                    baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    modifier = Modifier.size(height = 18.dp, width = 50.dp)
-                                )
-                            }
+                        if (sensorCount != null && sensorCount > 0) {
+                            SerakarsaChip(
+                                text = "1 dari $sensorCount modul",
+                                surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                onSurfaceColor = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 }
 
-                when {
-                    sensors == null -> {
-                        when (sensorState) {
-                            is UiResource.Error -> {
-                                Text(
-                                    text = sensorState.message.asString(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-
-                            is UiResource.Loading -> {
-                                IotDeviceSensorDHT22ItemSkeleton(
-                                    shimmerProgress
-                                )
-                            }
-
-                            is UiResource.Success -> Unit
-                        }
-                    }
-
-                    sensors.isEmpty() -> {
+                SerakarsaResourceContent(
+                    resource = sensorState,
+                    loading = { IotDeviceSensorDHT22ItemSkeleton(shimmerProgress) }
+                ) { sensors ->
+                    if (sensors.isEmpty()) {
                         SerakarsaEmptyState(
                             icon = SensorIcon,
                             title = stringResource(IotR.string.iot_sensor_empty),
                             description = stringResource(IotR.string.iot_sensor_hint),
                             compact = true
                         )
-                    }
-
-                    else -> {
+                    } else {
                         val firstSensor = sensors.first()
                         when (val sensorData = firstSensor.data) {
                             is IotDeviceSensorData.IotSensorDataDHT22 -> {
@@ -301,7 +263,7 @@ fun IotDeviceItem(
                 iconSize = 18.dp,
                 enabled = isDeviceConnected,
                 onClick = onNavigateToDetail,
-                verticalPadding = 12.dp,
+                verticalPadding = Dimensions.cardGap,
                 modifier = Modifier.fillMaxWidth()
             )
         }

@@ -22,13 +22,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
-import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsValve
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
+import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
 
 @Composable
 fun IotRelayItem(
@@ -42,22 +44,15 @@ fun IotRelayItem(
         SerakarsaCard(Modifier.fillMaxWidth()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
             ) {
                 SerakarsaBoxIcon(
                     MaterialSymbolsValve,
-                    stringResource(CoreR.string.core_cd_icon_relay),
-                    iconSize = 24,
-                    boxInnerPadding = 20,
-                    backgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                    iconColor = MaterialTheme.colorScheme.primary,
-                    borderWidth = 1,
-                    shape = MaterialTheme.shapes.large,
-                    useBorder = false
+                    stringResource(CoreR.string.core_cd_icon_relay)
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
                 ) {
                     Column {
                         Text(
@@ -67,14 +62,14 @@ fun IotRelayItem(
                         )
                         Text(
                             relay.name,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.cardTitle,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
                         relay.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 

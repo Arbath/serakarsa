@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
@@ -86,7 +85,9 @@ private fun ResetPassDoneContent(
             SerakarsaBoxIcon(
                 iconImageVector = MaterialSymbolsVerified,
                 contentDescription = "Password berhasil diubah!",
-                iconScale = iconScale
+                iconScale = iconScale,
+                iconSize = 32.dp,
+                containerSize = 56.dp
             )
 
             Spacer(Modifier.size(12.dp))
@@ -96,7 +97,7 @@ private fun ResetPassDoneContent(
             ) {
                 Text(
                     "Password berhasil diubah!",
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(

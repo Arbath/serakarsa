@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -26,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsAddCircle
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 
 @Composable
@@ -38,7 +40,7 @@ fun SerakarsaOutlinedButton(
     suffixIcon: ImageVector? = null,
     iconSize: Dp = 24.dp,
     isLoading: Boolean = false,
-    textStyle: TextStyle = MaterialTheme.typography.titleLarge,
+    textStyle: TextStyle = MaterialTheme.typography.labelLarge,
     colors: ButtonColors = ButtonDefaults.outlinedButtonColors(
         contentColor = MaterialTheme.colorScheme.primary,
     ),
@@ -48,8 +50,8 @@ fun SerakarsaOutlinedButton(
             alpha = 0.2f
         )
     ),
-    horizontalPadding: Dp = 16.dp,
-    verticalPadding: Dp = 10.dp,
+    horizontalPadding: Dp = Dimensions.contentPadding,
+    verticalPadding: Dp = Dimensions.cardGap,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -58,7 +60,7 @@ fun SerakarsaOutlinedButton(
         border = border,
         enabled = enabled && !isLoading,
         contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = verticalPadding),
-        modifier = modifier
+        modifier = modifier.heightIn(min = Dimensions.touchTarget)
     ) {
         AnimatedContent(
             targetState = isLoading,
@@ -74,7 +76,7 @@ fun SerakarsaOutlinedButton(
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Dimensions.itemGap)
                 ) {
                     if (prefixIcon != null) Icon(
                         imageVector = prefixIcon,
@@ -82,7 +84,11 @@ fun SerakarsaOutlinedButton(
                         Modifier.size(iconSize)
                     )
 
-                    Text(text = text, style = textStyle)
+                    Text(
+                        text = text,
+                        style = textStyle,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
 
                     if (suffixIcon != null) Icon(
                         imageVector = suffixIcon,

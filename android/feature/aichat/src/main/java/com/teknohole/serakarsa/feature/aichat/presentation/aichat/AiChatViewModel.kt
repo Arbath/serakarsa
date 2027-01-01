@@ -1,26 +1,25 @@
 package com.teknohole.serakarsa.feature.aichat.presentation.aichat
 
 import android.os.SystemClock
-import android.util.Log
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.mikepenz.markdown.model.parseMarkdown
 import com.teknohole.serakarsa.core.common.di.DefaultDispatcher
 import com.teknohole.serakarsa.core.common.result.Resource
 import com.teknohole.serakarsa.core.common.state.FormField
 import com.teknohole.serakarsa.core.common.utils.UiText
-import com.teknohole.serakarsa.core.navigation.AiChatRoute
 import com.teknohole.serakarsa.core.designsystem.utils.asUiText
 import com.teknohole.serakarsa.feature.aichat.domain.model.AiStreamEventType
 import com.teknohole.serakarsa.feature.aichat.domain.model.ChatMessage
 import com.teknohole.serakarsa.feature.aichat.domain.model.request.AiChatSendRequest
-import com.teknohole.serakarsa.feature.aichat.domain.usecase.DeleteAiChatHistoriesByUserId
-import com.teknohole.serakarsa.feature.aichat.domain.usecase.GetAiChatHistoryByUserId
-import com.teknohole.serakarsa.feature.aichat.domain.usecase.SendAiChatByUserId
+import com.teknohole.serakarsa.feature.aichat.domain.usecase.DeleteAiChatHistoriesUseCase
+import com.teknohole.serakarsa.feature.aichat.domain.usecase.GetAiChatHistoryUseCase
+import com.teknohole.serakarsa.feature.aichat.domain.usecase.SendAiChatUseCase
 import com.teknohole.serakarsa.feature.aichat.domain.usecase.StreamAiResponseUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -33,23 +32,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class AiChatViewModel @Inject constructor(
-    private val getAiChatHistoryUseCase: GetAiChatHistoryByUserId,
-    private val sendAiChatUseCase: SendAiChatByUserId,
+    private val getAiChatHistoryUseCase: GetAiChatHistoryUseCase,
+    private val sendAiChatUseCase: SendAiChatUseCase,
     private val streamAiResponseUseCase: StreamAiResponseUseCase,
-    private val deleteAiChatHistoriesByUserId: DeleteAiChatHistoriesByUserId,
+    private val deleteAiChatHistoriesUseCase: DeleteAiChatHistoriesUseCase,
 
-    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
-
-    savedStateHandle: SavedStateHandle
+    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
 ) : ViewModel() {
-    private val routeData = savedStateHandle.toRoute<AiChatRoute>()
-    val userId = routeData.userId
 
     private val _chatMessages = MutableStateFlow<List<ChatBubbleUiItem>>(emptyList())
 
@@ -73,7 +65,7 @@ class AiChatViewModel @Inject constructor(
     }
 
     init {
-        loadChatHistory(userId)
+        loadChatHistory()
     }
 
     val uiState: StateFlow<AiChatUiState> = combine(
@@ -94,12 +86,10 @@ class AiChatViewModel @Inject constructor(
         initialValue = AiChatUiState()
     )
 
-    private fun loadChatHistory(userId: String) = viewModelScope.launch {
+    private fun loadChatHistory() = viewModelScope.launch {
         _isLoading.value = true
 
-
-
-        when (val result = getAiChatHistoryUseCase(userId)) {
+        when (val result = getAiChatHistoryUseCase()) {
             is Resource.Success -> {
                 val uiItems = withContext(defaultDispatcher) {
                     result.data.map { domain ->
@@ -136,21 +126,21 @@ class AiChatViewModel @Inject constructor(
         }
     }
 
-    private fun startListeningStream(userId: String, messageId: String, lastEventId: Int? = null) {
+    private fun startListeningStream(messageId: String, lastEventId: Int? = null) {
         aiStreamJob?.cancel()
         activateStreamMessageId = messageId
 
         aiStreamJob = viewModelScope.launch {
             try {
                 streamAiResponseUseCase(
-                    userId = userId,
                     messageId = messageId,
                     lastEventId = lastEventId,
                 ).collect { result ->
                     when (result) {
                         is Resource.Success -> {
                             val event = result.data
-                            val targetId = event.messageId
+                            val targetId = event.messageId.ifBlank { messageId }
+                            if (targetId != messageId) return@collect
 
                             when (event.type) {
                                 AiStreamEventType.TOOL_CALL -> {
@@ -166,7 +156,7 @@ class AiChatViewModel @Inject constructor(
                                 }
 
                                 AiStreamEventType.DONE -> {
-                                    replaceBubbleTextFinal(targetId, event.content)
+                                    if (event.content.isNotBlank()) replaceBubbleTextFinal(targetId, event.content)
                                 }
 
                                 AiStreamEventType.ERROR -> {
@@ -207,83 +197,40 @@ class AiChatViewModel @Inject constructor(
 
 
     fun sendMessage() {
-        val text = uiState.value.inputText.value.trim()
-        if (text.isBlank() || _isSending.value) return
+        val draft = _inputText.value.value
+        val text = draft.trim()
+        if (_isSending.value || _isLoading.value || _isDeletingHistories.value) return
+        if (text.isEmpty() || !AiChatSendRequest.isWithinLimit(text)) return
 
+        _isSending.value = true
+        _errorMessage.value = null
         viewModelScope.launch {
-            onInputTextChange("")
-            _isSending.value = true
-
-            val userMsgId = UUID.randomUUID().toString()
-            val userChatMessage = ChatMessage(
-                id = userMsgId,
-                text = text,
-                isUser = true,
-                timestamp = System.currentTimeMillis()
-            )
-            val userBubble =
-                ChatBubbleUiItem(message = userChatMessage, uiId = "message:$userMsgId")
-
-            val tempAiPlaceholderId = UUID.randomUUID().toString()
-            val aiChatMessage = ChatMessage(
-                id = tempAiPlaceholderId,
-                text = "",
-                isUser = false,
-                timestamp = System.currentTimeMillis()
-            )
-            val aiBubblePlaceholder = ChatBubbleUiItem(
-                message = aiChatMessage,
-                isTyping = true,
-                uiId = "message:$tempAiPlaceholderId"
-            )
-
-            _chatMessages.update { list -> list + userBubble + aiBubblePlaceholder }
-
-            val request = AiChatSendRequest(message = text)
-            when (val result = sendAiChatUseCase(userId, request)) {
+            when (val result = sendAiChatUseCase(AiChatSendRequest(text))) {
                 is Resource.Success -> {
-                    _isSending.value = false
-                    val serverMsgId = result.data.messageId
-
-                    if (serverMsgId.isNotEmpty()) {
-                        _chatMessages.update { list ->
-                            list.map { bubble ->
-                                if (bubble.message.id == tempAiPlaceholderId) {
-                                    bubble.copy(
-                                        message = bubble.message.copy(id = serverMsgId),
-                                        uiId = bubble.uiId
-                                    )
-                                } else bubble
-                            }
-                        }
-                    }
-                    startListeningStream(
-                        userId = userId, messageId = serverMsgId
-                    )
+                    if (_inputText.value.value == draft) onInputTextChange("")
+                    val messageId = result.data.messageId
+                    appendAcceptedMessage(text, messageId)
+                    startListeningStream(messageId)
                 }
-
                 is Resource.Error -> {
                     _errorMessage.value = result.error.asUiText()
                     _isSending.value = false
                 }
-
                 Resource.Loading -> Unit
             }
+        }
+    }
 
+    private fun appendAcceptedMessage(text: String, messageId: String) {
+        val now = System.currentTimeMillis()
+        val user = ChatMessage(id = UUID.randomUUID().toString(), text = text, isUser = true, timestamp = now)
+        val assistant = ChatMessage(id = messageId, text = "", isUser = false, timestamp = now)
+        _chatMessages.update {
+            it + ChatBubbleUiItem(user) + ChatBubbleUiItem(assistant, isTyping = true)
         }
     }
 
     private fun updateBubbleState(messageId: String, isToolLoading: Boolean) {
-        val isMessageFound = _chatMessages.value.any {
-            it.message.id == messageId
-        }
-
-        Log.d(
-            "AI_TOOL",
-            "Message ID: $messageId, " +
-                    "Loading: $isToolLoading, " +
-                    "Found: $isMessageFound"
-        )
         _chatMessages.update { list ->
             list.map { bubble ->
                 if (bubble.message.id == messageId) {
@@ -389,10 +336,11 @@ class AiChatViewModel @Inject constructor(
     }
 
     fun deleteHistories() = viewModelScope.launch {
-        if (_isDeletingHistories.value) return@launch
+        if (_isDeletingHistories.value || _isSending.value || _isLoading.value) return@launch
+        _errorMessage.value = null
         _isDeletingHistories.value = true
 
-        when (val result = deleteAiChatHistoriesByUserId(userId)) {
+        when (val result = deleteAiChatHistoriesUseCase()) {
             is Resource.Success -> {
                 _errorMessage.value = null
                 _chatMessages.update { emptyList() }

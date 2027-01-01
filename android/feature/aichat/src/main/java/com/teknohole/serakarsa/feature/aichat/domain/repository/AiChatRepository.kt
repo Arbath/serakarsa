@@ -10,21 +10,15 @@ import kotlinx.coroutines.flow.Flow
 
 interface AiChatRepository {
     fun streamAiResponse(
-        userId: String,
         messageId: String,
         lastEventId: Int?
     ): Flow<Resource<AiStreamEvent, Error>>
 
-    suspend fun getAiChatHistoryByUserId(
-        userId: String
-    ): Resource<List<ChatMessage>, Error>
+    suspend fun getAiChatHistory(): Resource<List<ChatMessage>, Error>
 
-    suspend fun sendAiChatByUserId(
-        userId: String,
+    suspend fun sendAiChat(
         request: AiChatSendRequest
     ): Resource<AiChatSendResponse, Error>
 
-    suspend fun deleteAiChatHistoriesByUserId(
-        userId: String
-    ): Resource<Unit, Error>
+    suspend fun deleteAiChatHistories(): Resource<Unit, Error>
 }

@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -36,7 +35,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.sectionTitle
 
 @Composable
 fun SerakarsaOtpField(
@@ -99,7 +100,7 @@ fun SerakarsaOtpField(
             .focusRequester(focusRequester),
         decorationBox = {
             Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(Dimensions.smallGap),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 repeat(otpLength) { index ->
@@ -112,14 +113,15 @@ fun SerakarsaOtpField(
                     val borderColor = when {
                         isError -> MaterialTheme.colorScheme.error
                         char.isNotEmpty() -> MaterialTheme.colorScheme.primary
-                        else -> Color.LightGray.copy(alpha = 0.5F)
+                        else -> MaterialTheme.colorScheme.outline
                     }
 
 
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(width = 50.dp, height = 54.dp)
+                            .weight(1f)
+                            .heightIn(min = Dimensions.touchTarget)
                             .border(
                                 width = 1.dp,
                                 color = borderColor,
@@ -138,7 +140,7 @@ fun SerakarsaOtpField(
                         }
                         Text(
                             text = char,
-                            style = MaterialTheme.typography.headlineMedium.copy(
+                            style = MaterialTheme.typography.sectionTitle.copy(
                                 fontWeight = FontWeight.Bold
                             ),
                             color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
