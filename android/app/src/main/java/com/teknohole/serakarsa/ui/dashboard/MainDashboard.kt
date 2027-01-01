@@ -1,6 +1,20 @@
 package com.teknohole.serakarsa.ui.dashboard
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -57,31 +71,46 @@ fun MainDashboardScreen(
     onLogout: () -> Unit = {}
 ) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
-    val content: @Composable (@Composable () -> Unit) -> Unit = { bottomBar ->
-        when (currentDestination) {
-            AppDestination.HOME -> HomeScreen(
-                bottomBar = bottomBar,
-                onNavigateToAiChat = onNavigateToAiChat,
-                onNavigateToDetailIot = onNavigateToDetailIot,
-                onNavigateToNotifications = onNavigateToNotifications,
-                unreadNotificationCount = unreadNotificationCount
-            ) { modifier, snackbar, openDevice ->
-                devicesViewModel.IotDeviceList(
-                    modifier = modifier,
-                    snackbarHostState = snackbar,
-                    onNavigateToDetail = openDevice
-                )
-            }
+    val tabState = rememberSaveableStateHolder()
+    val content: @Composable () -> Unit = {
+        AnimatedContent(
+            targetState = currentDestination,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                val enter = slideInHorizontally(tween(280)) { direction * it / 6 } +
+                    fadeIn(tween(200, delayMillis = 60))
+                val exit = slideOutHorizontally(tween(220)) { -direction * it / 6 } +
+                    fadeOut(tween(140))
+                enter togetherWith exit
+            },
+            label = "Dashboard tab"
+        ) { destination ->
+            tabState.SaveableStateProvider(destination) {
+                when (destination) {
+                    AppDestination.HOME -> HomeScreen(
+                        onNavigateToAiChat = onNavigateToAiChat,
+                        onNavigateToDetailIot = onNavigateToDetailIot,
+                        onNavigateToNotifications = onNavigateToNotifications,
+                        unreadNotificationCount = unreadNotificationCount
+                    ) { modifier, snackbar, openDevice ->
+                        devicesViewModel.IotDeviceList(
+                            modifier = modifier,
+                            snackbarHostState = snackbar,
+                            onNavigateToDetail = openDevice
+                        )
+                    }
 
-            AppDestination.ACCOUNT -> AccountScreen(
-                bottomBar = bottomBar,
-                onEditProfileClick = onNavigateToEditProfile,
-                onNavigateToResetPassword = onNavigateToResetPassword,
-                onLogoutSuccess = onLogout,
-                onNotificationClick = onNavigateToNotifications,
-                unreadNotificationCount = unreadNotificationCount,
-                currentDeviceId = currentDeviceId
-            )
+                    AppDestination.ACCOUNT -> AccountScreen(
+                        onEditProfileClick = onNavigateToEditProfile,
+                        onNavigateToResetPassword = onNavigateToResetPassword,
+                        onLogoutSuccess = onLogout,
+                        onNotificationClick = onNavigateToNotifications,
+                        unreadNotificationCount = unreadNotificationCount,
+                        currentDeviceId = currentDeviceId
+                    )
+                }
+            }
         }
     }
 
@@ -98,9 +127,14 @@ fun MainDashboardScreen(
                         )
                     }
                 }
-            ) { content {} }
+            ) { content() }
         } else {
-            content {
+            Column(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier.weight(1f).consumeWindowInsets(
+                        WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+                    )
+                ) { content() }
                 FloatingNavigationBar(currentDestination) { currentDestination = it }
             }
         }

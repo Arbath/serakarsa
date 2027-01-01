@@ -8,7 +8,6 @@ import com.teknohole.serakarsa.core.data.source.remote.api.GlobalIotApiService
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.ControlDeviceRelaysRequestDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.DeviceResponseDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.DeviceSensorResponseDto
-import com.teknohole.serakarsa.core.data.source.remote.dto.iot.IotServiceActivationResponseDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.RelayResponseDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.UpdateDeviceRequestDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.UpdateDeviceSensorRequestDto
@@ -30,14 +29,6 @@ class GlobalIotDeviceRemoteDataSourceImpl @Inject constructor(
         return safeApiCall(ioDispatcher) {
             apiService.getDeviceById(id)
         }
-    }
-
-    override suspend fun checkIotServiceActivation(): Resource<BaseResponse<IotServiceActivationResponseDto>, NetworkError> {
-        return safeApiCall(ioDispatcher) { apiService.checkIotServiceActivation() }
-    }
-
-    override suspend fun activateIotService(): Resource<BaseResponse<IotServiceActivationResponseDto>, NetworkError> {
-        return safeApiCall(ioDispatcher) { apiService.activateIotService() }
     }
 
     override suspend fun getDeviceSensors(id: String): Resource<BaseResponse<List<DeviceSensorResponseDto>>, NetworkError> {

@@ -22,12 +22,12 @@ import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaResourceContent
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSkeletonList
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsToggleOn
-import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
-import com.teknohole.serakarsa.feature.iot.presentation.device.components.skeleton.IotRelayItemSkeleton
 import com.teknohole.serakarsa.feature.iot.R as IotR
+import com.teknohole.serakarsa.feature.iot.presentation.device.components.skeleton.IotRelayItemSkeleton
 
 @Composable
 fun IotRelayControl(
@@ -39,8 +39,7 @@ fun IotRelayControl(
     onToggleRelay: (relay: String, status: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(modifier) {
-        val relays = relaysUiState.dataOrNull()
-        val relaysCount = relays?.size
+        val relaysCount = relaysUiState.dataOrNull()?.size
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -58,57 +57,28 @@ fun IotRelayControl(
                 SerakarsaChip(
                     text = "$relaysCount Relay"
                 )
-            } else if (relaysUiState is UiResource.Loading) {
-                SerakarsaShimmerPlaceholder(
-                    shimmerProgress,
-                    baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.size(height = 18.dp, width = 60.dp)
-                )
             }
         }
         PullToRefreshBox(
             isRefreshing = relaysUiState is UiResource.Loading && relaysUiState.previousData != null,
             onRefresh = onRelaysRefresh
         ) {
-            when {
-                relays == null -> {
-                    when (relaysUiState) {
-                        is UiResource.Error -> {
-                            Text(
-                                text = relaysUiState.message.asString(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-
-                        is UiResource.Loading -> {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Spacer(Modifier.size(1.dp))
-                                repeat(3) {
-                                    IotRelayItemSkeleton(
-                                        shimmerProgress
-                                    )
-                                }
-                            }
-                        }
-
-                        is UiResource.Success -> Unit
+            SerakarsaResourceContent(
+                resource = relaysUiState,
+                loading = {
+                    SerakarsaSkeletonList(spacing = 8.dp) {
+                        IotRelayItemSkeleton(shimmerProgress)
                     }
                 }
-
-                relays.isEmpty() -> {
+            ) { relays ->
+                if (relays.isEmpty()) {
                     SerakarsaEmptyState(
                         icon = MaterialSymbolsToggleOn,
                         title = stringResource(IotR.string.iot_relay_empty),
                         description = stringResource(IotR.string.iot_relay_hint),
                         compact = true
                     )
-                }
-
-                else -> {
+                } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             Spacer(Modifier.size(1.dp))

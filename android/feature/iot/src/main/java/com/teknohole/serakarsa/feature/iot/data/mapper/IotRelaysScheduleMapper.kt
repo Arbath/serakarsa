@@ -18,7 +18,7 @@ fun ScheduleDeviceRelaysResponseDto.toDomain(
 
     return IotRelaysSchedule(
         id = id,
-        name = name,
+        name = name.orEmpty(),
         relays = relay,
         status = status.fromStringStatusToBoolean(),
         time = utcTimeToLocal(rawTime = time, referenceDate = referenceDate, localZone = localZone),

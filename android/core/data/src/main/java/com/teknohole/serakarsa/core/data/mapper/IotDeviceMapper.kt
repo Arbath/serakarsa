@@ -10,18 +10,18 @@ fun DeviceResponseDto.toDomain(): IotDevice {
         name = name,
         serial = serial,
         model = model,
-        features = feature.mapNotNull {
-            it.toIotDeviceFeature()
-        },
+        features = feature.mapNotNull { it.toIotDeviceFeature() }.distinctBy { it.value }
     )
 }
 
-
 fun String?.toIotDeviceFeature(): IotDeviceFeature? {
-    if (this.isNullOrEmpty()) return null
-
-    return IotDeviceFeature.entries.firstOrNull {
-        it.value.equals(this, ignoreCase = true)
+    val name = this?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val key = name.lowercase().replace('-', '_').replace(' ', '_')
+    return when (key) {
+        "temperature", "temperature_sensor" -> IotDeviceFeature.TEMPERATURE
+        "humidity", "humidity_sensor" -> IotDeviceFeature.HUMIDITY
+        "relay", "relay_control" -> IotDeviceFeature.RELAY
+        "telemetry" -> IotDeviceFeature.TELEMETRY
+        else -> IotDeviceFeature(key, name)
     }
 }
-

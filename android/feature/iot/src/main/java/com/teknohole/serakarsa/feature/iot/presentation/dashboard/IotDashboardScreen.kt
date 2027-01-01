@@ -14,19 +14,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,13 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.result.UiResource
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
-import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
@@ -56,12 +47,11 @@ import com.teknohole.serakarsa.core.designsystem.icons.FluentuiSystemIconsIot
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsKeyboardArrowDown
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
-import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
+import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
 import com.teknohole.serakarsa.feature.iot.presentation.dashboard.components.DialogEditDeviceName
 import com.teknohole.serakarsa.feature.iot.presentation.dashboard.components.IotDashboardTopBar
-import com.teknohole.serakarsa.feature.iot.presentation.dashboard.components.IotDeviceItem
-import com.teknohole.serakarsa.feature.iot.presentation.dashboard.components.IotDeviceItemSkeleton
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
 
 @Composable
 fun IotDashboardViewModel.IotDashboardScreen(
@@ -141,7 +131,6 @@ private fun IotDashboardUiState.IotDashboardContent(
     onEditDeviceName: (IotDevice) -> Unit = {}
 ) {
     var isExpanded by remember { mutableStateOf(false) }
-    val shimmerProgress = rememberShimmerProgress()
 
     Column(
         modifier = modifier
@@ -208,108 +197,11 @@ private fun IotDashboardUiState.IotDashboardContent(
         }
         Spacer(Modifier.size(22.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-
-            ) {
-            Text(
-                "Daftar Perangkat",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
-            )
-            val deviceCount = when (val state = devicesState) {
-                is UiResource.Error -> state.previousData?.size
-                is UiResource.Loading -> state.previousData?.size
-                is UiResource.Success -> state.data.size
-            }
-            if (deviceCount != null) {
-                SerakarsaChip(
-                    text = "$deviceCount Perangkat",
-                    surfaceColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f),
-                    onSurfaceColor = MaterialTheme.colorScheme.primary
-                )
-            } else if (devicesState is UiResource.Loading) {
-                SerakarsaShimmerPlaceholder(
-                    shimmerProgress,
-                    modifier = Modifier
-                        .height(18.dp)
-                        .width(65.dp)
-                )
-            }
-        }
-
-        PullToRefreshBox(
-            isRefreshing = devicesState is UiResource.Loading && devicesState.previousData != null,
-            onRefresh = onRefresh
-        ) {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                item {
-                    Spacer(Modifier.size(1.dp))
-                }
-                when (val state = devicesState) {
-                    is UiResource.Error -> {
-                        val prevData = state.previousData
-                        if (prevData == null) {
-                            item {
-                                Text(
-                                    state.message.asString(),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        } else {
-                            items(items = prevData, key = { it.device.id }) { uiItem ->
-                                IotDeviceItem(
-                                    deviceUiItem = uiItem,
-                                    shimmerProgress = shimmerProgress,
-                                    onNavigateToDetail = {
-                                        onNavigateToDetail(uiItem.device.id)
-                                    },
-                                    onEditDeviceName = { onEditDeviceName(uiItem.device) }
-                                )
-                            }
-                        }
-                    }
-
-                    is UiResource.Loading -> {
-                        val prevData = state.previousData
-                        if (prevData == null) {
-                            items(count = 3, key = { it }) {
-                                IotDeviceItemSkeleton(
-                                    shimmerProgress
-                                )
-                            }
-                        } else {
-                            items(items = prevData, key = { it.device.id }) { uiItem ->
-                                IotDeviceItem(
-                                    deviceUiItem = uiItem,
-                                    shimmerProgress = shimmerProgress,
-                                    onNavigateToDetail = {
-                                        onNavigateToDetail(uiItem.device.id)
-                                    },
-                                    onEditDeviceName = { onEditDeviceName(uiItem.device) }
-                                )
-                            }
-                        }
-                    }
-
-                    is UiResource.Success -> {
-                        items(items = state.data, key = { it.device.id }) { uiItem ->
-                            IotDeviceItem(
-                                deviceUiItem = uiItem,
-                                shimmerProgress = shimmerProgress,
-                                onNavigateToDetail = {
-                                    onNavigateToDetail(uiItem.device.id)
-                                },
-                                onEditDeviceName = { onEditDeviceName(uiItem.device) }
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        IotDeviceSection(
+            onNavigateToDetail = onNavigateToDetail,
+            onRefresh = onRefresh,
+            onEditDeviceName = onEditDeviceName
+        )
     }
 }
 

@@ -3,13 +3,11 @@ package com.teknohole.serakarsa.feature.notification.presentation.notification
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -41,14 +39,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.teknohole.serakarsa.core.domain.model.notification.NotificationCategory
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaAsyncContent
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBackButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
-import com.teknohole.serakarsa.core.designsystem.icons.cards_star
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsMoreVert
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotifications
+import com.teknohole.serakarsa.core.designsystem.icons.cards_star
 import com.teknohole.serakarsa.core.designsystem.icons.person
 import com.teknohole.serakarsa.core.designsystem.utils.asString
+import com.teknohole.serakarsa.core.domain.model.notification.NotificationCategory
 import com.teknohole.serakarsa.feature.notification.R
 import com.teknohole.serakarsa.feature.notification.presentation.notification.components.NotificationDeleteAllDialog
 import com.teknohole.serakarsa.feature.notification.presentation.notification.components.NotificationEmptyState
@@ -146,14 +145,19 @@ fun NotificationScreen(
                 onSelected = viewModel::onFilterSelected
             )
 
-            when {
-                state.isLoading -> NotificationSkeleton()
-                state.isEmpty -> NotificationEmptyState(filter = state.filter)
-                else -> NotificationList(
-                    groups = state.groups,
-                    onItemClicked = viewModel::onItemClicked,
-                    onDeleteClicked = viewModel::onDeleteClicked
-                )
+            SerakarsaAsyncContent(
+                isLoading = state.isLoading && state.groups.isEmpty(),
+                loading = { NotificationSkeleton() }
+            ) {
+                if (state.isEmpty) {
+                    NotificationEmptyState(filter = state.filter)
+                } else {
+                    NotificationList(
+                        groups = state.groups,
+                        onItemClicked = viewModel::onItemClicked,
+                        onDeleteClicked = viewModel::onDeleteClicked
+                    )
+                }
             }
         }
     }

@@ -31,7 +31,7 @@ fun Map<String, Double>?.toIotDeviceSensorData(model: IotSensorModel): IotDevice
 
 fun String?.toIotSensorModel(): IotSensorModel {
     if (this.isNullOrBlank()) return IotSensorModel.UNKNOWN
-    return IotSensorModel.entries.first {
+    return IotSensorModel.entries.firstOrNull {
         it.value.equals(this, ignoreCase = true)
-    }
+    } ?: IotSensorModel.UNKNOWN
 }

@@ -3,8 +3,6 @@ package com.teknohole.serakarsa.di
 import android.content.Context
 import com.teknohole.serakarsa.core.datastore.AuthPreferences
 import com.teknohole.serakarsa.core.datastore.AuthPreferencesImpl
-import com.teknohole.serakarsa.core.datastore.IotPreferences
-import com.teknohole.serakarsa.core.datastore.IotPreferencesImpl
 import com.teknohole.serakarsa.core.datastore.NotificationInboxPreferences
 import com.teknohole.serakarsa.core.datastore.NotificationInboxPreferencesImpl
 import com.teknohole.serakarsa.core.datastore.PushPreferences
@@ -24,11 +22,6 @@ object CoreModule {
     @Singleton
     fun provideAuthPreferences(@ApplicationContext context: Context): AuthPreferences =
         AuthPreferencesImpl(context)
-
-    @Provides
-    @Singleton
-    fun provideIotPreferences(@ApplicationContext context: Context): IotPreferences =
-        IotPreferencesImpl(context)
 
     @Provides
     @Singleton

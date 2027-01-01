@@ -4,7 +4,6 @@ import com.teknohole.serakarsa.core.common.error.AuthError
 import com.teknohole.serakarsa.core.common.error.Error
 import com.teknohole.serakarsa.core.common.result.Resource
 import com.teknohole.serakarsa.core.datastore.AuthPreferences
-import com.teknohole.serakarsa.core.datastore.IotPreferences
 import com.teknohole.serakarsa.core.domain.repository.SessionRepository
 import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.core.domain.repository.UserGlobalRepository
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.first
 
 class AccountRepositoryImpl @Inject constructor(
     private val authPreferences: AuthPreferences,
-    private val iotPreferences: IotPreferences,
     private val sessionRepository: SessionRepository,
     private val userGlobalRepository: UserGlobalRepository,
     private val unregisterPushDeviceUseCase: UnregisterPushDeviceUseCase,
@@ -43,7 +41,6 @@ class AccountRepositoryImpl @Inject constructor(
         return when (val result = sessionRepository.logout(refreshToken)) {
             is Resource.Success -> {
                 userGlobalRepository.clearUser()
-                iotPreferences.clearIotServiceStatus()
                 Resource.Success(Unit)
             }
 

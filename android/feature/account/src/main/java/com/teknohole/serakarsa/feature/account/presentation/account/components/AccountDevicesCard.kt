@@ -20,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaAsyncContent
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFieldSkeleton
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsDelete
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsManageAccounts
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotifications
@@ -45,10 +47,12 @@ fun AccountDevicesCard(
         padding = PaddingValues(0.dp),
         shape = MaterialTheme.shapes.large
     ) {
-        Column {
+        SerakarsaAsyncContent(
+            isLoading = isLoading && devices.isEmpty(),
+            isError = errorMessage != null && devices.isEmpty(),
+            loading = { SerakarsaFieldSkeleton(modifier = Modifier.padding(16.dp)) }
+        ) {
             when {
-                isLoading && devices.isEmpty() -> LoadingRow()
-
                 errorMessage != null && devices.isEmpty() -> ErrorRow(
                     message = errorMessage,
                     onRetryClick = onRetryClick
@@ -56,18 +60,20 @@ fun AccountDevicesCard(
 
                 devices.isEmpty() -> EmptyRow()
 
-                else -> devices.forEachIndexed { index, device ->
-                    if (index > 0) {
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
+                else -> Column {
+                    devices.forEachIndexed { index, device ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
+                            )
+                        }
+                        DeviceRow(
+                            device = device,
+                            isCurrent = device.id == currentDeviceId,
+                            isDeleting = device.id == deletingDeviceId,
+                            onDeleteClick = { onDeleteClick(device) }
                         )
                     }
-                    DeviceRow(
-                        device = device,
-                        isCurrent = device.id == currentDeviceId,
-                        isDeleting = device.id == deletingDeviceId,
-                        onDeleteClick = { onDeleteClick(device) }
-                    )
                 }
             }
         }
@@ -144,18 +150,6 @@ private fun DeviceRow(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun LoadingRow() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        horizontalArrangement = Arrangement.Center
-    ) {
-        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
     }
 }
 

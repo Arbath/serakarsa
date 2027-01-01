@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.utils.toDateHeaderFormat
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaAsyncContent
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.feature.aichat.presentation.aichat.ChatBubbleUiItem
 import com.teknohole.serakarsa.feature.aichat.presentation.aichat.components.skeleton.AiChatListSkeletonContent
@@ -104,20 +105,19 @@ fun AiChatListContent(
             }
     }
 
-    when {
-
-        !isHistoryLoaded && chatMessages.isEmpty() ->
-            AiChatListSkeletonContent(
-                maxBubbleWidth = maxBubbleWidth, modifier = modifier
-            )
-
-        isHistoryLoaded && chatMessages.isEmpty() ->
-            AiChatEmptyState(modifier = modifier)
-
-        else ->
+    SerakarsaAsyncContent(
+        isLoading = !isHistoryLoaded && chatMessages.isEmpty(),
+        modifier = modifier,
+        loading = {
+            AiChatListSkeletonContent(maxBubbleWidth = maxBubbleWidth, modifier = Modifier.fillMaxSize())
+        }
+    ) {
+        if (chatMessages.isEmpty()) {
+            AiChatEmptyState(modifier = Modifier.fillMaxSize())
+        } else {
             LazyColumn(
                 state = listState,
-                modifier = modifier
+                modifier = Modifier
                     .fillMaxSize()
                     .testTag("ai_chat_lazy_column"),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -156,6 +156,7 @@ fun AiChatListContent(
                 }
 
             }
+        }
     }
 }
 

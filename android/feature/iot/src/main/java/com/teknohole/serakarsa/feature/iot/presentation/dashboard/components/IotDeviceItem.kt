@@ -30,13 +30,14 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDot
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaOutlinedButton
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaResourceContent
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22Item
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22ItemSkeleton
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsArrowForward
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsEdit
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsWidgets
 import com.teknohole.serakarsa.core.designsystem.icons.PhosphorPlant
+import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 import com.teknohole.serakarsa.core.designsystem.utils.asString
@@ -46,9 +47,8 @@ import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
 import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceFeature
 import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
-import com.teknohole.serakarsa.feature.iot.presentation.dashboard.IotDeviceUiItem
-import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
 import com.teknohole.serakarsa.feature.iot.R as IotR
+import com.teknohole.serakarsa.feature.iot.presentation.dashboard.IotDeviceUiItem
 
 @Composable
 fun IotDeviceItem(
@@ -183,12 +183,13 @@ fun IotDeviceItem(
                 }
             }
 
-            val hasSensorFeature =
-                device.features.any { it == IotDeviceFeature.HUMIDITY || it == IotDeviceFeature.TEMPERATURE }
-
-            if (hasSensorFeature) {
-                val sensorState = deviceUiItem.sensorsState
-                val sensors = sensorState.dataOrNull()
+            val sensorState = deviceUiItem.sensorsState
+            val sensors = sensorState.dataOrNull()
+            val hasSensorFeature = device.features.any {
+                it == IotDeviceFeature.HUMIDITY || it == IotDeviceFeature.TEMPERATURE ||
+                    it == IotDeviceFeature.TELEMETRY
+            }
+            if (hasSensorFeature || !sensors.isNullOrEmpty()) {
                 val sensorCount = sensors?.size
 
                 Column(
@@ -205,57 +206,28 @@ fun IotDeviceItem(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        when {
-                            sensorCount != null && sensorCount > 0 -> {
-                                SerakarsaChip(
-                                    text = "1 dari $sensorCount modul",
-                                    surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    onSurfaceColor = MaterialTheme.colorScheme.primary
-                                )
-                            }
-
-                            deviceUiItem.sensorsState is UiResource.Loading && sensors == null -> {
-                                SerakarsaShimmerPlaceholder(
-                                    shimmerProgress,
-                                    baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    modifier = Modifier.size(height = 18.dp, width = 50.dp)
-                                )
-                            }
+                        if (sensorCount != null && sensorCount > 0) {
+                            SerakarsaChip(
+                                text = "1 dari $sensorCount modul",
+                                surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                onSurfaceColor = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 }
 
-                when {
-                    sensors == null -> {
-                        when (sensorState) {
-                            is UiResource.Error -> {
-                                Text(
-                                    text = sensorState.message.asString(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-
-                            is UiResource.Loading -> {
-                                IotDeviceSensorDHT22ItemSkeleton(
-                                    shimmerProgress
-                                )
-                            }
-
-                            is UiResource.Success -> Unit
-                        }
-                    }
-
-                    sensors.isEmpty() -> {
+                SerakarsaResourceContent(
+                    resource = sensorState,
+                    loading = { IotDeviceSensorDHT22ItemSkeleton(shimmerProgress) }
+                ) { sensors ->
+                    if (sensors.isEmpty()) {
                         SerakarsaEmptyState(
                             icon = SensorIcon,
                             title = stringResource(IotR.string.iot_sensor_empty),
                             description = stringResource(IotR.string.iot_sensor_hint),
                             compact = true
                         )
-                    }
-
-                    else -> {
+                    } else {
                         val firstSensor = sensors.first()
                         when (val sensorData = firstSensor.data) {
                             is IotDeviceSensorData.IotSensorDataDHT22 -> {

@@ -3,7 +3,6 @@ package com.teknohole.serakarsa.core.data.source.remote.api
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.ControlDeviceRelaysRequestDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.DeviceResponseDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.DeviceSensorResponseDto
-import com.teknohole.serakarsa.core.data.source.remote.dto.iot.IotServiceActivationResponseDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.RelayResponseDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.UpdateDeviceRequestDto
 import com.teknohole.serakarsa.core.data.source.remote.dto.iot.UpdateDeviceSensorRequestDto
@@ -22,12 +21,6 @@ interface GlobalIotApiService {
 
     @GET("iot/device/{id}")
     suspend fun getDeviceById(@Path("id") id: String): Response<BaseResponse<DeviceResponseDto>>
-
-    @GET("iot/active-iot-service/check")
-    suspend fun checkIotServiceActivation(): Response<BaseResponse<IotServiceActivationResponseDto>>
-
-    @GET("iot/active-iot-service")
-    suspend fun activateIotService(): Response<BaseResponse<IotServiceActivationResponseDto>>
 
     @GET("iot/device/{id}/sensor")
     suspend fun getDeviceSensors(@Path("id") id: String): Response<BaseResponse<List<DeviceSensorResponseDto>>>

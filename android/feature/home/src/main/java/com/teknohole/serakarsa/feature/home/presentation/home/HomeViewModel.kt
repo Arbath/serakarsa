@@ -3,13 +3,8 @@ package com.teknohole.serakarsa.feature.home.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teknohole.serakarsa.core.common.result.Resource
-import com.teknohole.serakarsa.core.common.utils.UiText
 import com.teknohole.serakarsa.core.designsystem.utils.asUiText
-import com.teknohole.serakarsa.core.domain.model.ServiceStatus
-import com.teknohole.serakarsa.core.domain.usecase.iot.ActivateIotServiceUseCase
-import com.teknohole.serakarsa.core.domain.usecase.iot.CheckIotServiceStatusUseCase
 import com.teknohole.serakarsa.core.domain.usecase.user.GetUserUseCase
-import com.teknohole.serakarsa.feature.home.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -23,8 +18,6 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getUserUseCase: GetUserUseCase,
-    private val checkIotServiceStatusUseCase: CheckIotServiceStatusUseCase,
-    private val activateIotServiceUseCase: ActivateIotServiceUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -68,27 +61,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onIotDeviceClick(deviceId: String) = viewModelScope.launch {
-        if (_uiState.value.isLoadingCheckIotService) return@launch
-        _uiState.update { it.copy(isLoadingCheckIotService = true, errorMessage = null) }
-        val status = checkIotServiceStatusUseCase()
-        val result = if (status is Resource.Success && status.data == ServiceStatus.INACTIVE) {
-            activateIotServiceUseCase()
-        } else {
-            status
-        }
-
-        val error = when (result) {
-            is Resource.Success -> when (result.data) {
-                ServiceStatus.ACTIVE -> null
-                ServiceStatus.INACTIVE -> UiText.StringResource(R.string.home_activation_failed)
-                ServiceStatus.BANNED -> UiText.StringResource(R.string.home_service_blocked)
-            }
-            is Resource.Error -> result.error.asUiText()
-            Resource.Loading -> null
-        }
-        _uiState.update { it.copy(isLoadingCheckIotService = false, errorMessage = error) }
-        if (result is Resource.Success && result.data == ServiceStatus.ACTIVE) {
-            _uiEvent.send(HomeUiEvent.NavigateToDetailIot(deviceId))
-        }
+        _uiEvent.send(HomeUiEvent.NavigateToDetailIot(deviceId))
     }
 }

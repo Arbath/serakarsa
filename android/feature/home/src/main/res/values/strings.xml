@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_title_beranda">Beranda</string>
-    <string name="home_activation_failed">Gagal mengaktifkan layanan IoT.</string>
-    <string name="home_service_blocked">Layanan IoT diblokir. Hubungi admin.</string>
     <string name="home_fab_ai_cd">AI Chat</string>
     <string name="home_fab_ai_title">AI Assistant</string>
     <string name="home_fab_ai_subtitle">IoT Automation</string>

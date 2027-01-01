@@ -5,10 +5,7 @@ import com.teknohole.serakarsa.core.common.error.NetworkError
 import com.teknohole.serakarsa.core.common.result.Resource
 import com.teknohole.serakarsa.core.data.mapper.toDomain
 import com.teknohole.serakarsa.core.data.mapper.toDto
-import com.teknohole.serakarsa.core.data.mapper.toServiceStatus
 import com.teknohole.serakarsa.core.data.source.remote.source.GlobalIotDeviceRemoteDataSource
-import com.teknohole.serakarsa.core.datastore.IotPreferences
-import com.teknohole.serakarsa.core.domain.model.ServiceStatus
 import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
 import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensor
 import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
@@ -17,12 +14,10 @@ import com.teknohole.serakarsa.core.domain.model.iot.request.UpdateDeviceRequest
 import com.teknohole.serakarsa.core.domain.model.iot.request.UpdateDeviceSensorRequest
 import com.teknohole.serakarsa.core.domain.repository.GlobalIotManagerRepository
 import com.teknohole.serakarsa.core.domain.repository.GlobalIotReadOnlyRepository
-import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 class GlobalIotRepositoryImpl @Inject constructor(
     private val remoteDataSource: GlobalIotDeviceRemoteDataSource,
-    private val iotPreferences: IotPreferences
 ) : GlobalIotReadOnlyRepository, GlobalIotManagerRepository {
     private var cachedDevices: List<IotDevice>? = null
     private var cachedDeviceDetail: IotDevice? = null
@@ -76,58 +71,6 @@ class GlobalIotRepositoryImpl @Inject constructor(
                     Resource.Error(
                         NetworkError.ApiMessage(
                             baseResponse.message ?: "Gagal memuat perangkat"
-                        )
-                    )
-                }
-            }
-
-            is Resource.Error -> Resource.Error(result.error)
-            Resource.Loading -> Resource.Loading
-        }
-    }
-
-    override suspend fun checkIotServiceStatus(): Resource<ServiceStatus, Error> {
-        val localResult = iotPreferences.getIotServiceStatus().first()
-        if (!localResult.isNullOrEmpty()) {
-            return Resource.Success(localResult.toServiceStatus())
-        }
-
-        return when (val remoteResult = remoteDataSource.checkIotServiceActivation()) {
-            is Resource.Success -> {
-                val baseResponse = remoteResult.data
-                val serviceStatusDto = baseResponse.data
-                if (baseResponse.success && serviceStatusDto != null) {
-                    val serviceStatus = serviceStatusDto.toServiceStatus()
-                    iotPreferences.saveIotServiceStatus(serviceStatusDto.status)
-                    Resource.Success(serviceStatus)
-                } else {
-                    Resource.Error(
-                        NetworkError.ApiMessage(
-                            baseResponse.message ?: "Gagal memeriksa status layanan IoT"
-                        )
-                    )
-                }
-            }
-
-            is Resource.Error -> Resource.Error(remoteResult.error)
-            Resource.Loading -> Resource.Loading
-        }
-
-    }
-
-    override suspend fun activateIotService(): Resource<ServiceStatus, Error> {
-        return when (val result = remoteDataSource.activateIotService()) {
-            is Resource.Success -> {
-                val baseResponse = result.data
-                val serviceStatusDto = baseResponse.data
-                if (baseResponse.success && serviceStatusDto != null) {
-                    val serviceStatus = serviceStatusDto.toServiceStatus()
-                    iotPreferences.saveIotServiceStatus(serviceStatusDto.status)
-                    Resource.Success(serviceStatus)
-                } else {
-                    Resource.Error(
-                        NetworkError.ApiMessage(
-                            baseResponse.message ?: "Gagal mengaktifkan layanan IoT"
                         )
                     )
                 }
