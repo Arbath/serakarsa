@@ -45,7 +45,9 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVis
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.FluentuiSystemIconsIot
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsKeyboardArrowDown
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.sectionTitle
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
@@ -136,7 +138,7 @@ private fun IotDashboardUiState.IotDashboardContent(
         modifier = modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.background)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap),
     ) {
         val transition = updateTransition(
             isExpanded, "expand_transition"
@@ -147,29 +149,23 @@ private fun IotDashboardUiState.IotDashboardContent(
         SerakarsaCard(
             onClick = { isExpanded = !isExpanded }
         ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SerakarsaBoxIcon(
                         iconImageVector = FluentuiSystemIconsIot,
-                        contentDescription = stringResource(CoreR.string.core_cd_icon_iot),
-                        iconSize = 24,
-                        boxInnerPadding = 20,
-                        backgroundColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f),
-                        iconColor = MaterialTheme.colorScheme.primary,
-                        borderWidth = 1,
-                        shape = MaterialTheme.shapes.large
+                        contentDescription = stringResource(CoreR.string.core_cd_icon_iot)
                     )
                     Spacer(Modifier.size(14.dp))
                     Column(
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Manajemen Perangkat IoT", style = MaterialTheme.typography.titleLarge)
+                        Text("Manajemen Perangkat IoT", style = MaterialTheme.typography.sectionTitle)
                         Text(
                             "Pusat Kontrol Perangkat IoT Anda",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.outline
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Spacer(Modifier.size(4.dp))
@@ -190,7 +186,7 @@ private fun IotDashboardUiState.IotDashboardContent(
                     Text(
                         "Kelola, pantau, dan atur seluruh perangkat cerdas IoT yang telah Anda beli dari Serakarsa dalam satu dasbor terpadu. Hubungkan sensor, kontrol aktuator, dan konfigurasi penjadwalan otomatis secara real-time.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

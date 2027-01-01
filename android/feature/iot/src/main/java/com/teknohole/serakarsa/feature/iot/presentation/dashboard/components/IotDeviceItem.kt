@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -38,7 +39,9 @@ import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsEdit
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsWidgets
 import com.teknohole.serakarsa.core.designsystem.icons.PhosphorPlant
 import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
@@ -62,13 +65,6 @@ fun IotDeviceItem(
 
 //    val isDeviceConnected = device.status == IotStatus.CONNECTED
     val isDeviceConnected = true
-    val iconColor =
-        if (isDeviceConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val iconBackgroundColor =
-        if (isDeviceConnected) MaterialTheme.colorScheme.primary.copy(
-            alpha = 0.1f
-        ) else MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
-
     val chipSurfaceColor =
         if (isDeviceConnected) statusActiveGreenLight.copy(alpha = 0.1f) else MaterialTheme.colorScheme.outline.copy(
             alpha = 0.1f
@@ -83,7 +79,7 @@ fun IotDeviceItem(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -91,15 +87,7 @@ fun IotDeviceItem(
             ) {
                 SerakarsaBoxIcon(
                     iconImageVector = PhosphorPlant,
-                    contentDescription = stringResource(R.string.core_cd_icon_iot),
-                    iconSize = 24,
-                    boxInnerPadding = 20,
-                    backgroundColor = iconBackgroundColor,
-                    iconColor = iconColor,
-                    useBorder = true,
-                    borderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.05f),
-                    borderWidth = 1,
-                    shape = MaterialTheme.shapes.large
+                    contentDescription = stringResource(R.string.core_cd_icon_iot)
                 )
                 Column(
                     modifier = Modifier.weight(1f)
@@ -112,6 +100,7 @@ fun IotDeviceItem(
                             .clickable(
                                 onClick = onEditDeviceName
                             )
+                            .heightIn(min = Dimensions.touchTarget)
                             .padding(
                                 horizontal = 8.dp,
                                 vertical = 4.dp
@@ -119,7 +108,8 @@ fun IotDeviceItem(
                     ) {
                         Text(
                             device.name,
-                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.cardTitle,
                             color = titleTextColor
                         )
                         Icon(
@@ -132,7 +122,7 @@ fun IotDeviceItem(
                     Text(
                         device.model,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
@@ -163,7 +153,7 @@ fun IotDeviceItem(
                 } else {
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
                     ) {
                         items(items = device.features, key = { it.value }) {
                             SerakarsaChip(
@@ -273,7 +263,7 @@ fun IotDeviceItem(
                 iconSize = 18.dp,
                 enabled = isDeviceConnected,
                 onClick = onNavigateToDetail,
-                verticalPadding = 12.dp,
+                verticalPadding = Dimensions.cardGap,
                 modifier = Modifier.fillMaxWidth()
             )
         }

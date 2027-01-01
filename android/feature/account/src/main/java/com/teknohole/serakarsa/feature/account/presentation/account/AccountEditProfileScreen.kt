@@ -57,7 +57,9 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVis
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaTextField
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.event
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.feature.account.R
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountAvatar
@@ -180,7 +182,7 @@ fun AccountEditProfileContent(
         SerakarsaCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
             ) {
                 AccountAvatar(
                     fullName = fullName,
@@ -189,17 +191,17 @@ fun AccountEditProfileContent(
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
                 ) {
                     Text(
                         text = fullName,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.cardTitle,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.account_edit_profile_subtitle_instruction),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

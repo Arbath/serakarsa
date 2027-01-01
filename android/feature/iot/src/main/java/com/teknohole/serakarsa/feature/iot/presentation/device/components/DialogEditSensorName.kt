@@ -2,18 +2,14 @@ package com.teknohole.serakarsa.feature.iot.presentation.device.components
 
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -23,6 +19,7 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButto
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaOutlinedButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaTextField
 import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialog
+import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialogActions
 import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialogHeader
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsEdit
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
@@ -51,10 +48,7 @@ fun DialogEditSensorName(
             title = "Edit Nama Sensor",
             subtitle = "Ubah nama sensor anda",
             icon = MaterialSymbolsEdit,
-            iconTint = colorScheme.primary,
-            iconBackground = colorScheme.surfaceVariant,
             subtitleColor = colorScheme.onSurfaceVariant,
-            iconBorderColor = colorScheme.primary.copy(alpha = 0.5f),
         )
         SerakarsaTextField(
             value = formField.value,
@@ -63,23 +57,17 @@ fun DialogEditSensorName(
             errorMessage = formField.error?.asString(),
             label = "Nama Sensor",
             placeholder = "Masukkan nama sensor",
-            modifier = Modifier.padding(horizontal = 22.dp)
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
 
         Spacer(Modifier.height(12.dp))
 
         HorizontalDivider(
             color = colorScheme.outlineVariant.copy(alpha = 0.5f),
-            modifier = Modifier.padding(horizontal = 22.dp)
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        SerakarsaDialogActions {
             SerakarsaOutlinedButton(
                 onClick = onDismissRequest,
                 text = "Batal",
@@ -89,7 +77,6 @@ fun DialogEditSensorName(
                 ),
                 enabled = !isUpdating
             )
-            Spacer(Modifier.width(12.dp))
             SerakarsaFilledButton(
                 onClick = onConfirm,
                 text = "Simpan",

@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface AiChatStreamingApi {
     fun streamAiResponse(
-        userId: String,
         messageId: String,
         lastEventId: Int? = null
     ): Flow<Resource<AiStreamEventDto, NetworkError>>

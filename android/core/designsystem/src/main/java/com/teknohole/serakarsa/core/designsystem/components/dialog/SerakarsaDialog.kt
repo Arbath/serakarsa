@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +82,6 @@ private fun SerakarsaDialogSurface(
         tonalElevation = 0.dp,
         shadowElevation = 8.dp
     ) {
-        Column(content = content)
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()), content = content)
     }
 }

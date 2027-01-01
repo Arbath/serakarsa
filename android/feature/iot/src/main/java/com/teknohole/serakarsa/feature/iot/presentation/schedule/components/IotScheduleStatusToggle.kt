@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -19,8 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
-import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 
 @Composable
 fun IotScheduleStatusToggle(
@@ -43,7 +44,7 @@ fun IotScheduleStatusToggle(
                 .weight(1f)
                 .clip(MaterialTheme.shapes.small)
                 .background(
-                    color = if (value) statusActiveGreenLight else Color.Transparent
+                    color = if (value) MaterialTheme.colorScheme.primary else Color.Transparent
                 )
                 .selectable(
                     selected = value,
@@ -52,12 +53,13 @@ fun IotScheduleStatusToggle(
                         onToggle(true)
                     }
                 )
-                .padding(vertical = 8.dp)
+                .heightIn(min = Dimensions.touchTarget)
+                .padding(vertical = Dimensions.itemGap)
         ) {
             Text(
                 text = "NYALAKAN",
-                style = MaterialTheme.typography.titleLarge,
-                color = if (value) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (value) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Center)
             )
         }
@@ -75,11 +77,12 @@ fun IotScheduleStatusToggle(
                         onToggle(false)
                     }
                 )
-                .padding(vertical = 8.dp)
+                .heightIn(min = Dimensions.touchTarget)
+                .padding(vertical = Dimensions.itemGap)
         ) {
             Text(
                 text = "MATIKAN",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.labelLarge,
                 color = if (!value) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Center)
             )

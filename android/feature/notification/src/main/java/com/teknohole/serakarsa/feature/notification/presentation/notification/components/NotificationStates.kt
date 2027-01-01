@@ -26,9 +26,13 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialog
+import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialogActions
 import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDialogHeader
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotifications
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsWarning
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
+import com.teknohole.serakarsa.core.designsystem.theme.iconColors
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.feature.notification.R
 import com.teknohole.serakarsa.feature.notification.presentation.notification.NotificationFilter
@@ -43,18 +47,18 @@ fun NotificationPermissionBanner(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.15f)
+        backgroundColor = MaterialTheme.colorScheme.iconColors(IconRole.Warning).background
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
                 imageVector = MaterialSymbolsWarning,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.iconColors(IconRole.Warning).foreground
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.notification_permission_banner_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.cardTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -148,16 +152,12 @@ fun NotificationDeleteAllDialog(
         onDismissRequest = onDismiss
     ) {
         SerakarsaDialogHeader(
+            iconRole = IconRole.Danger,
             title = stringResource(R.string.notification_delete_all_title),
             subtitle = stringResource(R.string.notification_delete_all_message),
             icon = MaterialSymbolsWarning
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp),
-            horizontalArrangement = Arrangement.End
-        ) {
+        SerakarsaDialogActions {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.notification_cancel))
             }

@@ -1,20 +1,24 @@
 package com.teknohole.serakarsa.feature.aichat.data.source.remote.api
 
-import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import com.google.gson.reflect.TypeToken
 import com.teknohole.serakarsa.core.common.error.NetworkError
 import com.teknohole.serakarsa.core.common.result.Resource
 import com.teknohole.serakarsa.core.network.BuildConfig
-import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.AiStreamChunkDto
-import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.AiStreamEventDto
 import com.teknohole.serakarsa.core.network.model.BaseResponse
 import com.teknohole.serakarsa.core.network.sse.SseConnectionTermination
 import com.teknohole.serakarsa.core.network.sse.SseReconnectPolicy
+import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.AiStreamChunkDto
+import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.AiStreamEventDto
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -26,22 +30,16 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 class AiChatStreamingApiImpl @Inject constructor(
     private val eventSourceFactory: EventSource.Factory,
     private val gson: Gson
 ) : AiChatStreamingApi {
     private companion object {
-        const val TAG = "AI_STREAM"
         const val MAX_RECONNECT_ATTEMPTS = 5
     }
 
     override fun streamAiResponse(
-        userId: String,
         messageId: String,
         lastEventId: Int?
     ): Flow<Resource<AiStreamEventDto, NetworkError>> =
@@ -49,39 +47,40 @@ class AiChatStreamingApiImpl @Inject constructor(
             val endpoint = BuildConfig.BASE_URL
                 .toHttpUrlOrNull()
                 ?.newBuilder()
-                ?.addPathSegments("agent/chat/$userId/response")
+                ?.addPathSegments("agent/chat/response")
                 ?.build()
 
-//            hentikan stream kalau url tidak valid
+            // hentikan stream kalau url tidak valid
             if (endpoint == null) {
-                trySend(Resource.Error(NetworkError.UnknownError))
+                trySendBlocking(Resource.Error(NetworkError.UnknownError))
                 close()
                 return@callbackFlow
             }
-//            simpan id event terakhir untuk proses resume
+            // simpan id event terakhir untuk proses resume
             val latestEventId = AtomicReference(lastEventId)
 
-//            token type untuk parsing response
+            // token type untuk parsing response
             val responseType = object : TypeToken<BaseResponse<AiStreamChunkDto>>() {}.type
 
             val reconnectJob = launch {
                 var retryAttempt = 0
 
                 while (currentCoroutineContext().isActive) {
-//                    menunggu koneksi berakhir atau mengalami kegagalan
+                    // menunggu koneksi berakhir atau mengalami kegagalan
                     val termination = CompletableDeferred<SseConnectionTermination>()
 
-//                    menandai apakah koneksi berhasil menerima event
+                    // menandai apakah koneksi berhasil menerima event
                     val receivedEvent = AtomicBoolean(false)
 
-//                    menandai apakah streaming selesai secara normal atau terminal
+                    // menandai apakah streaming selesai secara normal atau terminal
                     val streamFinished = AtomicBoolean(false)
 
-//                    membentuk url baru untuk setiap percobaan koneksi
+                    // membentuk url baru untuk setiap percobaan koneksi
+                    val resumeFrom = latestEventId.get()
                     val requestUrl = endpoint.newBuilder().apply {
                         addQueryParameter("message_id", messageId)
 
-                        latestEventId.get()
+                        resumeFrom
                             ?.let { addQueryParameter("last_event_id", it.toString()) }
 
                     }.build()
@@ -94,24 +93,13 @@ class AiChatStreamingApiImpl @Inject constructor(
                         .build()
 
                     val listener = object : EventSourceListener() {
-                        override fun onOpen(eventSource: EventSource, response: Response) {
-                            Log.d(
-                                TAG,
-                                "SSE connected, Message ID: $messageId"
-                            )
-                        }
-
                         override fun onEvent(
                             eventSource: EventSource,
                             id: String?,
                             type: String?,
                             data: String
                         ) {
-                            id?.toIntOrNull()?.let { eventId ->
-                                latestEventId.set(eventId)
-                            }
-
-                            if (data.isBlank()) return
+                            if (termination.isCompleted || data.isBlank()) return
 
                             try {
                                 val response: BaseResponse<AiStreamChunkDto> =
@@ -119,7 +107,7 @@ class AiChatStreamingApiImpl @Inject constructor(
 
                                 if (!response.success) {
                                     val errorMessage = response.message ?: "Koneksi stream terputus"
-                                    trySend(
+                                    trySendBlocking(
                                         Resource.Error(
                                             NetworkError.ApiMessage(errorMessage)
                                         )
@@ -130,12 +118,23 @@ class AiChatStreamingApiImpl @Inject constructor(
                                 }
 
                                 val chunkDto = response.data ?: return
+                                if (!chunkDto.messageId.isNullOrBlank() && chunkDto.messageId != messageId) return
+                                val eventType = type?.takeIf { it.isNotBlank() } ?: chunkDto.type
+                                val cursor = id?.toIntOrNull() ?: chunkDto.seq
+                                if (cursor != null && cursor >= 0 && eventType != "connected") {
+                                    if (cursor > (latestEventId.get() ?: -1)) {
+                                        latestEventId.set(cursor)
+                                        receivedEvent.set(true)
+                                    } else if (eventType == "token" && cursor <= (resumeFrom ?: -1)) {
+                                        return
+                                    }
+                                }
                                 val eventDto = AiStreamEventDto(
                                     eventType = type,
                                     chunk = chunkDto
                                 )
 
-                                trySend(Resource.Success(eventDto))
+                                trySendBlocking(Resource.Success(eventDto))
 
                                 val normalEventType = sequenceOf(
                                     type, chunkDto.type
@@ -153,24 +152,13 @@ class AiChatStreamingApiImpl @Inject constructor(
                                     termination.complete(SseConnectionTermination.Closed)
                                 }
                             } catch (e: JsonParseException) {
-                                Log.e(
-                                    TAG,
-                                    "Failed to parse SSE event",
-                                    e
-                                )
-
-                                trySend(
-                                    Resource.Error(NetworkError.UnknownError)
-                                )
+                                trySendBlocking(Resource.Error(NetworkError.UnknownError))
+                                streamFinished.set(true)
+                                termination.complete(SseConnectionTermination.Closed)
                             }
                         }
 
                         override fun onClosed(eventSource: EventSource) {
-                            Log.w(
-                                TAG,
-                                "SSE connection closed"
-                            )
-
                             // Biarkan reconnect loop menentukan tindakan selanjutnya.
                             termination.complete(
                                 SseConnectionTermination.Closed
@@ -182,12 +170,6 @@ class AiChatStreamingApiImpl @Inject constructor(
                             t: Throwable?,
                             response: Response?
                         ) {
-                            Log.w(
-                                TAG,
-                                "SSE connection failed. HTTP code: ${response?.code}",
-                                t
-                            )
-
                             termination.complete(
                                 SseConnectionTermination.Failure(
                                     responseCode = response?.code,
@@ -197,14 +179,12 @@ class AiChatStreamingApiImpl @Inject constructor(
                         }
                     }
 
-//                    membuka koneksi sse
+                    // membuka koneksi sse
                     val eventSource = try {
                         eventSourceFactory.newEventSource(request, listener)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Log.e(TAG, "Failed to create EventSource", e)
-
                         termination.complete(
                             SseConnectionTermination.Failure(
                                 responseCode = null,
@@ -215,17 +195,17 @@ class AiChatStreamingApiImpl @Inject constructor(
                         null
                     }
 
-//                    tunggu hingga koneksi ditutup atau gagal
+                    // tunggu hingga koneksi ditutup atau gagal
                     val result = try {
                         termination.await()
                     } finally {
                         eventSource?.cancel()
                     }
 
-//                    hentikan proses jika collector membatalkan flow
+                    // hentikan proses jika collector membatalkan flow
                     if (!currentCoroutineContext().isActive) break
 
-//                    done atau error terminal tidak boleh memicu reconnect
+                    // done atau error terminal tidak boleh memicu reconnect
                     if (streamFinished.get()) {
                         close()
                         break
@@ -236,16 +216,11 @@ class AiChatStreamingApiImpl @Inject constructor(
                         is SseConnectionTermination.Failure -> result.responseCode
                     }
 
-//                    periksa apakah error masih bisa dicoba kembali
+                    // periksa apakah error masih bisa dicoba kembali
                     val shouldTry = SseReconnectPolicy.shouldRetry(responseCode)
 
                     if (!shouldTry) {
-                        Log.e(
-                            TAG,
-                            "Reconnect stopped. Non-retryable HTTP: $responseCode"
-                        )
-
-                        trySend(
+                        trySendBlocking(
                             Resource.Error(
                                 NetworkError.ApiMessage(
                                     getConnectionErrorMessage(responseCode)
@@ -256,17 +231,13 @@ class AiChatStreamingApiImpl @Inject constructor(
                         break
                     }
 
-//                    reset retry counter jika sebelumnya berhasil menerima event
+                    // reset retry counter jika sebelumnya berhasil menerima event
                     if (receivedEvent.get()) {
                         retryAttempt = 0
                     }
 
                     if (retryAttempt >= MAX_RECONNECT_ATTEMPTS) {
-                        Log.e(
-                            TAG,
-                            "Reconnect stopped. Max retry attempts reached."
-                        )
-                        trySend(
+                        trySendBlocking(
                             Resource.Error(
                                 NetworkError.ApiMessage(
                                     "Koneksi AI terputus setelah beberapa percobaan"
@@ -278,15 +249,10 @@ class AiChatStreamingApiImpl @Inject constructor(
                         break
                     }
 
-//                    hitung waktu tunggu sebelum reconnect
+                    // hitung waktu tunggu sebelum reconnect
                     val reconnectDelay = SseReconnectPolicy.calculateDelay(retryAttempt)
 
-                    Log.w(
-                        TAG,
-                        "Reconnect in ${reconnectDelay}ms, attempt ${retryAttempt + 1}/$MAX_RECONNECT_ATTEMPTS"
-                    )
-
-//                    tunggu sesuai exponential backoff
+                    // tunggu sesuai exponential backoff
                     delay(reconnectDelay.milliseconds)
 
                     retryAttempt =
@@ -294,9 +260,8 @@ class AiChatStreamingApiImpl @Inject constructor(
                 }
             }
 
-//            bersihkan seluruh proses jika collector membatalkan flow
+            // bersihkan seluruh proses jika collector membatalkan flow
             awaitClose {
-                Log.d(TAG, "Cancelling AI Stream")
                 reconnectJob.cancel()
             }
         }

@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
+import com.teknohole.serakarsa.core.designsystem.theme.sectionTitle
 
 @Composable
 fun SerakarsaDialogHeader(
@@ -23,41 +26,32 @@ fun SerakarsaDialogHeader(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: ImageVector? = null,
-    iconTint: Color = MaterialTheme.colorScheme.primary,
-    iconBackground: Color = MaterialTheme.colorScheme.primaryContainer,
-    iconBorderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.03f),
+    iconRole: IconRole = IconRole.Action,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     closeAction: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 22.dp, vertical = 18.dp),
+            .padding(Dimensions.contentPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
             SerakarsaBoxIcon(
                 iconImageVector = icon,
                 contentDescription = null,
-                iconColor = iconTint,
-                iconSize = 22,
-                boxInnerPadding = 22,
-                backgroundColor = iconBackground,
-                useBorder = true,
-                borderColor = iconBorderColor,
-                borderWidth = 1,
-                shape = MaterialTheme.shapes.large
+                role = iconRole
             )
             Spacer(Modifier.width(12.dp))
         }
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
         ) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.sectionTitle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (subtitle != null) {

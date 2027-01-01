@@ -49,13 +49,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.teknohole.serakarsa.core.designsystem.icons.add
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
-import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBackButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDropdownMenu
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDropdownMenuItem
@@ -65,8 +61,13 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVis
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsDelete
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsMoreVert
+import com.teknohole.serakarsa.core.designsystem.icons.add
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
+import com.teknohole.serakarsa.core.domain.model.iot.DummyIotRelays
+import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
 import com.teknohole.serakarsa.feature.iot.domain.model.DummyIotRelaysSchedule
 import com.teknohole.serakarsa.feature.iot.presentation.device.components.DialogDeleteDevice
 import com.teknohole.serakarsa.feature.iot.presentation.device.components.DialogDeleteSchedule
@@ -74,7 +75,6 @@ import com.teknohole.serakarsa.feature.iot.presentation.device.components.Dialog
 import com.teknohole.serakarsa.feature.iot.presentation.device.components.IotDeviceDetailInformation
 import com.teknohole.serakarsa.feature.iot.presentation.device.components.IotRelayControl
 import com.teknohole.serakarsa.feature.iot.presentation.device.components.IotRelayScheduleControl
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
 
 private val tabs = listOf("Perangkat", "Jadwal")
 
@@ -308,7 +308,7 @@ fun IotDeviceDetailTopBar(
                     Text(
                         device.model,
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else if (deviceUiState is UiResource.Loading) {

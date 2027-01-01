@@ -20,12 +20,11 @@ class AiChatRepositoryImpl @Inject constructor(
     private val remoteDataSource: AiChatRemoteDataSource
 ) : AiChatRepository {
     override fun streamAiResponse(
-        userId: String,
         messageId: String,
         lastEventId: Int?
     ): Flow<Resource<AiStreamEvent, Error>> {
         return remoteDataSource.streamAiResponse(
-            userId, messageId, lastEventId
+            messageId, lastEventId
         ).map { result ->
             when (result) {
                 is Resource.Success -> Resource.Success(result.data.toDomain())
@@ -35,8 +34,8 @@ class AiChatRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getAiChatHistoryByUserId(userId: String): Resource<List<ChatMessage>, Error> {
-        return when (val result = remoteDataSource.getAiChatHistoryByUserId(userId)) {
+    override suspend fun getAiChatHistory(): Resource<List<ChatMessage>, Error> {
+        return when (val result = remoteDataSource.getAiChatHistory()) {
             is Resource.Success -> {
                 val baseResponse = result.data
                 val responseDto = baseResponse.data
@@ -56,16 +55,15 @@ class AiChatRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun sendAiChatByUserId(
-        userId: String,
+    override suspend fun sendAiChat(
         request: AiChatSendRequest
     ): Resource<AiChatSendResponse, Error> {
         return when (val result =
-            remoteDataSource.sendAiChatByUserId(userId, request.toDto())) {
+            remoteDataSource.sendAiChat(request.toDto())) {
             is Resource.Success -> {
                 val baseResponse = result.data
                 val responseDto = baseResponse.data
-                if (baseResponse.success && responseDto != null) {
+                if (baseResponse.success && responseDto != null && !responseDto.messageId.isNullOrBlank()) {
                     Resource.Success(responseDto.toDomain())
                 } else {
                     Resource.Error(
@@ -81,9 +79,17 @@ class AiChatRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun deleteAiChatHistoriesByUserId(userId: String): Resource<Unit, Error> {
-        return when (val result = remoteDataSource.deleteAiChatHistoriesByUserId(userId)) {
-            is Resource.Success -> Resource.Success(Unit)
+    override suspend fun deleteAiChatHistories(): Resource<Unit, Error> {
+        return when (val result = remoteDataSource.deleteAiChatHistories()) {
+            is Resource.Success -> {
+                val response = result.data
+                val confirmation = response.data
+                if (response.success && confirmation != null && confirmation.cleared != false) {
+                    Resource.Success(Unit)
+                } else {
+                    Resource.Error(NetworkError.ApiMessage(response.message ?: "Gagal menghapus riwayat chat"))
+                }
+            }
             is Resource.Error -> Resource.Error(result.error)
             Resource.Loading -> Resource.Loading
         }

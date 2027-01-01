@@ -50,6 +50,7 @@ import com.teknohole.serakarsa.core.designsystem.components.dialog.SerakarsaDura
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsCheck
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSchedule
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsToggleOn
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
@@ -118,7 +119,7 @@ fun IotRelayScheduleFormScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap)
                 ) {
                     SerakarsaFilledButton(
                         text = "Simpan Jadwal",
@@ -163,8 +164,8 @@ private fun IotRelayScheduleFormContent(
     LazyColumn(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap),
+        verticalArrangement = Arrangement.spacedBy(Dimensions.contentPadding)
     ) {
         item {
 
@@ -234,7 +235,7 @@ private fun IotRelayScheduleFormContent(
         item {
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

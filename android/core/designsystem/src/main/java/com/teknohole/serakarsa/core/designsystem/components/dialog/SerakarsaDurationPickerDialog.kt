@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.sectionTitle
 
 
 @Composable
@@ -64,7 +65,7 @@ fun SerakarsaDurationPickerDialog(
         title = {
             Text(
                 "Atur Durasi",
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.sectionTitle
 
             )
         },
@@ -123,7 +124,7 @@ fun SerakarsaDurationPickerDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal", color = MaterialTheme.colorScheme.outline)
+                Text("Batal", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )

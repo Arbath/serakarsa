@@ -25,7 +25,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
-    onNavigateToAiChat: (String) -> Unit,
+    onNavigateToAiChat: () -> Unit,
     onNavigateToDetailIot: (String) -> Unit,
     onNavigateToNotifications: () -> Unit = {},
     unreadNotificationCount: Int = 0,
@@ -61,9 +61,7 @@ fun HomeScreen(
         },
         floatingActionButton = {
             HomeScreenAIChatFloatingActionButton(
-                onClick = {
-                    state.profile?.id?.let(onNavigateToAiChat)
-                }
+                onClick = onNavigateToAiChat
             )
         },
         snackbarHost = {

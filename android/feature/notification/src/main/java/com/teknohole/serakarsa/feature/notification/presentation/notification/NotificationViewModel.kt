@@ -46,6 +46,10 @@ class NotificationViewModel @Inject constructor(
 
     private var allNotifications: List<AppNotification> = emptyList()
 
+    private val pendingDeletes = mutableSetOf<String>()
+    private val failedAttempts = mutableMapOf<String, Int>()
+    private val exiting = mutableMapOf<String, AppNotification>()
+
     init {
         observeNotifications()
         refreshFromServer()
@@ -68,24 +72,28 @@ class NotificationViewModel @Inject constructor(
 
     private fun observeNotifications() = viewModelScope.launch {
         observeNotificationsUseCase().collect { notifications ->
-            allNotifications = notifications.sortedByDescending { it.receivedAt }
-            _uiState.update { current ->
-                current.copy(
-                    isLoading = false,
-                    unreadCount = allNotifications.count { !it.isRead },
-                    groups = buildGroups(allNotifications, current.filter)
-                )
-            }
+            allNotifications = notifications
+            pendingDeletes.retainAll(notifications.map { it.id }.toSet())
+            updateInbox()
+        }
+    }
+
+    private fun updateInbox(filter: NotificationFilter = _uiState.value.filter) {
+        val remaining = allNotifications.filterNot { it.id in pendingDeletes }
+        // Keep exiting rows even if local storage emits the updated list immediately.
+        val rows = (remaining + exiting.values).distinctBy { it.id }.sortedByDescending { it.receivedAt }
+        _uiState.update {
+            it.copy(
+                filter = filter,
+                isLoading = false,
+                unreadCount = remaining.count { row -> !row.isRead },
+                groups = buildGroups(rows, filter)
+            )
         }
     }
 
     fun onFilterSelected(filter: NotificationFilter) {
-        _uiState.update { current ->
-            current.copy(
-                filter = filter,
-                groups = buildGroups(allNotifications, filter)
-            )
-        }
+        updateInbox(filter)
     }
 
     fun onPermissionBannerVisibilityChanged(visible: Boolean) {
@@ -105,14 +113,26 @@ class NotificationViewModel @Inject constructor(
     }
 
     fun onDeleteClicked(notification: AppNotification) = viewModelScope.launch {
-        runCatching { deleteNotificationUseCase(notification.id) }
+        val id = notification.id
+        if (id in exiting || !pendingDeletes.add(id)) return@launch
+        exiting[id] = notification
+        updateInbox()
+        runCatching { deleteNotificationUseCase(id) }
             .onFailure {
+                failedAttempts[id] = (failedAttempts[id] ?: 0) + 1
+                pendingDeletes.remove(id)
+                exiting.remove(id)
+                updateInbox()
                 _uiEvent.send(
                     NotificationUiEvent.ShowMessage(
                         UiText.StringResource(R.string.notification_delete_failed)
                     )
                 )
             }
+    }
+
+    fun onExitFinished(id: String) {
+        if (exiting.remove(id) != null) updateInbox()
     }
 
     fun onMarkAllReadClicked() = viewModelScope.launch {
@@ -171,6 +191,8 @@ class NotificationViewModel @Inject constructor(
                 items = items.map { notification ->
                     NotificationItemUiModel(
                         notification = notification,
+                        swipeAttempt = failedAttempts[notification.id] ?: 0,
+                        isExiting = notification.id in exiting,
                         timeLabel = UiText.DynamicString(formatRelativeTime(notification.receivedAt, now))
                     )
                 }

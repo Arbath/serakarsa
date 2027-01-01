@@ -23,10 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
@@ -37,9 +37,8 @@ import com.teknohole.serakarsa.core.designsystem.icons.FluentuiSystemIconsPasswo
 import com.teknohole.serakarsa.core.designsystem.icons.arrow_back
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
-import com.teknohole.serakarsa.feature.auth.domain.model.ResetPassTextFieldType
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.feature.auth.R as AuthR
+import com.teknohole.serakarsa.feature.auth.domain.model.ResetPassTextFieldType
 
 @Composable
 fun RequestPassOtpScreen(
@@ -111,14 +110,14 @@ private fun RequestPassOtpContent(
     ) {
         SerakarsaBoxIcon(
             iconImageVector = FluentuiSystemIconsPasswordReset,
-            iconSize = 32,
-            boxInnerPadding = 22,
-            contentDescription = title ?: stringResource(AuthR.string.auth_reset_pass_title)
+            contentDescription = title ?: stringResource(AuthR.string.auth_reset_pass_title),
+            iconSize = 32.dp,
+            containerSize = 56.dp
         )
         Spacer(Modifier.size(12.dp))
         Text(
             title ?: stringResource(AuthR.string.auth_reset_pass_title),
-            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
+            style = MaterialTheme.typography.titleLarge
         )
         Spacer(Modifier.size(6.dp))
         Text(

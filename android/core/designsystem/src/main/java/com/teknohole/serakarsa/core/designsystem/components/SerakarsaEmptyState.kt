@@ -1,7 +1,6 @@
 package com.teknohole.serakarsa.core.designsystem.components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +27,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.R
 import com.teknohole.serakarsa.core.designsystem.icons.PhosphorPlant
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 
 @Composable
 fun SerakarsaEmptyState(
@@ -47,14 +48,8 @@ fun SerakarsaEmptyState(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier.size(44.dp)
-                    .background(colors.tertiaryContainer.copy(alpha = 0.10f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, contentDescription = null, tint = colors.primaryContainer)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            SerakarsaBoxIcon(icon, contentDescription = null, role = IconRole.Neutral)
+            Column(verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
                 Text(description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
@@ -63,7 +58,7 @@ fun SerakarsaEmptyState(
     }
 
     Column(
-        modifier = content.padding(horizontal = 16.dp, vertical = 20.dp),
+        modifier = content.padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.sectionGap),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -79,12 +74,12 @@ fun SerakarsaEmptyState(
         Spacer(Modifier.height(12.dp))
         Text(
             title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.cardTitle,
             fontWeight = FontWeight.Bold,
             color = colors.onSurface,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Dimensions.itemGap))
         Text(
             description,
             modifier = Modifier.widthIn(max = 300.dp),

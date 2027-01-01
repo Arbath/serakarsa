@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarData
@@ -19,14 +18,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsCheck
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsError
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsInfo
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsWarning
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.iconColors
 
 
 @Composable
@@ -36,14 +36,14 @@ fun SerakarsaSnackBar(
 ) {
     val customVisuals: SerakarsaSnackBarVisuals =
         snackBarData.visuals as SerakarsaSnackBarVisuals
-    val type = customVisuals.type ?: SnackBarType.INFO
-
-    val containerColor = when (type) {
-        SnackBarType.SUCCESS -> Color(0xffF0FDF4)
-        SnackBarType.ERROR -> Color(0xffFEF2F2)
-        SnackBarType.INFO -> Color(0xffedf7ff)
-        SnackBarType.WARNING -> Color(0xffFEFCE8)
+    val type = customVisuals.type
+    val role = when (type) {
+        SnackBarType.SUCCESS -> IconRole.Action
+        SnackBarType.ERROR -> IconRole.Danger
+        SnackBarType.INFO -> IconRole.Neutral
+        SnackBarType.WARNING -> IconRole.Warning
     }
+    val colors = MaterialTheme.colorScheme.iconColors(role)
 
     val icon = when (type) {
         SnackBarType.SUCCESS -> MaterialSymbolsCheck
@@ -52,19 +52,12 @@ fun SerakarsaSnackBar(
         SnackBarType.WARNING -> MaterialSymbolsWarning
     }
 
-    val onContainerColor = when (type) {
-        SnackBarType.SUCCESS -> Color(0xff17803F)
-        SnackBarType.ERROR -> Color(0xffBE1917)
-        SnackBarType.INFO -> Color(0xff004ff4)
-        SnackBarType.WARNING -> Color(0xffA15E08)
-    }
-
     Surface(
         modifier = modifier
             .padding(16.dp)
             .fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
-        color = containerColor,
+        shape = MaterialTheme.shapes.medium,
+        color = colors.background,
         shadowElevation = 4.dp
     ) {
         Row(
@@ -74,13 +67,13 @@ fun SerakarsaSnackBar(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = onContainerColor,
+                tint = colors.foreground,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(Modifier.width(12.dp))
             Text(
                 text = snackBarData.visuals.message,
-                color = onContainerColor,
+                color = colors.foreground,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -89,7 +82,7 @@ fun SerakarsaSnackBar(
                 TextButton(onClick = {
                     snackBarData.performAction()
                 }) {
-                    Text(text = actionLabel, color = onContainerColor)
+                    Text(text = actionLabel, color = colors.foreground)
                 }
             }
         }

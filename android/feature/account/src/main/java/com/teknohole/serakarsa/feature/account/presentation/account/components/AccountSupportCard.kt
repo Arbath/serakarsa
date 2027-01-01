@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaMenuRow
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsSupportAgent
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsVerifiedUser
 import com.teknohole.serakarsa.feature.account.R
@@ -37,26 +38,19 @@ fun AccountSupportCard(
         shape = MaterialTheme.shapes.large
     ) {
         Column {
-            AccountMenuRow(
+            SerakarsaMenuRow(
                 icon = MaterialSymbolsSupportAgent,
-                iconTint = primary,
-                iconBackground = primary.copy(alpha = 0.10f),
                 title = stringResource(R.string.account_help_title),
                 subtitle = stringResource(R.string.account_help_subtitle),
                 onClick = onHelpCenterClick,
-                trailing = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        SerakarsaChip(
-                            text = stringResource(R.string.account_help_badge),
-                            surfaceColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.16f),
-                            onSurfaceColor = MaterialTheme.colorScheme.tertiary
-                        )
-                        AccountChevron()
-                    }
-                }
+                badge = {
+                    SerakarsaChip(
+                        text = stringResource(R.string.account_help_badge),
+                        surfaceColor = MaterialTheme.colorScheme.surfaceVariant,
+                        onSurfaceColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                trailing = { AccountChevron() }
             )
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)

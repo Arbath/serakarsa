@@ -38,5 +38,10 @@ val surfaceContainerLight = Color(0xFFF0EDEC)
 val surfaceContainerHighLight = Color(0xFFEBE7E6)
 val surfaceContainerHighestLight = Color(0xFFE5E2E1)
 
-val statusActiveGreenLight = Color(0xFF10B981)
-val statusDangerRedLight = Color(0xFFEF4444)
+val statusActiveGreenLight = primaryContainerLight
+val statusDangerRedLight = errorLight
+
+internal val actionBackground = Color(0xFFE3F3E9)
+internal val dangerBackground = Color(0xFFFFE8E7)
+internal val warningForeground = Color(0xFF794600)
+internal val warningBackground = Color(0xFFFFF1CB)

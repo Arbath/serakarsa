@@ -14,6 +14,12 @@ import retrofit2.Response
 suspend inline fun <reified T> safeApiCall(
     dispatcher: CoroutineDispatcher,
     crossinline apiCall: suspend () -> Response<T>
+): Resource<T, NetworkError> = safeApiCall(dispatcher, { null }, apiCall)
+
+suspend inline fun <reified T> safeApiCall(
+    dispatcher: CoroutineDispatcher,
+    crossinline mapHttpError: (Int) -> NetworkError?,
+    crossinline apiCall: suspend () -> Response<T>
 ): Resource<T, NetworkError> {
     return withContext(dispatcher) {
         try {
@@ -39,6 +45,7 @@ suspend inline fun <reified T> safeApiCall(
                 }
             } else {
                 val errorJsonString = response.errorBody()?.string()
+                mapHttpError(response.code())?.let { return@withContext Resource.Error(it) }
                 val errorMessage = parseBackendMessage(errorJsonString)
 
                 when (response.code()) {
@@ -53,6 +60,8 @@ suspend inline fun <reified T> safeApiCall(
                     )
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (_: IOException) {
             Resource.Error(NetworkError.RequestFailed)
         } catch (_: HttpException) {

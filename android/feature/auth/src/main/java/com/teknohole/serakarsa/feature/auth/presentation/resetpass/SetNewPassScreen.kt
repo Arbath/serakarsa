@@ -28,7 +28,6 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.state.FormField
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
@@ -48,9 +48,8 @@ import com.teknohole.serakarsa.core.designsystem.icons.visibility
 import com.teknohole.serakarsa.core.designsystem.icons.visibility_off
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
-import com.teknohole.serakarsa.feature.auth.domain.model.ResetPassTextFieldType
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.feature.auth.R as AuthR
+import com.teknohole.serakarsa.feature.auth.domain.model.ResetPassTextFieldType
 
 @Composable
 fun SetNewPassScreen(
@@ -127,17 +126,17 @@ private fun SetNewPassContent(
             SerakarsaBoxIcon(
                 iconImageVector = FluentuiSystemIconsPassword,
                 contentDescription = stringResource(AuthR.string.auth_set_new_pass_title),
-                iconSize = 32,
-                boxInnerPadding = 22
+                iconSize = 32.dp,
+                containerSize = 56.dp
             )
             Spacer(Modifier.size(4.dp))
             Text(
                 stringResource(AuthR.string.auth_set_new_pass_title),
-                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleLarge
             )
             Text(
                 stringResource(AuthR.string.auth_set_new_pass_subtitle_instruction),
-                style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
+                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
             )
         }
 
@@ -165,7 +164,7 @@ private fun SetNewPassContent(
                         Icon(
                             imageVector = if (isPasswordVisible) visibility else visibility_off,
                             contentDescription = stringResource(CoreR.string.core_cd_toggle_password_visibility),
-                            tint = Color.Gray
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
@@ -191,7 +190,7 @@ private fun SetNewPassContent(
                         Icon(
                             imageVector = if (isConfirmPasswordVisible) visibility else visibility_off,
                             contentDescription = stringResource(CoreR.string.core_cd_toggle_password_visibility),
-                            tint = Color.Gray
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
@@ -208,7 +207,7 @@ private fun SetNewPassContent(
             onClick = onNavigateLogin,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Transparent,
-                contentColor = Color.Gray
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             ),
             modifier = Modifier.align(Alignment.CenterHorizontally),
             enabled = !state.isLoading

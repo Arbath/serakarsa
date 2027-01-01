@@ -11,10 +11,9 @@ class StreamAiResponseUseCase @Inject constructor(
     private val repository: AiChatRepository
 ) {
     operator fun invoke(
-        userId: String,
         messageId: String,
         lastEventId: Int? = null
     ): Flow<Resource<AiStreamEvent, Error>> {
-        return repository.streamAiResponse(userId, messageId, lastEventId)
+        return repository.streamAiResponse(messageId, lastEventId)
     }
 }

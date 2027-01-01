@@ -35,7 +35,9 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSkeletonLis
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
 import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.FluentuiSystemIconsIot
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.sectionTitle
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
@@ -116,7 +118,7 @@ private fun IotDashboardUiState.IotDashboardContent(
         modifier = modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.background)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.cardGap),
     ) {
         IotDeviceSection(
             onNavigateToDetail = onNavigateToDetail,
@@ -138,7 +140,7 @@ internal fun IotDashboardUiState.IotDeviceSection(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.iot_device_list_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.sectionTitle,
             modifier = Modifier.weight(1f)
         )
         if (devices != null) {
@@ -176,7 +178,7 @@ internal fun IotDashboardUiState.IotDeviceSection(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
                 ) {
                     items(deviceItems, key = { it.device.id }) { item ->
                         IotDeviceItem(

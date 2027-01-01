@@ -343,8 +343,8 @@ fun AppNavHost(
                 devicesViewModel = devicesViewModel,
                 unreadNotificationCount = unreadCount,
                 currentDeviceId = currentDeviceId,
-                onNavigateToAiChat = { userId ->
-                    navController.navigate(AiChatRoute(userId))
+                onNavigateToAiChat = {
+                    navController.navigate(AiChatRoute)
                 },
                 onNavigateToDetailIot = { deviceId ->
                     navController.navigate(IotDeviceRoute(deviceId))

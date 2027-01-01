@@ -46,6 +46,9 @@ import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsMoreVert
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotifications
 import com.teknohole.serakarsa.core.designsystem.icons.cards_star
 import com.teknohole.serakarsa.core.designsystem.icons.person
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
+import com.teknohole.serakarsa.core.designsystem.theme.iconColors
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.domain.model.notification.NotificationCategory
 import com.teknohole.serakarsa.feature.notification.R
@@ -155,7 +158,8 @@ fun NotificationScreen(
                     NotificationList(
                         groups = state.groups,
                         onItemClicked = viewModel::onItemClicked,
-                        onDeleteClicked = viewModel::onDeleteClicked
+                        onDeleteClicked = viewModel::onDeleteClicked,
+                        onExitFinished = viewModel::onExitFinished
                     )
                 }
             }
@@ -178,7 +182,7 @@ private fun NotificationFilterRow(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.itemGap),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(NotificationFilter.entries) { filter ->
@@ -195,7 +199,7 @@ private fun NotificationFilterRow(
                 },
                 colors = SuggestionChipDefaults.suggestionChipColors(
                     containerColor = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
+                        MaterialTheme.colorScheme.iconColors(IconRole.Action).background
                     } else {
                         MaterialTheme.colorScheme.surface
                     },
@@ -214,31 +218,39 @@ private fun NotificationFilterRow(
 private fun NotificationList(
     groups: List<NotificationGroupUiModel>,
     onItemClicked: (com.teknohole.serakarsa.core.domain.model.notification.AppNotification) -> Unit,
-    onDeleteClicked: (com.teknohole.serakarsa.core.domain.model.notification.AppNotification) -> Unit
+    onDeleteClicked: (com.teknohole.serakarsa.core.domain.model.notification.AppNotification) -> Unit,
+    onExitFinished: (String) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = Dimensions.contentPadding, vertical = Dimensions.itemGap),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         groups.forEach { group ->
             item(key = "header-${group.label}") {
-                Text(
-                    text = group.label.asString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                )
+                NotificationExit(visible = group.items.any { !it.isExiting }) {
+                    Text(
+                        text = group.label.asString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                    )
+                }
             }
             items(
                 items = group.items,
                 key = { item -> item.notification.id }
             ) { item ->
-                NotificationItem(
-                    item = item,
-                    onOpen = { onItemClicked(item.notification) },
-                    onDelete = { onDeleteClicked(item.notification) }
-                )
+                NotificationExit(
+                    visible = !item.isExiting,
+                    onFinished = { onExitFinished(item.notification.id) }
+                ) {
+                    NotificationItem(
+                        item = item,
+                        onOpen = { onItemClicked(item.notification) },
+                        onDelete = { onDeleteClicked(item.notification) }
+                    )
+                }
             }
         }
         item { Spacer(modifier = Modifier.height(24.dp)) }

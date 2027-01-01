@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
 import com.teknohole.serakarsa.core.designsystem.R
@@ -37,6 +36,7 @@ import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorD
 import com.teknohole.serakarsa.core.designsystem.icons.PhosphorPlant
 import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
 import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
@@ -60,13 +60,6 @@ fun IotDeviceDetailInformation(
 //    val isDeviceConnected = deviceUiState.status == IotStatus.CONNECTED
     val isDeviceConnected = true
 
-    val iconColor =
-        if (isDeviceConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val iconBackgroundColor =
-        if (isDeviceConnected) MaterialTheme.colorScheme.primary.copy(
-            alpha = 0.1f
-        ) else MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
-
     val chipSurfaceColor =
         if (isDeviceConnected) statusActiveGreenLight.copy(alpha = 0.1f) else MaterialTheme.colorScheme.outline.copy(
             alpha = 0.1f
@@ -89,15 +82,7 @@ fun IotDeviceDetailInformation(
             ) {
                 SerakarsaBoxIcon(
                     iconImageVector = PhosphorPlant,
-                    contentDescription = stringResource(R.string.core_cd_icon_iot),
-                    iconSize = 24,
-                    boxInnerPadding = 20,
-                    backgroundColor = iconBackgroundColor,
-                    iconColor = iconColor,
-                    useBorder = true,
-                    borderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.05f),
-                    borderWidth = 1,
-                    shape = MaterialTheme.shapes.large
+                    contentDescription = stringResource(R.string.core_cd_icon_iot)
                 )
                 Spacer(Modifier.size(14.dp))
                 SerakarsaResourceContent(
@@ -151,13 +136,13 @@ fun IotDeviceDetailInformation(
                             )
                             Text(
                                 device.name,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.cardTitle,
                                 color = titleTextColor
                             )
                             Text(
                                 "Serial: ${device.serial}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.outline
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         device.status?.let { status ->
@@ -250,8 +235,8 @@ fun IotDeviceDetailInformation(
                                 )
                                 Text(
                                     "Geser untuk modul sensor lainnya",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
-                                    color = MaterialTheme.colorScheme.outline
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

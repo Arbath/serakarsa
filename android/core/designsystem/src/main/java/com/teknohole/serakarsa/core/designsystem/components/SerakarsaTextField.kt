@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -74,18 +73,20 @@ fun SerakarsaTextField(
                 value = value,
                 onValueChange = onValueChange,
                 interactionSource = interactionSource,
+                textStyle = MaterialTheme.typography.bodyMedium,
                 readOnly = readOnly,
                 modifier = Modifier
                     .fillMaxWidth()
                     .border(
                         width = borderWidth,
                         color = borderColor,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = MaterialTheme.shapes.medium
                     ),
                 placeholder = {
                     Text(
                         text = placeholder,
-                        color = MaterialTheme.colorScheme.outline
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 isError = isError,
@@ -102,7 +103,7 @@ fun SerakarsaTextField(
                     unfocusedBorderColor = Color.Transparent,
                     errorBorderColor = Color.Transparent,
 
-                    unfocusedTextColor = Color.Gray,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
 
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -113,7 +114,7 @@ fun SerakarsaTextField(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .clickable(
                             onClick = onClick
                         )

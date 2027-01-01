@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaAsyncContent
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
@@ -28,6 +29,8 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFieldSkelet
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsDelete
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsManageAccounts
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsNotifications
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.IconRole
 import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.feature.account.R
 
@@ -94,36 +97,22 @@ private fun DeviceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = MaterialSymbolsNotifications,
+        SerakarsaBoxIcon(
+            iconImageVector = MaterialSymbolsNotifications,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
+            role = IconRole.Neutral
         )
-
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(Dimensions.smallGap)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = device.name.ifBlank { device.platform },
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (isCurrent) {
-                    SerakarsaChip(
-                        text = stringResource(R.string.account_device_current_badge),
-                        surfaceColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
-                        onSurfaceColor = MaterialTheme.colorScheme.primary
-                    )
-                }
+            Text(
+                text = device.name.ifBlank { device.platform },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (isCurrent) {
+                SerakarsaChip(text = stringResource(R.string.account_device_current_badge))
             }
             Text(
                 text = stringResource(R.string.account_device_platform, device.platform),
@@ -133,7 +122,7 @@ private fun DeviceRow(
             Text(
                 text = stringResource(R.string.account_device_token, device.maskedToken()),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

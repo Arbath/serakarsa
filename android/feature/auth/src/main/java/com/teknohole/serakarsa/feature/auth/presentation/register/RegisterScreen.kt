@@ -34,7 +34,6 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -42,6 +41,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.domain.Gender
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBackButton
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaClickableText
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDatePicker
@@ -54,14 +54,14 @@ import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
 import com.teknohole.serakarsa.core.designsystem.icons.event
 import com.teknohole.serakarsa.core.designsystem.icons.visibility
 import com.teknohole.serakarsa.core.designsystem.icons.visibility_off
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
+import com.teknohole.serakarsa.feature.auth.R as AuthR
 import com.teknohole.serakarsa.feature.auth.domain.model.RegisterTextFieldType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.teknohole.serakarsa.core.designsystem.R as CoreR
-import com.teknohole.serakarsa.feature.auth.R as AuthR
 
 @Composable
 fun RegisterViewModel.RegisterScreen(
@@ -129,7 +129,7 @@ fun RegisterAppBar(
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
-            navigationIconContentColor = Color.Black
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         modifier = modifier
 
@@ -172,7 +172,7 @@ fun RegisterUiState.RegisterContent(
         ) {
             Text(
                 text = stringResource(AuthR.string.auth_register_title_sign_up),
-                style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold)
+                style = MaterialTheme.typography.titleLarge
             )
             Text(
                 text = stringResource(AuthR.string.auth_register_subtitle_instruction),
@@ -180,7 +180,7 @@ fun RegisterUiState.RegisterContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(Dimensions.sectionGap))
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -345,7 +345,7 @@ fun RegisterUiState.RegisterContent(
                 errorMessage = verifyPassword.error?.asString(),
             )
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(Dimensions.contentPadding))
         SerakarsaFilledButton(
             onClick = {
                 onRegisterClicked()
@@ -353,7 +353,7 @@ fun RegisterUiState.RegisterContent(
             text = stringResource(AuthR.string.auth_register_btn_sign_up),
             isLoading = isLoading,
         )
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(Dimensions.contentPadding))
         Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,

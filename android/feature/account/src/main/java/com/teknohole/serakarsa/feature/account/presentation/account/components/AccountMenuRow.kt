@@ -2,7 +2,7 @@ package com.teknohole.serakarsa.feature.account.presentation.account.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,11 +19,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.icons.MaterialSymbolsKeyboardArrowRight
+import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
+import com.teknohole.serakarsa.core.designsystem.theme.sectionTitle
 import com.teknohole.serakarsa.feature.account.R
 
 @Composable
@@ -33,17 +32,14 @@ fun AccountSectionHeader(
     actionText: String? = null,
     onActionClick: () -> Unit = {}
 ) {
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp
-            ),
+            style = MaterialTheme.typography.sectionTitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (actionText != null) {
@@ -53,67 +49,9 @@ fun AccountSectionHeader(
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier
                     .clickable(onClick = onActionClick)
-                    .padding(vertical = 2.dp)
+                    .padding(vertical = Dimensions.contentPadding)
             )
         }
-    }
-}
-
-@Composable
-fun AccountMenuRow(
-    icon: ImageVector,
-    iconTint: Color,
-    iconBackground: Color,
-    title: String,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
-    onClick: (() -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
-            )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        SerakarsaBoxIcon(
-            iconImageVector = icon,
-            contentDescription = null,
-            iconSize = 22,
-            boxInnerPadding = 22,
-            iconColor = iconTint,
-            backgroundColor = iconBackground,
-            borderWidth = 1,
-            borderColor = iconTint.copy(alpha = 0.15f),
-            shape = MaterialTheme.shapes.large
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = titleColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        trailing?.invoke()
     }
 }
 
@@ -164,9 +102,9 @@ fun AccountNotificationToggleRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(start = 44.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+            .padding(horizontal = Dimensions.contentPadding, vertical = Dimensions.smallGap),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
     ) {
         Icon(
             imageVector = icon,
@@ -177,10 +115,8 @@ fun AccountNotificationToggleRow(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
         )
         AccountSwitch(
             checked = checked,

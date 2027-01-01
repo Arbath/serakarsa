@@ -19,14 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.mikepenz.markdown.model.State as MarkdownParseState
 import com.teknohole.serakarsa.core.common.utils.toChatTimeFormat
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaPhotoProfile
 import com.teknohole.serakarsa.core.designsystem.icons.LucideBotMessageSquare
 import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 import com.teknohole.serakarsa.feature.aichat.domain.model.ChatMessage
-import com.mikepenz.markdown.model.State as MarkdownParseState
 
 @Composable
 fun UserChatBubbleItem(
@@ -68,9 +67,8 @@ fun UserChatBubbleItem(
             }
             Text(
                 chatMessage.timestamp.toChatTimeFormat(),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.outline,
-                    fontSize = 10.sp
+                style = MaterialTheme.typography.labelMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 modifier = Modifier.padding(4.dp)
             )
@@ -101,10 +99,6 @@ fun AiBotChatBubbleItem(
         SerakarsaBoxIcon(
             iconImageVector = LucideBotMessageSquare,
             contentDescription = "Logo AI",
-            iconSize = 20,
-            boxInnerPadding = 20,
-            iconColor = MaterialTheme.colorScheme.onPrimary,
-            backgroundColor = MaterialTheme.colorScheme.primary,
             shape = CircleShape
         )
         Spacer(Modifier.size(10.dp))
@@ -158,9 +152,8 @@ fun AiBotChatBubbleItem(
             }
             Text(
                 chatMessage.timestamp.toChatTimeFormat(),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.outline,
-                    fontSize = 10.sp
+                style = MaterialTheme.typography.labelMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 modifier = Modifier.padding(4.dp)
             )
