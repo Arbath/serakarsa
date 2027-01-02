@@ -1,9 +1,0 @@
-com.teknohole.feature.notification-pngs-0 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\build\generated\res\pngs\debug
-com.teknohole.feature.notification-updated_navigation_xml-1 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\build\generated\updated_navigation_xml\debug
-com.teknohole.feature.notification-mergeDebugResources-2 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\build\intermediates\incremental\debug\mergeDebugResources\merged.dir
-com.teknohole.feature.notification-mergeDebugResources-3 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\build\intermediates\incremental\debug\mergeDebugResources\stripped.dir
-com.teknohole.feature.notification-debug-4 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\build\intermediates\merged_res\debug\mergeDebugResources
-com.teknohole.feature.notification-debug-5 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\build\intermediates\packaged_res\debug\packageDebugResources
-com.teknohole.feature.notification-debug-6 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\src\debug\res
-com.teknohole.feature.notification-main-7 D:\code\project\kotlin-jetpack\wong-tani\android\feature\notification\src\main\res
-gradleHome-0 C:\Users\VICTUS\.gradle

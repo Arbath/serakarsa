@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.core.navigation"
+    namespace = "com.teknohole.serakarsa.core.navigation"
     compileSdk {
         version = release(37)
     }

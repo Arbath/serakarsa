@@ -1,0 +1,47 @@
+package com.teknohole.serakarsa.core.designsystem.theme
+
+import androidx.compose.ui.graphics.Color
+
+val primaryLight = Color(0xFF004528)
+val onPrimaryLight = Color(0xFFFFFFFF)
+val primaryContainerLight = Color(0xFF145E3B)
+val onPrimaryContainerLight = Color(0xFF8FD5A9)
+val secondaryLight = Color(0xFF3A5C4D)
+val onSecondaryLight = Color(0xFFFFFFFF)
+val secondaryContainerLight = Color(0xFF527565)
+val onSecondaryContainerLight = Color(0xFFD3FAE6)
+val tertiaryLight = Color(0xFF006B54)
+val onTertiaryLight = Color(0xFFFFFFFF)
+val tertiaryContainerLight = Color(0xFF00876A)
+val onTertiaryContainerLight = Color(0xFF000604)
+val errorLight = Color(0xFF930009)
+val onErrorLight = Color(0xFFFFFFFF)
+val errorContainerLight = Color(0xFFBA1A1A)
+val onErrorContainerLight = Color(0xFFFFCDC7)
+val backgroundLight = Color(0xFFF7FAF5)
+val onBackgroundLight = Color(0xFF191C19)
+val surfaceLight = Color(0xFFFCF9F7)
+val onSurfaceLight = Color(0xFF1C1B1B)
+val surfaceVariantLight = Color(0xFFE0E4DE)
+val onSurfaceVariantLight = Color(0xFF434844)
+val outlineLight = Color(0xFF747874)
+val outlineVariantLight = Color(0xFFC3C8C3)
+val scrimLight = Color(0xFF000000)
+val inverseSurfaceLight = Color(0xFF313030)
+val inverseOnSurfaceLight = Color(0xFFF3F0EF)
+val inversePrimaryLight = Color(0xFF8FD6A9)
+val surfaceDimLight = Color(0xFFDCD9D8)
+val surfaceBrightLight = Color(0xFFFCF9F7)
+val surfaceContainerLowestLight = Color(0xFFFFFFFF)
+val surfaceContainerLowLight = Color(0xFFF6F3F2)
+val surfaceContainerLight = Color(0xFFF0EDEC)
+val surfaceContainerHighLight = Color(0xFFEBE7E6)
+val surfaceContainerHighestLight = Color(0xFFE5E2E1)
+
+val statusActiveGreenLight = primaryContainerLight
+val statusDangerRedLight = errorLight
+
+internal val actionBackground = Color(0xFFE3F3E9)
+internal val dangerBackground = Color(0xFFFFE8E7)
+internal val warningForeground = Color(0xFF794600)
+internal val warningBackground = Color(0xFFFFF1CB)

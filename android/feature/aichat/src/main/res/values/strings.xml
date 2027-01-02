@@ -6,5 +6,8 @@
     <string name="aichat_input_label_select_relay">Pilih Relay untuk Perintah (@)</string>
     <string name="aichat_input_label_available_devices">%1$d Perangkat Tersedia</string>
     <string name="aichat_input_cd_relay_type">Icon tipe iotRelay</string>
-    <string name="aichat_topbar_title_main">Sera AI Assistant</string>
+    <string name="aichat_topbar_title_main">Serakarsa AI Assistant</string>
+    <string name="aichat_empty_title">Mulai percakapan</string>
+    <string name="aichat_empty_hint">Tanyakan kondisi tanaman, data sensor, atau jadwal penyiraman kepada asisten AI.</string>
+    <string name="ai_chat_message_too_long">Maksimal %1$d karakter per pesan.</string>
 </resources>

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.teknohole.feature.aichat"
+    namespace = "com.teknohole.serakarsa.feature.aichat"
     compileSdk {
         version = release(37)
     }
@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.compose.ui.test.manifest)

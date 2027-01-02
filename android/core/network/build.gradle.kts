@@ -18,7 +18,7 @@ fun endpointField(key: String): String {
 }
 
 android {
-    namespace = "com.teknohole.core.network"
+    namespace = "com.teknohole.serakarsa.core.network"
     compileSdk {
         version = release(37)
     }

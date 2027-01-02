@@ -79,4 +79,7 @@
     <string name="auth_error_account_status_banned">Akun anda telah diblokir</string>
     <string name="auth_error_unauthorized">Sesi telah berakhir. Silahkan login kembali.</string>
 
+    <string name="auth_session_timeout">Tidak dapat terhubung ke server. Periksa koneksi internet dan coba lagi.</string>
+    <string name="auth_session_failed">Terjadi kesalahan saat memeriksa sesi. Silakan coba lagi.</string>
+    <string name="auth_register_otp_resend_success">Kode verifikasi berhasil dikirim ke email anda.</string>
 </resources>

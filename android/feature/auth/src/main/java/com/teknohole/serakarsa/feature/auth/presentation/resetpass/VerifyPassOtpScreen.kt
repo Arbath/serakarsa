@@ -1,0 +1,199 @@
+package com.teknohole.serakarsa.feature.auth.presentation.resetpass
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.common.state.FormField
+import com.teknohole.serakarsa.core.designsystem.R as CoreR
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaClickableText
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaFilledButton
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaOtpField
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBar
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaSnackBarVisuals
+import com.teknohole.serakarsa.core.designsystem.components.SnackBarType
+import com.teknohole.serakarsa.core.designsystem.icons.MaterialIconsEmail
+import com.teknohole.serakarsa.core.designsystem.icons.arrow_back
+import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.utils.asString
+import com.teknohole.serakarsa.feature.auth.R as AuthR
+import com.teknohole.serakarsa.feature.auth.domain.model.ResetPassTextFieldType
+
+@Composable
+fun VerifyPassOtpScreen(
+    viewModel: ResetPassViewModel,
+    onNavigateLogin: () -> Unit,
+    onNavigateToSetNewPass: () -> Unit,
+    backLabel: String? = null,
+) {
+    val state by viewModel.uiState.collectAsState()
+    val snackBarHostState = remember { SnackbarHostState() }
+
+    val errorMessage = state.errorMessage?.asString()
+    LaunchedEffect(errorMessage, state.isSuccess) {
+        if (errorMessage != null) {
+            snackBarHostState.showSnackbar(
+                SerakarsaSnackBarVisuals(
+                    message = errorMessage, type = SnackBarType.ERROR
+                )
+            )
+            viewModel.onSnackBarShown()
+        }
+
+        if (state.isSuccess) {
+            viewModel.onSnackBarShown()
+            onNavigateToSetNewPass()
+        }
+    }
+
+    Scaffold(
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackBarHostState
+            ) { snackBarData ->
+                SerakarsaSnackBar(snackBarData)
+            }
+        }
+    ) { innerPadding ->
+        VerifyPassOtpContent(
+            state = state,
+            onNavigateLogin = onNavigateLogin,
+            onVerifyResetPassOtp = viewModel::onVerifyOtp,
+            onResendOtp = {
+                viewModel.onRequestResetPassOtp()
+                viewModel.startTimer()
+            },
+            onTextFieldChanged = viewModel::onTextFieldChanged,
+            modifier = Modifier.padding(innerPadding),
+            backLabel = backLabel
+        )
+    }
+}
+
+@Composable
+private fun VerifyPassOtpContent(
+    state: ResetPassUiState,
+    modifier: Modifier = Modifier,
+    onNavigateLogin: () -> Unit,
+    onTextFieldChanged: (String, ResetPassTextFieldType) -> Unit = { _, _ -> },
+    onVerifyResetPassOtp: () -> Unit,
+    onResendOtp: () -> Unit,
+    backLabel: String? = null,
+) {
+    Column(
+        modifier = modifier.padding(
+            24.dp
+        ),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.Start
+    ) {
+        SerakarsaBoxIcon(
+            iconImageVector = MaterialIconsEmail,
+            contentDescription = stringResource(AuthR.string.auth_verify_pass_otp_title),
+            iconSize = 32.dp,
+            containerSize = 56.dp
+        )
+        Spacer(Modifier.size(12.dp))
+        Text(
+            stringResource(AuthR.string.auth_verify_pass_otp_title),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Spacer(Modifier.size(6.dp))
+        Text(
+            stringResource(AuthR.string.auth_register_otp_subtitle_instruction, state.email.value),
+            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+        )
+
+        Spacer(Modifier.size(32.dp))
+        SerakarsaOtpField(
+            otpValue = state.otp.value,
+            onOtpValueChanged = {
+                onTextFieldChanged(it, ResetPassTextFieldType.OTP)
+            },
+            isError = state.otp.isError,
+        )
+
+        Spacer(Modifier.size(24.dp))
+        SerakarsaFilledButton(
+            onClick = onVerifyResetPassOtp,
+            text = stringResource(AuthR.string.auth_btn_continue)
+        )
+        Spacer(Modifier.size(24.dp))
+
+
+        if (state.canResend) SerakarsaClickableText(
+            text = stringResource(AuthR.string.auth_register_otp_action_resend_otp),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            color = MaterialTheme.colorScheme.primary,
+            onClick = onResendOtp,
+            enabled = !state.isLoading
+        ) else Text(
+            stringResource(
+                AuthR.string.auth_register_otp_prompt_resend_otp,
+                state.resendTimer
+            ),
+            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        Spacer(Modifier.size(24.dp))
+
+        TextButton(
+            onClick = onNavigateLogin,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.outline
+            ),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            enabled = !state.isLoading
+        ) {
+            Icon(
+                arrow_back,
+                contentDescription = stringResource(CoreR.string.core_cd_btn_back),
+            )
+            Spacer(Modifier.size(4.dp))
+            Text(backLabel ?: stringResource(AuthR.string.auth_link_back_to_login))
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun VerifyPassOtpContentPreview() {
+    SerakarsaTheme {
+        Scaffold(
+            modifier = Modifier
+        ) { innerPadding ->
+            VerifyPassOtpContent(
+                state = ResetPassUiState(
+                    canResend = false,
+                    email = FormField(value = "netanyahoo@mail.com")
+                ),
+                onVerifyResetPassOtp = { },
+                onNavigateLogin = { },
+                onResendOtp = { },
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
+    }
+}

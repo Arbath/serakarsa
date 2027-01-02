@@ -1,0 +1,187 @@
+package com.teknohole.serakarsa.feature.aichat.presentation.aichat.components.skeleton
+
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
+import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
+import com.teknohole.serakarsa.core.designsystem.icons.LucideBotMessageSquare
+import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
+import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
+import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
+
+@Composable
+fun UserChatBubbleSkeletonItem(
+    maxBubbleWidth: Dp,
+    shimmerProgress: State<Float>,
+    modifier: Modifier = Modifier
+) {
+    val baseColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.25f)
+    val highlightColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
+    Row(
+        modifier = modifier
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.End
+    ) {
+
+        Column(
+            modifier = Modifier.widthIn(max = maxBubbleWidth),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            Column(
+                modifier = Modifier
+                    .serakarsaCardShadow()
+                    .background(
+                        color = MaterialTheme.colorScheme.primary,
+                        shape = RoundedCornerShape(
+                            topStart = 16.dp,
+                            topEnd = 0.dp,
+                            bottomStart = 16.dp,
+                            bottomEnd = 16.dp
+                        )
+                    )
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                SerakarsaShimmerPlaceholder(
+                    progress = shimmerProgress,
+
+                    modifier = Modifier
+                        .fillMaxWidth(0.95f)
+                        .height(10.dp),
+                    baseColor, highlightColor
+                )
+                SerakarsaShimmerPlaceholder(
+                    progress = shimmerProgress,
+                    modifier = Modifier
+                        .fillMaxWidth(0.65f)
+                        .height(10.dp),
+                    baseColor, highlightColor
+                )
+            }
+            SerakarsaShimmerPlaceholder(
+                progress = shimmerProgress,
+                modifier = Modifier
+                    .padding(4.dp)
+                    .fillMaxWidth(0.20f)
+                    .height(7.dp),
+            )
+
+        }
+        Spacer(Modifier.size(10.dp))
+        SerakarsaShimmerPlaceholder(
+            shimmerProgress,
+            modifier = Modifier.size(40.dp),
+
+            )
+    }
+}
+
+@Composable
+fun AiBotChatBubbleSkeletonItem(
+    maxBubbleWidth: Dp,
+    shimmerProgress: State<Float>,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.Start
+    ) {
+        SerakarsaBoxIcon(
+            iconImageVector = LucideBotMessageSquare,
+            contentDescription = "Logo AI",
+            shape = CircleShape
+        )
+        Spacer(Modifier.size(10.dp))
+        Column(
+            modifier = Modifier.widthIn(max = maxBubbleWidth),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .serakarsaCardShadow()
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        shape = RoundedCornerShape(
+                            topStart = 0.dp,
+                            topEnd = 16.dp,
+                            bottomStart = 16.dp,
+                            bottomEnd = 16.dp
+                        )
+                    )
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+
+                SerakarsaShimmerPlaceholder(
+                    progress = shimmerProgress,
+                    modifier = Modifier
+                        .fillMaxWidth(0.95f)
+                        .height(10.dp)
+                )
+                SerakarsaShimmerPlaceholder(
+                    progress = shimmerProgress,
+                    modifier = Modifier
+                        .fillMaxWidth(0.95f)
+                        .height(10.dp)
+                )
+                SerakarsaShimmerPlaceholder(
+                    progress = shimmerProgress,
+                    modifier = Modifier
+                        .fillMaxWidth(0.95f)
+                        .height(10.dp)
+                )
+
+            }
+            SerakarsaShimmerPlaceholder(
+                progress = shimmerProgress,
+                modifier = Modifier
+                    .padding(4.dp)
+                    .fillMaxWidth(0.20f)
+                    .height(7.dp)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AiChatBubbleSkeletonPreviewItem() {
+    SerakarsaTheme {
+        val shimmerProgress = rememberShimmerProgress()
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            UserChatBubbleSkeletonItem(
+                maxBubbleWidth = 200.dp,
+                shimmerProgress = shimmerProgress,
+            )
+            AiBotChatBubbleSkeletonItem(
+                maxBubbleWidth = 200.dp,
+                shimmerProgress = shimmerProgress
+            )
+        }
+    }
+}
