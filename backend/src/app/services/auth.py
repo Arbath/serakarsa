@@ -270,17 +270,7 @@ class AuthService:
             raise UnauthorizedError("This account is not active!")
 
         await self._token_repo.revoke(stored.id, now)
-        result = await self._issue_session_tokens(user)
-        if self._notification_service is not None:
-            event_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
-            await self._notification_service.send_system_notification(
-                user_id=user.id,
-                notif_type="login_alert",
-                title="Login Baru Terdeteksi",
-                body="Akun Anda baru saja berhasil login.",
-                data={"event_at": event_at},
-            )
-        return result
+        return await self._issue_session_tokens(user)
 
     async def reset_password_verify(self, payload: ResetPassword) -> LoginRes:
         if payload.new_password != payload.verify_password:

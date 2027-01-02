@@ -238,6 +238,16 @@ async def test_system_notifications_on_login_and_admin_reset_password(
         json={"identifier": active_user.email, "password": "secret123"},
     )
     assert login_res.status_code == 200
+    refresh_token = login_res.json()["data"]["refresh_token"]
+    assert len(fcm_push.token_pushes) == 1
+
+    # Refresh token must NOT trigger login_alert notification or FCM push
+    refresh_res = await client.post(
+        "/api/auth/refresh",
+        json={"refresh_token": refresh_token},
+    )
+    assert refresh_res.status_code == 200
+    assert len(fcm_push.token_pushes) == 1
 
     # Admin reset password triggers password_reset notification + FCM push
     reset_res = await client.post(
@@ -248,7 +258,7 @@ async def test_system_notifications_on_login_and_admin_reset_password(
 
     notifs_res = await client.get("/api/user/notifications", headers=user_auth_headers)
     notifs = notifs_res.json()["data"]
+    assert len(notifs) == 2
     notif_types = {item["type"] for item in notifs}
-    assert "login_alert" in notif_types
-    assert "password_reset" in notif_types
+    assert notif_types == {"login_alert", "password_reset"}
     assert len(fcm_push.token_pushes) == 2

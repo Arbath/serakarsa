@@ -41,14 +41,15 @@ def test_relay_command_mqtt_payload_formatting() -> None:
 def test_parse_relay_telemetry_filters_valid_relays() -> None:
     raw = """
     OK:RELAY
-    R1=on
+    r1=on
     R1_D=10
     R2 = OFF
+    r4 = off
     LONGKEY=ON
     R3=INVALID
     no_equals_line
     """
-    assert parse_relay_telemetry(raw) == {"R1": "ON", "R2": "OFF"}
+    assert parse_relay_telemetry(raw) == {"R1": "ON", "R2": "OFF", "R4": "OFF"}
 
 
 async def test_process_mqtt_message_broadcasts_and_drops_overflow() -> None:

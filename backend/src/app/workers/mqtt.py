@@ -54,7 +54,7 @@ def parse_relay_telemetry(payload: str) -> dict[str, str]:
         if not line or line.startswith("OK") or "=" not in line:
             continue
         key_raw, val_raw = line.split("=", 1)
-        key = key_raw.strip()
+        key = key_raw.strip().upper()
         value = val_raw.strip().upper()
         if 1 <= len(key) <= 3 and "_" not in key and value in {"ON", "OFF"}:
             relay_statuses[key] = value

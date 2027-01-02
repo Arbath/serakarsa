@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import case, delete, select, update
+from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -445,8 +445,10 @@ class SQLAlchemyDeviceRelayRepository:
     async def update_statuses(self, device_id: UUID, statuses: dict[str, str]) -> int:
         if not statuses:
             return 0
+        normalized_statuses = {key.strip().upper(): value for key, value in statuses.items()}
         now = datetime.now(UTC)
-        status_expr = case(statuses, value=DeviceRelayModel.relay)
+        upper_relay = func.upper(DeviceRelayModel.relay)
+        status_expr = case(normalized_statuses, value=upper_relay)
         online_expr = case(
             (status_expr == "ON", now),
             else_=DeviceRelayModel.online_at,
@@ -459,7 +461,7 @@ class SQLAlchemyDeviceRelayRepository:
             update(DeviceRelayModel)
             .where(
                 DeviceRelayModel.device_id == device_id,
-                DeviceRelayModel.relay.in_(list(statuses.keys())),
+                upper_relay.in_(list(normalized_statuses.keys())),
             )
             .values(
                 status=status_expr,
