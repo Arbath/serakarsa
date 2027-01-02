@@ -1,5 +1,7 @@
 package com.teknohole.serakarsa.feature.aichat.data.source.remote.api
 
+import com.teknohole.serakarsa.core.network.di.DebugPayloadLog
+
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import com.google.gson.reflect.TypeToken
@@ -57,6 +59,7 @@ class AiChatStreamingApiImpl @Inject constructor(
                 return@callbackFlow
             }
             // simpan id event terakhir untuk proses resume
+            val eventNumber = java.util.concurrent.atomic.AtomicLong()
             val latestEventId = AtomicReference(lastEventId)
 
             // token type untuk parsing response
@@ -100,6 +103,10 @@ class AiChatStreamingApiImpl @Inject constructor(
                             data: String
                         ) {
                             if (termination.isCompleted || data.isBlank()) return
+                            DebugPayloadLog.json(
+                                "AiChatStream",
+                                "$messageId #${eventNumber.incrementAndGet()} id=$id type=$type"
+                            ) { data }
 
                             try {
                                 val response: BaseResponse<AiStreamChunkDto> =
@@ -131,7 +138,7 @@ class AiChatStreamingApiImpl @Inject constructor(
                                 }
                                 val eventDto = AiStreamEventDto(
                                     eventType = type,
-                                    chunk = chunkDto
+                                    chunk = chunkDto.copy(seq = cursor)
                                 )
 
                                 trySendBlocking(Resource.Success(eventDto))

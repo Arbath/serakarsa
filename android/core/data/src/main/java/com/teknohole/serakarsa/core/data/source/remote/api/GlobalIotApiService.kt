@@ -50,4 +50,15 @@ interface GlobalIotApiService {
         @Body request: ControlDeviceRelaysRequestDto
     ): Response<BaseResponse<Unit>>
 
+
+    @GET("iot/device/{id}/relay/{relayId}")
+    suspend fun getRelay(
+        @Path("id") id: String, @Path("relayId") relayId: String
+    ): Response<BaseResponse<RelayResponseDto>>
+
+    @PATCH("iot/device/{id}/relay/{relayId}")
+    suspend fun updateRelay(
+        @Path("id") id: String, @Path("relayId") relayId: String,
+        @Body changes: Map<String, String>
+    ): Response<BaseResponse<RelayResponseDto>>
 }

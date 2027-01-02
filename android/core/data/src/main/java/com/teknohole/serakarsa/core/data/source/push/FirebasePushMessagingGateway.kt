@@ -23,6 +23,14 @@ class FirebasePushMessagingGateway @Inject constructor(
     private val googleApiAvailability: GoogleApiAvailability
 ) : PushMessagingGateway {
 
+    override fun setAutoInit(enabled: Boolean) {
+        FirebaseMessaging.getInstance().isAutoInitEnabled = enabled
+    }
+
+    override fun clearNotifications() {
+        context.getSystemService(android.app.NotificationManager::class.java).cancelAll()
+    }
+
     override val isAvailable: Boolean
         get() = playServicesStatus() == ConnectionResult.SUCCESS
 

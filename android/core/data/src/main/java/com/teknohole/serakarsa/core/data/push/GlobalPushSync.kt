@@ -11,6 +11,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import com.teknohole.serakarsa.core.domain.gateway.PushMessagingGateway
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,6 +27,7 @@ class GlobalPushSync @Inject constructor(
     private val syncPushRegistrationUseCase: SyncPushRegistrationUseCase,
     private val getUserUseCase: GetUserUseCase,
     private val authPreferences: AuthPreferences,
+    private val gateway: PushMessagingGateway,
     private val pushPreferences: PushPreferences
 ) {
     /** Dipanggil setelah login/registrasi berhasil dan saat FCM mengeluarkan token baru. */
@@ -31,31 +35,18 @@ class GlobalPushSync @Inject constructor(
         applicationScope.launch { sync() }
     }
 
-    /** Dipanggil saat aplikasi dibuka; hanya berjalan bila sesi tersimpan masih ada. */
-    fun syncIfSessionActiveInBackground() {
-        applicationScope.launch {
-            val hasSession = authPreferences.getAccessToken().first().isNullOrBlank().not()
-            if (hasSession) sync()
-        }
-    }
-
-    /**
-     * Dipanggil dari [com.google.firebase.messaging.FirebaseMessagingService.onNewToken].
-     * Token selalu disimpan dulu agar bisa dipakai sinkronisasi setelah login.
-     */
-    fun onNewTokenInBackground(token: String) {
-        applicationScope.launch {
-            pushPreferences.saveToken(token)
-            pushPreferences.setPending(true)
-            val hasSession = authPreferences.getAccessToken().first().isNullOrBlank().not()
-            if (hasSession) sync()
-        }
-    }
-
+    // Read the current SDK token instead of trusting a delayed callback from a previous login.
     suspend fun sync() {
+        val session = authPreferences.session.first()
+        if (!session.acceptsPush) return
         try {
-            val userId = resolveUserId()
-            syncPushRegistrationUseCase(userId)
+            val userId = resolveUserId() ?: return
+            authPreferences.sessionLock.withLock {
+                if (authPreferences.session.first() != session) return
+                gateway.setAutoInit(true)
+                withTimeoutOrNull(12_000L) { syncPushRegistrationUseCase(userId) }
+                    ?: pushPreferences.setPending(true)
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (throwable: Throwable) {
@@ -66,7 +57,9 @@ class GlobalPushSync @Inject constructor(
 
     private suspend fun resolveUserId(): String? {
         val cached = getUserUseCase.userState.value
-        if (cached is Resource.Success) return cached.data.id
+        if (cached is Resource.Success && cached.data.id == pushPreferences.getRegisteredUserId()) {
+            return cached.data.id
+        }
 
         // Profil belum ada di memori (mis. baru buka aplikasi): ambil dari jaringan.
         getUserUseCase.refreshUser()

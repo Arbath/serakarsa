@@ -16,8 +16,6 @@ class PushRemoteDataSourceImpl @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : PushRemoteDataSource {
 
-    override suspend fun getDevices(): Resource<BaseResponse<List<DeviceUserDto>>, NetworkError> =
-        safeApiCall(ioDispatcher) { apiService.getDevices() }
 
     override suspend fun registerDevice(
         request: CreateDeviceUserDto

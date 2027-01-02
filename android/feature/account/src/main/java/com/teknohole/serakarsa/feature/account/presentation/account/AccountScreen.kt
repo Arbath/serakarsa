@@ -34,12 +34,9 @@ import com.teknohole.serakarsa.core.designsystem.theme.Dimensions
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.core.designsystem.utils.asString
 import com.teknohole.serakarsa.core.domain.model.DummyUser
-import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.feature.account.R
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDeleteAccountCard
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDeleteAccountDialog
-import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDeviceDeleteDialog
-import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountDevicesCard
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountLogoutCard
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountProfileCard
 import com.teknohole.serakarsa.feature.account.presentation.account.components.AccountSectionHeader
@@ -58,7 +55,6 @@ fun AccountScreen(
     onLogoutSuccess: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
     unreadNotificationCount: Int = 0,
-    currentDeviceId: String? = null
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -66,7 +62,6 @@ fun AccountScreen(
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var isDeleteDialogVisible by rememberSaveable { mutableStateOf(false) }
-    var devicePendingDeletion by remember { mutableStateOf<UserDevice?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
@@ -121,24 +116,6 @@ fun AccountScreen(
             onNotificationToggle = viewModel::toggleNotification,
             onCriticalTemperatureToggle = viewModel::toggleCriticalTemperatureNotification,
             onRelayScheduleToggle = viewModel::toggleRelayScheduleNotification,
-            devices = state.devices,
-            isLoadingDevices = state.isLoadingDevices,
-            devicesErrorMessage = state.devicesErrorMessage?.asString(context),
-            currentDeviceId = currentDeviceId,
-            deletingDeviceId = state.deletingDeviceId,
-            onDeleteDeviceClick = { devicePendingDeletion = it },
-            onRetryDevicesClick = viewModel::loadDevices
-        )
-    }
-
-    devicePendingDeletion?.let { device ->
-        AccountDeviceDeleteDialog(
-            deviceName = device.name.ifBlank { device.platform },
-            onConfirm = {
-                devicePendingDeletion = null
-                viewModel.deleteDevice(device)
-            },
-            onDismiss = { devicePendingDeletion = null }
         )
     }
 
@@ -170,13 +147,6 @@ fun AccountScreenContent(
     onNotificationToggle: (Boolean) -> Unit = {},
     onCriticalTemperatureToggle: (Boolean) -> Unit = {},
     onRelayScheduleToggle: (Boolean) -> Unit = {},
-    devices: List<UserDevice> = emptyList(),
-    isLoadingDevices: Boolean = false,
-    devicesErrorMessage: String? = null,
-    currentDeviceId: String? = null,
-    deletingDeviceId: String? = null,
-    onDeleteDeviceClick: (UserDevice) -> Unit = {},
-    onRetryDevicesClick: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     val resolvedVersionText = versionText ?: rememberAppVersionText()
@@ -215,21 +185,6 @@ fun AccountScreenContent(
                 onNotificationToggle = onNotificationToggle,
                 onCriticalTemperatureToggle = onCriticalTemperatureToggle,
                 onRelayScheduleToggle = onRelayScheduleToggle
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(Dimensions.cardGap)) {
-            AccountSectionHeader(
-                title = stringResource(R.string.account_section_devices)
-            )
-            AccountDevicesCard(
-                devices = devices,
-                isLoading = isLoadingDevices,
-                errorMessage = devicesErrorMessage,
-                currentDeviceId = currentDeviceId,
-                deletingDeviceId = deletingDeviceId,
-                onDeleteClick = onDeleteDeviceClick,
-                onRetryClick = onRetryDevicesClick
             )
         }
 

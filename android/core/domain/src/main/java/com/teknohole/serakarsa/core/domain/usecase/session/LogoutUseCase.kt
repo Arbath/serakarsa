@@ -15,8 +15,9 @@ class LogoutUseCase @Inject constructor(
     private val repository: SessionRepository,
     private val unregisterPushDeviceUseCase: UnregisterPushDeviceUseCase
 ) {
-    suspend operator fun invoke(refreshToken: String): Resource<Unit, Error> {
+    suspend operator fun invoke(refreshToken: String?): Resource<Unit, Error> {
         unregisterPushDeviceUseCase()
+        if (refreshToken.isNullOrBlank()) return Resource.Success(Unit)
         return repository.logout(refreshToken)
     }
 }

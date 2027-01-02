@@ -68,7 +68,6 @@ fun MainDashboardScreen(
     onNavigateToResetPassword: (String) -> Unit = {},
     onNavigateToNotifications: () -> Unit = {},
     unreadNotificationCount: Int = 0,
-    currentDeviceId: String? = null,
     onLogout: () -> Unit = {}
 ) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
@@ -108,7 +107,6 @@ fun MainDashboardScreen(
                         onLogoutSuccess = onLogout,
                         onNotificationClick = onNavigateToNotifications,
                         unreadNotificationCount = unreadNotificationCount,
-                        currentDeviceId = currentDeviceId
                     )
                 }
             }

@@ -9,7 +9,6 @@ import com.teknohole.serakarsa.core.datastore.model.StoredNotification
 import com.teknohole.serakarsa.core.domain.gateway.PushMessagingGateway
 import com.teknohole.serakarsa.core.domain.repository.PushRepository
 import com.teknohole.serakarsa.core.domain.repository.RegisteredDevice
-import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -25,6 +24,9 @@ class FakePushMessagingGateway(
 
     val subscribed = mutableSetOf<String>()
     val calls = mutableListOf<String>()
+
+    override fun setAutoInit(enabled: Boolean) { calls += "autoInit:$enabled" }
+    override fun clearNotifications() { calls += "clearNotifications" }
 
     override suspend fun getToken(): String? {
         calls += "getToken"
@@ -74,8 +76,6 @@ class FakePushRepository(
         return unregisterResult
     }
 
-    override suspend fun getUserDevices(): Resource<List<UserDevice>, Error> =
-        Resource.Success(emptyList())
 }
 
 class InMemoryPushPreferences : PushPreferences {

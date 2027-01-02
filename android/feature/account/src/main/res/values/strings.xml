@@ -38,21 +38,6 @@
     <string name="account_delete_unavailable">Penghapusan akun belum tersedia saat ini.</string>
     <string name="account_message_coming_soon">%1$s akan tersedia pada pembaruan berikutnya.</string>
 
-    <string name="account_section_devices">PERANGKAT TERDAFTAR</string>
-    <string name="account_devices_title">Manajemen Perangkat</string>
-    <string name="account_devices_subtitle">Perangkat yang menerima notifikasi akun ini</string>
-    <string name="account_devices_empty">Belum ada perangkat terdaftar</string>
-    <string name="account_devices_error">Gagal memuat daftar perangkat</string>
-    <string name="account_devices_retry">Coba lagi</string>
-    <string name="account_device_current_badge">Perangkat ini</string>
-    <string name="account_device_platform">Platform: %1$s</string>
-    <string name="account_device_token">Token: %1$s</string>
-    <string name="account_device_delete">Hapus perangkat</string>
-    <string name="account_device_delete_dialog_title">Hapus perangkat ini?</string>
-    <string name="account_device_delete_dialog_message">Perangkat %1$s tidak akan menerima notifikasi akun Anda lagi.</string>
-    <string name="account_device_delete_confirm">Hapus</string>
-    <string name="account_device_delete_failed">Gagal menghapus perangkat</string>
-    <string name="account_device_delete_success">Perangkat berhasil dihapus</string>
 
     <string name="account_cd_notifications">Notifikasi</string>
     <string name="account_cd_edit_profile">Edit informasi profil</string>
@@ -84,5 +69,4 @@
     <string name="account_error_phone_empty">Nomor telepon tidak boleh kosong</string>
     <string name="account_error_phone_invalid">Format nomor telepon tidak valid</string>
     <string name="account_error_birthday_empty">Tanggal lahir tidak boleh kosong</string>
-    <string name="account_devices_empty_hint">Perangkat yang terdaftar untuk menerima notifikasi akan muncul di sini.</string>
 </resources>

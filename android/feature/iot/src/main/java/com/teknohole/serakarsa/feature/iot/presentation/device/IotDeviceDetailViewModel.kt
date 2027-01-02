@@ -1,5 +1,7 @@
 package com.teknohole.serakarsa.feature.iot.presentation.device
 
+import com.teknohole.serakarsa.core.domain.repository.GlobalIotManagerRepository
+
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -43,6 +45,7 @@ import com.teknohole.serakarsa.core.designsystem.R as CoreR
 
 @HiltViewModel
 class IotDeviceDetailViewModel @Inject constructor(
+    private val relayRepository: GlobalIotManagerRepository,
     private val getDetailDeviceUseCase: GetDetailDeviceUseCase,
     private val deleteDeviceByIdUseCase: DeleteDeviceByIdUseCase,
     private val getDeviceSensorsUseCase: GetDeviceSensorsUseCase,
@@ -59,6 +62,16 @@ class IotDeviceDetailViewModel @Inject constructor(
 ) : ViewModel() {
     private val routeData = savedStateHandle.toRoute<IotDeviceRoute>()
     val deviceId = routeData.id
+    val relayEditor = RelayEditor(deviceId, relayRepository, viewModelScope) { saved ->
+        _uiState.update { state ->
+            state.copy(relaysState = state.relaysState.mapData { items ->
+                items.map { item ->
+                    if (item.id != saved.id) item
+                    else item.copy(name = saved.name, description = saved.description)
+                }
+            })
+        }
+    }
 
     private val _uiState = MutableStateFlow(IotDeviceDetailUiState())
     val uiState: StateFlow<IotDeviceDetailUiState> = _uiState.asStateFlow()
@@ -126,8 +139,18 @@ class IotDeviceDetailViewModel @Inject constructor(
         }
     }
 
-    private fun fetchDeviceSensors(
-    ) = viewModelScope.launch {
+    fun refreshDevice() {
+        val state = _uiState.value
+        if (state.deviceState is UiResource.Loading || state.sensorsState is UiResource.Loading ||
+            state.relaysState is UiResource.Loading
+        ) return
+
+        fetchIotDevice(forceRefresh = true)
+        fetchDeviceSensors(forceRefresh = true)
+        fetchDeviceRelays(forceRefresh = true)
+    }
+
+    private fun fetchDeviceSensors(forceRefresh: Boolean = false) = viewModelScope.launch {
         _uiState.update { state ->
             state.copy(
                 sensorsState = UiResource.Loading(
@@ -136,7 +159,7 @@ class IotDeviceDetailViewModel @Inject constructor(
             )
         }
 
-        when (val result = getDeviceSensorsUseCase(forceRefresh = false, id = deviceId)) {
+        when (val result = getDeviceSensorsUseCase(forceRefresh = forceRefresh, id = deviceId)) {
             is Resource.Success -> {
                 val prevSensors = _uiState.value.sensorsState
                     .dataOrNull()

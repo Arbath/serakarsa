@@ -6,12 +6,9 @@ import com.teknohole.serakarsa.core.common.result.Resource
 import com.teknohole.serakarsa.core.domain.model.DummyUser
 import com.teknohole.serakarsa.core.domain.model.UpdateProfileRequest
 import com.teknohole.serakarsa.core.domain.model.User
-import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.core.domain.repository.UserGlobalRepository
 import com.teknohole.serakarsa.core.domain.usecase.user.GetUserUseCase
 import com.teknohole.serakarsa.feature.account.domain.repository.AccountRepository
-import com.teknohole.serakarsa.feature.account.domain.usecase.DeleteAccountDeviceUseCase
-import com.teknohole.serakarsa.feature.account.domain.usecase.GetAccountDevicesUseCase
 import com.teknohole.serakarsa.feature.account.domain.usecase.LogoutAccountUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,8 +54,6 @@ class AccountViewModelTest {
         viewModel = AccountViewModel(
             getUserUseCase = GetUserUseCase(userRepository),
             logoutAccountUseCase = LogoutAccountUseCase(accountRepository),
-            getAccountDevicesUseCase = GetAccountDevicesUseCase(accountRepository),
-            deleteAccountDeviceUseCase = DeleteAccountDeviceUseCase(accountRepository)
         )
     }
 
@@ -146,17 +141,7 @@ private class FakeAccountRepository(
     var result: Resource<Unit, Error>
 ) : AccountRepository {
 
-    var devices: List<UserDevice> = emptyList()
-    val deletedIds = mutableListOf<String>()
 
     override suspend fun logout(): Resource<Unit, Error> = result
 
-    override suspend fun getDevices(): Resource<List<UserDevice>, Error> =
-        Resource.Success(devices)
-
-    override suspend fun deleteDevice(device: UserDevice): Resource<Unit, Error> {
-        deletedIds += device.id
-        devices = devices.filterNot { it.id == device.id }
-        return Resource.Success(Unit)
-    }
 }

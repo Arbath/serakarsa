@@ -23,47 +23,30 @@ class UnregisterPushDeviceUseCase @Inject constructor(
     private val pushPreferences: PushPreferences,
     private val inboxPreferences: NotificationInboxPreferences
 ) {
-    suspend operator fun invoke() {
-        val storedToken = pushPreferences.getToken()
-        val storedDeviceId = pushPreferences.getRegisteredDeviceId()
-
-        // 1. Unregister token di backend selama token sesi masih valid.
-        if (storedDeviceId != null) {
-            runStep("unregisterDevice") { pushRepository.unregisterDevice(storedDeviceId) }
+    suspend operator fun invoke(unregisterRemote: Boolean = true): Boolean {
+        // Stop local delivery first, even if the server is unreachable.
+        val disabled = runStep("autoInit") { gateway.setAutoInit(false) } != null
+        val dismissed = runStep("notifications") { gateway.clearNotifications() } != null
+        val cleared = runStep("clearInbox") { inboxPreferences.clear() } != null
+        val deviceId = pushPreferences.getRegisteredDeviceId()
+        if (unregisterRemote && !deviceId.isNullOrBlank()) {
+            runStep("unregisterDevice") { pushRepository.unregisterDevice(deviceId) }
         }
 
-        // 2. Unsubscribe dari topic yang tercatat lokal (tetap jalan saat offline).
-        val topics = pushPreferences.getSubscribedTopics().toList()
-        for (topic in topics) {
-            val success = runStep("unsubscribe") { gateway.unsubscribeFromTopic(topic) }
-            if (success == true) {
-                pushPreferences.saveSubscribedTopics(
-                    pushPreferences.getSubscribedTopics() - topic
-                )
-            }
+        val topics = pushPreferences.getSubscribedTopics()
+        val remaining = topics.filterNot { topic ->
+            runStep("unsubscribe") { gateway.unsubscribeFromTopic(topic) } == true
         }
-
-        // 3. Hapus token lokal agar perangkat tidak lagi menerima push user lama.
-        runStep("deleteToken") { gateway.deleteToken() }
-        runStep("clearPushState") {
-            pushPreferences.saveToken(null)
-            pushPreferences.saveRegisteredToken(null)
-            pushPreferences.saveRegisteredDeviceId(null)
-            pushPreferences.saveRegisteredUserId(null)
-            pushPreferences.saveSubscribedTopics(emptySet())
-            pushPreferences.setPending(false)
-            Unit
-        }
-
-        // 4. Bersihkan inbox agar notifikasi user lama tidak terbaca user berikutnya.
-        runStep("clearInbox") {
-            inboxPreferences.clear()
-            Unit
-        }
-
-        if (storedToken == null) {
-            AppLog.d(TAG, "Tidak ada token push tersimpan; cleanup tetap dijalankan")
-        }
+        val deleted = runStep("deleteToken") { gateway.deleteToken() } == true
+        // A deleted token no longer needs topic retries on a replacement token.
+        val complete = disabled && dismissed && cleared && deleted
+        pushPreferences.saveSubscribedTopics(if (deleted) emptySet() else remaining.toSet())
+        pushPreferences.saveToken(null)
+        pushPreferences.saveRegisteredToken(null)
+        pushPreferences.saveRegisteredDeviceId(null)
+        pushPreferences.saveRegisteredUserId(null)
+        pushPreferences.setPending(!complete)
+        return complete
     }
 
     private suspend fun <T> runStep(name: String, block: suspend () -> T): T? =

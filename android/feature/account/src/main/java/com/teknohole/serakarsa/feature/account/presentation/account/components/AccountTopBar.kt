@@ -16,7 +16,7 @@ fun AccountTopBar(
 ) {
     SerakarsaTopBar(
         title = stringResource(R.string.core_app_name_short),
-        subtitle = stringResource(AccountR.string.account_top_bar_subtitle),
+//        subtitle = stringResource(AccountR.string.account_top_bar_subtitle),
         actionContentDescription = stringResource(AccountR.string.account_cd_notifications),
         onActionClick = onNotificationClick,
         modifier = modifier,

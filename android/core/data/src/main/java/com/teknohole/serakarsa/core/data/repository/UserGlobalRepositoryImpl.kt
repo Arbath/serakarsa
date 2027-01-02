@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.teknohole.serakarsa.core.datastore.AuthPreferences
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class UserGlobalRepositoryImpl @Inject constructor(
+    private val auth: AuthPreferences,
     private val remoteDataSource: UserRemoteDataSource
 ) : UserGlobalRepository {
 
@@ -26,7 +29,10 @@ class UserGlobalRepositoryImpl @Inject constructor(
     override val userState: StateFlow<Resource<User, Error>?> = _userState.asStateFlow()
 
     override suspend fun getUser() {
-        when (val result = remoteDataSource.getUser()) {
+        val id = auth.session.first().id ?: return
+        val result = remoteDataSource.getUser()
+        if (auth.session.first().id != id) return
+        when (result) {
             is Resource.Success -> {
                 val baseResponse = result.data
                 val userDto = baseResponse.data
@@ -67,7 +73,10 @@ class UserGlobalRepositoryImpl @Inject constructor(
     override suspend fun updateUser(
         request: UpdateProfileRequest
     ): Resource<User, Error> {
-        return when (val result = remoteDataSource.updateProfile(request.toDto())) {
+        val id = auth.session.first().id ?: return Resource.Error(AuthError.INVALID_CREDENTIAL)
+        val result = remoteDataSource.updateProfile(request.toDto())
+        if (auth.session.first().id != id) return Resource.Error(AuthError.INVALID_CREDENTIAL)
+        return when (result) {
             is Resource.Success -> {
                 val baseResponse = result.data
                 val userDto = baseResponse.data

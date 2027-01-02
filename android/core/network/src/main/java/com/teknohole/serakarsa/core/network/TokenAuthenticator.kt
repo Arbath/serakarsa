@@ -5,7 +5,6 @@ import com.teknohole.serakarsa.core.datastore.AuthPreferences
 import com.teknohole.serakarsa.core.network.source.remote.RefreshApiService
 import com.teknohole.serakarsa.core.network.source.remote.RefreshTokenRequestDto
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request
@@ -44,7 +43,13 @@ class TokenAuthenticator @Inject constructor(
 
         return synchronized(refreshLock) {
             runBlocking {
-                val currentAccessToken = authPreferences.getAccessToken().first()
+                val credentials = authPreferences.credentials()
+                val session = credentials.session
+                val sessionId = session.id ?: return@runBlocking null
+                if (session.closing || response.request.tag(RequestSession::class.java)?.id != sessionId) {
+                    return@runBlocking null
+                }
+                val currentAccessToken = credentials.accessToken
 
 //                periksa apakah request lain sudah berhasil memperbarui token
                 if (!currentAccessToken.isNullOrBlank() && currentAccessToken != failedAccessToken) {
@@ -54,10 +59,10 @@ class TokenAuthenticator @Inject constructor(
                         .header("Authorization", "Bearer $currentAccessToken").build()
                 }
 
-                val currentRefreshToken = authPreferences.getRefreshToken().first()
+                val currentRefreshToken = credentials.refreshToken
                 if (currentRefreshToken.isNullOrBlank()) {
                     Log.w(TAG, "Refresh token is unavailable")
-                    authPreferences.clearTokens()
+                    authPreferences.endSession(sessionId, expired = true)
                     return@runBlocking null
                 }
 
@@ -80,7 +85,10 @@ class TokenAuthenticator @Inject constructor(
                         return@runBlocking null
                     }
 
-                    authPreferences.saveTokens(newTokens.accessToken, newTokens.refreshToken)
+                    val saved = authPreferences.replaceTokens(
+                        sessionId, failedAccessToken, newTokens.accessToken, newTokens.refreshToken
+                    )
+                    if (!saved) return@runBlocking null
                     Log.d(TAG, "Token refreshed successfully")
 
                     return@runBlocking response.request.newBuilder()
@@ -89,7 +97,7 @@ class TokenAuthenticator @Inject constructor(
                 } else {
                     Log.w(TAG, "Refresh failed. HTTP code: ${refreshResponse.code()}")
                     if (refreshResponse.code() == 401 || refreshResponse.code() == 403) {
-                        authPreferences.clearTokens()
+                        authPreferences.endSession(sessionId, expired = true)
                     }
                     return@runBlocking null
                 }

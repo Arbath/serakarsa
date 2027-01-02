@@ -1,5 +1,8 @@
 package com.teknohole.serakarsa.feature.aichat.data.source.remote.source
 
+import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.PendingApprovalsDto
+import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.ApprovalResolutionDto
+
 import com.teknohole.serakarsa.core.common.di.IoDispatcher
 import com.teknohole.serakarsa.core.common.error.NetworkError
 import com.teknohole.serakarsa.core.common.result.Resource
@@ -48,4 +51,12 @@ class AiChatRemoteDataSourceImpl @Inject constructor(
     override suspend fun deleteAiChatHistories(): Resource<BaseResponse<AiChatHistoryClearedDto>, NetworkError> {
         return safeApiCall(ioDispatcher) { apiService.deleteAiChatHistories() }
     }
+
+    override suspend fun pendingApprovals():
+        Resource<BaseResponse<PendingApprovalsDto>, NetworkError> =
+        safeApiCall(ioDispatcher) { apiService.pendingApprovals() }
+
+    override suspend fun resolveApproval(id: String, approved: Boolean):
+        Resource<BaseResponse<ApprovalResolutionDto>, NetworkError> =
+        safeApiCall(ioDispatcher) { apiService.resolveApproval(id, mapOf("approved" to approved)) }
 }

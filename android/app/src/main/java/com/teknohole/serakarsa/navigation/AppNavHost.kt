@@ -59,20 +59,34 @@ import com.teknohole.serakarsa.notification.areNotificationsEnabled
 import com.teknohole.serakarsa.notification.openAppNotificationSettings
 import com.teknohole.serakarsa.ui.dashboard.MainDashboardScreen
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
+import com.teknohole.serakarsa.core.datastore.AuthSession
 
 @Composable
 fun AppNavHost(
     startAtHome: Boolean,
+    session: Flow<AuthSession>,
     notificationOpenRequest: StateFlow<NotificationOpenRequest?>? = null,
     onNotificationOpenHandled: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val unreadNotificationCount = rememberUnreadNotificationCount()
-    val currentDeviceId = rememberRegisteredDeviceId()
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { }
+
+    LaunchedEffect(session) {
+        session.collect { state ->
+            if (!state.acceptsPush) onNotificationOpenHandled()
+            if (state.expired && runCatching { navController.getBackStackEntry<HomeRoute>() }.isSuccess) {
+                navController.navigate(LoginRoute) {
+                    popUpTo(HomeRoute) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+        }
+    }
 
     if (notificationOpenRequest != null) {
         LaunchedEffect(Unit) {
@@ -342,7 +356,6 @@ fun AppNavHost(
             MainDashboardScreen(
                 devicesViewModel = devicesViewModel,
                 unreadNotificationCount = unreadCount,
-                currentDeviceId = currentDeviceId,
                 onNavigateToAiChat = {
                     navController.navigate(AiChatRoute)
                 },

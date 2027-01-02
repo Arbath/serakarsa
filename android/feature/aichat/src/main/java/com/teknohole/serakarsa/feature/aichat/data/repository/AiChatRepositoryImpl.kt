@@ -1,5 +1,11 @@
 package com.teknohole.serakarsa.feature.aichat.data.repository
 
+import com.teknohole.serakarsa.core.network.model.BaseResponse
+
+import com.teknohole.serakarsa.feature.aichat.domain.model.Approval
+import com.teknohole.serakarsa.feature.aichat.domain.model.ApprovalResult
+
+
 import com.teknohole.serakarsa.core.common.error.Error
 import com.teknohole.serakarsa.core.common.error.NetworkError
 import com.teknohole.serakarsa.core.common.result.Resource
@@ -93,5 +99,27 @@ class AiChatRepositoryImpl @Inject constructor(
             is Resource.Error -> Resource.Error(result.error)
             Resource.Loading -> Resource.Loading
         }
+    }
+
+    override suspend fun pendingApprovals() =
+        remoteDataSource.pendingApprovals().approvalData { response ->
+            response.items?.mapNotNull { it.toDomain() }
+        }
+
+    override suspend fun resolveApproval(id: String, approved: Boolean) =
+        remoteDataSource.resolveApproval(id, approved).approvalData { response ->
+            response.toDomain()?.takeIf { it.id == id }
+        }
+
+    private fun <T : Any, R : Any> Resource<BaseResponse<T>, NetworkError>.approvalData(
+        map: (T) -> R?
+    ): Resource<R, Error> = when (this) {
+        is Resource.Success -> {
+            val value = data.data?.takeIf { data.success }?.let(map)
+            if (value != null) Resource.Success(value)
+            else Resource.Error(NetworkError.ApiMessage(data.message ?: "Data persetujuan tidak tersedia"))
+        }
+        is Resource.Error -> Resource.Error(error)
+        Resource.Loading -> Resource.Loading
     }
 }

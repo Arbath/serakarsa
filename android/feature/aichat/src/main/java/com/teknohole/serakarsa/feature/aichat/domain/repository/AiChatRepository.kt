@@ -1,5 +1,8 @@
 package com.teknohole.serakarsa.feature.aichat.domain.repository
 
+import com.teknohole.serakarsa.feature.aichat.domain.model.Approval
+import com.teknohole.serakarsa.feature.aichat.domain.model.ApprovalResult
+
 import com.teknohole.serakarsa.core.common.error.Error
 import com.teknohole.serakarsa.core.common.result.Resource
 import com.teknohole.serakarsa.feature.aichat.domain.model.AiStreamEvent
@@ -21,4 +24,7 @@ interface AiChatRepository {
     ): Resource<AiChatSendResponse, Error>
 
     suspend fun deleteAiChatHistories(): Resource<Unit, Error>
+
+    suspend fun pendingApprovals(): Resource<List<Approval>, Error>
+    suspend fun resolveApproval(id: String, approved: Boolean): Resource<ApprovalResult, Error>
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
@@ -38,7 +37,6 @@ import com.teknohole.serakarsa.feature.iot.presentation.device.components.skelet
 fun IotRelayScheduleControl(
     schedulesUiState: UiResource<List<IotRelaysSchedule>>,
     shimmerProgress: State<Float>,
-    onRelaysScheduleRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     onDeleteSchedule: (String) -> Unit = {},
     onNavigateToScheduleForm: (scheduleId: String) -> Unit = {}
@@ -63,35 +61,30 @@ fun IotRelayScheduleControl(
                 )
             }
         }
-        PullToRefreshBox(
-            isRefreshing = schedulesUiState is UiResource.Loading && schedulesUiState.previousData != null,
-            onRefresh = onRelaysScheduleRefresh
-        ) {
-            SerakarsaResourceContent(
-                resource = schedulesUiState,
-                loading = {
-                    SerakarsaSkeletonList(spacing = 8.dp) {
-                        IotRelaysScheduleItemSkeleton(shimmerProgress)
-                    }
+        SerakarsaResourceContent(
+            resource = schedulesUiState,
+            loading = {
+                SerakarsaSkeletonList(spacing = 8.dp) {
+                    IotRelaysScheduleItemSkeleton(shimmerProgress)
                 }
-            ) { schedules ->
-                if (schedules.isEmpty()) {
-                    SerakarsaEmptyState(
-                        icon = MaterialSymbolsSchedule,
-                        title = stringResource(IotR.string.iot_schedule_empty),
-                        description = stringResource(IotR.string.iot_schedule_hint),
-                        compact = true
-                    )
-                } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item {
-                            Spacer(Modifier.size(1.dp))
-                        }
-                        items(items = schedules, key = { it.id }) { schedule ->
-                            IotRelaysScheduleItem(schedule = schedule, onDeleteClick = {
-                                onDeleteSchedule(schedule.id)
-                            }, onNavigateToScheduleForm = onNavigateToScheduleForm)
-                        }
+            }
+        ) { schedules ->
+            if (schedules.isEmpty()) {
+                SerakarsaEmptyState(
+                    icon = MaterialSymbolsSchedule,
+                    title = stringResource(IotR.string.iot_schedule_empty),
+                    description = stringResource(IotR.string.iot_schedule_hint),
+                    compact = true
+                )
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        Spacer(Modifier.size(1.dp))
+                    }
+                    items(items = schedules, key = { it.id }) { schedule ->
+                        IotRelaysScheduleItem(schedule = schedule, onDeleteClick = {
+                            onDeleteSchedule(schedule.id)
+                        }, onNavigateToScheduleForm = onNavigateToScheduleForm)
                     }
                 }
             }
@@ -108,7 +101,6 @@ private fun IotScheduleControlPreview() {
             IotRelayScheduleControl(
                 schedulesUiState = createDummyScheduleUiState(),
                 shimmerProgress = rememberShimmerProgress(),
-                onRelaysScheduleRefresh = {}
             )
         }
     }

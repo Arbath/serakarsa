@@ -1,5 +1,11 @@
 package com.teknohole.serakarsa.feature.aichat.presentation.aichat
 
+import com.teknohole.serakarsa.feature.aichat.presentation.aichat.components.ApprovalTray
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.runtime.DisposableEffect
+
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -42,6 +48,16 @@ fun AiChatScreen(
     onBackClick: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    val approvals by viewModel.approvals.cards.collectAsState()
+    val failed by viewModel.approvals.refreshFailed.collectAsState()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.approvals.refresh()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     var showDeleteHistoriesDialog by rememberSaveable {
         mutableStateOf(false)
     }
@@ -70,6 +86,10 @@ fun AiChatScreen(
             AiChatScreenContent(
                 modifier = modifier.padding(innerPadding),
                 state = state,
+                approvals = approvals,
+                failed = failed,
+                onRetry = viewModel.approvals::refresh,
+                onDecision = viewModel.approvals::decide,
                 onTextChange = viewModel::onInputTextChange,
                 onSendClick = { viewModel.sendMessage() }
             )
@@ -94,6 +114,10 @@ fun AiChatScreen(
 private fun AiChatScreenContent(
     modifier: Modifier = Modifier,
     state: AiChatUiState,
+    approvals: List<ApprovalCard> = emptyList(),
+    failed: Boolean = false,
+    onRetry: () -> Unit = {},
+    onDecision: (String, Boolean) -> Unit = { _, _ -> },
     onTextChange: (String) -> Unit = {},
     onSendClick: () -> Unit = {}
 ) {
@@ -112,7 +136,12 @@ private fun AiChatScreenContent(
             modifier = Modifier
         ) {
             Spacer(Modifier.size(8.dp))
+            val (inline, tray) = approvals.partition { card ->
+                state.chatMessages.any { !it.message.isUser && it.message.id == card.action.messageId }
+            }
             AiChatListContent(
+                approvals = inline,
+                onDecision = onDecision,
                 chatMessages = state.chatMessages, modifier = Modifier.weight(1f),
                 isHistoryLoaded = !state.isLoading
             )
@@ -124,6 +153,7 @@ private fun AiChatScreenContent(
             if (error != null) {
                 Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
+            ApprovalTray(tray, failed, onRetry, onDecision)
             AiChatInputField(
                 text = state.inputText.value,
                 onValueChange = onTextChange,

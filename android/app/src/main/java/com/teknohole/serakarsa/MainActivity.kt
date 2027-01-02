@@ -16,9 +16,12 @@ import com.teknohole.serakarsa.feature.auth.presentation.splash.SplashErrorConte
 import com.teknohole.serakarsa.feature.auth.presentation.splash.SplashState
 import com.teknohole.serakarsa.feature.auth.presentation.splash.SplashViewModel
 import com.teknohole.serakarsa.core.data.push.IncomingPushNotification
+import com.teknohole.serakarsa.core.data.push.PushDeliveryGuard
+import com.teknohole.serakarsa.core.datastore.AuthPreferences
 import com.teknohole.serakarsa.core.domain.repository.NotificationInboxRepository
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.navigation.AppNavHost
+import com.teknohole.serakarsa.navigation.ExitAppHandler
 import com.teknohole.serakarsa.navigation.NotificationOpenRequest
 import com.teknohole.serakarsa.notification.PushNotificationIntent.EXTRA_FROM_NOTIFICATION
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,6 +38,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var inboxRepository: NotificationInboxRepository
+
+    @Inject lateinit var delivery: PushDeliveryGuard
+    @Inject lateinit var auth: AuthPreferences
 
     // Dimiliki Activity (bukan ViewModel) agar intent dari tray tetap terbaca
     // meski Activity sudah hidup ketika notifikasi diketuk.
@@ -55,6 +61,8 @@ class MainActivity : ComponentActivity() {
             SerakarsaTheme {
                 val state = splashViewModel.uiState.collectAsState().value
                 if (state != SplashState.Loading) {
+                    // Register first so navigation and screen-specific handlers get Back first.
+                    ExitAppHandler(onExit = { finish() })
                     when (state) {
                         is SplashState.Error -> SplashErrorContent(
                             message = state.message.asString(this@MainActivity),
@@ -63,6 +71,7 @@ class MainActivity : ComponentActivity() {
                         )
                         else -> AppNavHost(
                             startAtHome = state == SplashState.GoToHome,
+                            session = auth.session,
                             notificationOpenRequest = notificationOpenRequest,
                             onNotificationOpenHandled = { _notificationOpenRequest.value = null }
                         )
@@ -100,12 +109,14 @@ class MainActivity : ComponentActivity() {
         )
 
         lifecycleScope.launch {
-            runCatching { inboxRepository.addNotification(notification) }
+            delivery.deliver(notification.category, data, data["push_source"]) { sessionId ->
+                if (data["push_session"] != sessionId) return@deliver
+                runCatching { inboxRepository.addNotification(notification) }
+                _notificationOpenRequest.value = NotificationOpenRequest(
+                    screen = notification.targetScreen,
+                    notificationId = notification.id
+                )
+            }
         }
-
-        _notificationOpenRequest.value = NotificationOpenRequest(
-            screen = notification.targetScreen,
-            notificationId = notification.id
-        )
     }
 }

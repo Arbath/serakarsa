@@ -1,12 +1,10 @@
 package com.teknohole.serakarsa.notification
 
-import android.util.Log
+import com.teknohole.serakarsa.core.data.push.PushDeliveryGuard
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import com.teknohole.serakarsa.core.data.BuildConfig
 import com.teknohole.serakarsa.core.data.push.GlobalPushSync
 import com.teknohole.serakarsa.core.data.push.IncomingPushNotification
-import com.teknohole.serakarsa.core.domain.model.notification.NotificationCategory
 import com.teknohole.serakarsa.core.domain.repository.NotificationInboxRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -24,11 +22,13 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     @Inject
     lateinit var globalPushSync: GlobalPushSync
 
+    @Inject
+    lateinit var delivery: PushDeliveryGuard
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNewToken(token: String) {
-        if (BuildConfig.DEBUG) Log.d(TAG, "Token FCM baru: $token")
-        globalPushSync.onNewTokenInBackground(token)
+        globalPushSync.syncInBackground()
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
@@ -44,26 +44,20 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             fallbackBody = message.notification?.body
         )
 
-        PushNotificationPresenter.show(
-            context = this,
-            notification = notification,
-            requestedChannelId = message.notification?.channelId,
-            extras = data
-        )
-
         serviceScope.launch {
-            runCatching { inboxRepository.addNotification(notification) }
+            delivery.deliver(notification.category, data, message.from) { sessionId ->
+                val extras = data + mapOf(
+                    "push_session" to sessionId,
+                    "push_source" to message.from.orEmpty()
+                )
+                PushNotificationPresenter.show(
+                    context = this@MyFirebaseMessagingService,
+                    notification = notification,
+                    requestedChannelId = message.notification?.channelId,
+                    extras = extras
+                )
+                runCatching { inboxRepository.addNotification(notification) }
+            }
         }
-
-        if (BuildConfig.DEBUG) {
-            Log.d(
-                TAG,
-                "Pesan push diterima: kategori=${NotificationCategory.fromRaw(data[IncomingPushNotification.TYPE_KEY])}"
-            )
-        }
-    }
-
-    private companion object {
-        const val TAG = "PushMessage"
     }
 }

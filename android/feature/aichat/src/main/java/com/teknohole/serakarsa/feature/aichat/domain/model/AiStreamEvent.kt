@@ -7,5 +7,7 @@ data class AiStreamEvent(
     val type: AiStreamEventType,
     val content: String,
     val metadata: JsonElement?,
-    val createdAt: String
+    val createdAt: String,
+    val sequence: Int? = null,
+    val resolution: ApprovalResult? = null
 )

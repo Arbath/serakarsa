@@ -92,4 +92,19 @@ class AiChatContractTest {
         assertEquals("m", streams.last().url.queryParameter("message_id"))
         assertEquals("1", streams.last().url.queryParameter("last_event_id"))
     }
+
+    @Test
+    fun readsPendingAndPostsAnExplicitRejection() = runBlocking {
+        val list = repository(200, """{"success":true,"data":{"approvals":[{"approval_id":"a","message_id":"m","summary":"Pompa","args":{"relay":["R1"]}}]}}""")
+        val active = list.pendingApprovals() as Resource.Success
+        assertEquals("R1", active.data.single().details.single().second)
+        assertEquals("/api/agent/chat/approvals", requests.last().url.encodedPath)
+        val decision = repository(200, """{"success":true,"data":{"approval_id":"a","status":"rejected","result":"Batal"}}""")
+        val result = decision.resolveApproval("a", false) as Resource.Success
+        assertEquals("rejected", result.data.status)
+        assertEquals("/api/agent/chat/approval/a", requests.last().url.encodedPath)
+        val buffer = okio.Buffer()
+        requests.last().body!!.writeTo(buffer)
+        assertEquals("""{"approved":false}""", buffer.readUtf8())
+    }
 }

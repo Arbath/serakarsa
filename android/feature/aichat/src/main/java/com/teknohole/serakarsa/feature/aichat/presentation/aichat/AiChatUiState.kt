@@ -1,9 +1,9 @@
 package com.teknohole.serakarsa.feature.aichat.presentation.aichat
 
+import com.mikepenz.markdown.model.State as MarkdownParseState
 import com.teknohole.serakarsa.core.common.state.FormField
 import com.teknohole.serakarsa.core.common.utils.UiText
 import com.teknohole.serakarsa.feature.aichat.domain.model.ChatMessage
-import com.mikepenz.markdown.model.State as MarkdownParseState
 
 data class AiChatUiState(
     val inputText: FormField<String> = FormField(""),
@@ -17,7 +17,7 @@ data class AiChatUiState(
 data class ChatBubbleUiItem(
     val message: ChatMessage,
     val isTyping: Boolean = false,
-    val isToolLoading: Boolean = false,
+    val toolActivities: List<AiToolActivity> = emptyList(),
 
     val markdownState: MarkdownParseState? = null, //hasil parsing markdown yang sudah disiapkan di viewmodel
     val uiId: String = "message:${message.id}"

@@ -1,5 +1,10 @@
 package com.teknohole.serakarsa.feature.aichat.data.source.remote.api
 
+import retrofit2.http.Path
+
+import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.PendingApprovalsDto
+import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.ApprovalResolutionDto
+
 import com.teknohole.serakarsa.core.network.model.BaseResponse
 import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.AiChatHistoryClearedDto
 import com.teknohole.serakarsa.feature.aichat.data.source.remote.dto.AiChatHistoryResponseDto
@@ -22,4 +27,13 @@ interface AiChatApiService {
 
     @DELETE("agent/chat")
     suspend fun deleteAiChatHistories(): Response<BaseResponse<AiChatHistoryClearedDto>>
+
+    @GET("agent/chat/approvals")
+    suspend fun pendingApprovals(): Response<BaseResponse<PendingApprovalsDto>>
+
+    @POST("agent/chat/approval/{id}")
+    suspend fun resolveApproval(
+        @Path("id") id: String,
+        @Body decision: Map<String, Boolean>
+    ): Response<BaseResponse<ApprovalResolutionDto>>
 }

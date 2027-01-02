@@ -3,7 +3,13 @@ package com.teknohole.serakarsa.feature.aichat.presentation.aichat.components
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import com.teknohole.serakarsa.feature.aichat.domain.model.Approval
+import com.teknohole.serakarsa.feature.aichat.presentation.aichat.ApprovalCard
+import org.junit.Assert.assertEquals
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
 import com.teknohole.serakarsa.feature.aichat.domain.model.ChatMessage
 import com.teknohole.serakarsa.feature.aichat.presentation.aichat.ChatBubbleUiItem
@@ -13,6 +19,48 @@ import org.junit.Test
 class AiChatListContentTest {
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    @Test
+    fun newApprovalDoesNotPullReaderAwayFromHistory() {
+        val history = (1..40).map {
+            ChatBubbleUiItem(ChatMessage("m$it", "Pesan $it", false, 1000L))
+        }
+        val approvals = mutableStateOf(emptyList<ApprovalCard>())
+        composeTestRule.setContent {
+            SerakarsaTheme {
+                AiChatListContent(isHistoryLoaded = true, chatMessages = history, approvals = approvals.value)
+            }
+        }
+        composeTestRule.onNodeWithTag("ai_chat_lazy_column").performScrollToIndex(0)
+        composeTestRule.onNodeWithText("Pesan 1").assertIsDisplayed()
+        composeTestRule.runOnIdle {
+            approvals.value = listOf(ApprovalCard(Approval("a", "m40", "relay", "R1", emptyList(), null)))
+        }
+        composeTestRule.onNodeWithText("Pesan 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun approvalStaysVisibleAfterAnswerGrows() {
+        val text = mutableStateOf("Jadwal penyiraman")
+        val card = ApprovalCard(Approval("a", "m", "relay", "Jadwal R1", emptyList(), null))
+        val decisions = mutableListOf<Pair<String, Boolean>>()
+        composeTestRule.setContent {
+            SerakarsaTheme {
+                AiChatListContent(
+                    isHistoryLoaded = true,
+                    chatMessages = listOf(ChatBubbleUiItem(ChatMessage("m", text.value, false, 1000L))),
+                    approvals = listOf(card),
+                    onDecision = { id, approved -> decisions.add(id to approved) }
+                )
+            }
+        }
+        composeTestRule.runOnIdle { text.value = "Panduan penyiraman\n".repeat(80) }
+        composeTestRule.onNodeWithText("Setujui & Jalankan").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText("Tolak").assertIsDisplayed().performClick()
+        composeTestRule.runOnIdle {
+            assertEquals(listOf("a" to true, "a" to false), decisions)
+        }
+    }
 
     @Test
     fun aiChatList_autoScrollToLatestMessagesOnInitialLoad() {
@@ -95,7 +143,7 @@ class AiChatListContentTest {
 
         val updatedStreamingItem = streamingAiItem.copy(
             message = streamingAiItem.message.copy(
-                text = "Sedang memproses... Saat ini Anda punya **1 perangkat**:\\n\\n| Nama Device | Device ID |\\n|---|---|\\n| \uD83C\uDF31 Greenhouse | `01a190a6-8f90-7e7b-8af1-22f46f0c4d82` |\\n\\nMau saya cek apa lagi di device Greenhouse ini — sensor (suhu/kelembapan), relay, atau jadwal penyiraman yang aktif? \uD83D\uDE0A"
+                text = "Sedang memproses... Saat ini Anda punya **1 perangkat**:\n\n| Nama Device | Device ID |\n|---|---|\n| \uD83C\uDF31 Greenhouse | `01a190a6-8f90-7e7b-8af1-22f46f0c4d82` |\n\nMau saya cek apa lagi di device Greenhouse ini — sensor (suhu/kelembapan), relay, atau jadwal penyiraman yang aktif? \uD83D\uDE0A"
             )
         )
 
@@ -108,7 +156,8 @@ class AiChatListContentTest {
         composeTestRule.mainClock.advanceTimeBy(200)
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Sedang memproses... Saat ini Anda punya **1 perangkat**:\\n\\n| Nama Device | Device ID |\\n|---|---|\\n| \uD83C\uDF31 Greenhouse | `01a190a6-8f90-7e7b-8af1-22f46f0c4d82` |\\n\\nMau saya cek apa lagi di device Greenhouse ini — sensor (suhu/kelembapan), relay, atau jadwal penyiraman yang aktif? \uD83D\uDE0A")
+        // Markdown is rendered as separate blocks. The last paragraph must be visible.
+        composeTestRule.onNodeWithText("atau jadwal penyiraman yang aktif?", substring = true)
             .assertIsDisplayed()
     }
 }

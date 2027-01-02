@@ -110,6 +110,8 @@ class SyncPushRegistrationUseCaseTest {
     @Test
     fun sync_neverLogsOrThrowsWhenGatewayExplodes() = runTest {
         val failingGateway = object : com.teknohole.serakarsa.core.domain.gateway.PushMessagingGateway {
+            override fun setAutoInit(enabled: Boolean) = Unit
+            override fun clearNotifications() = Unit
             override suspend fun getToken(): String? = error("boom")
             override suspend fun deleteToken(): Boolean = false
             override suspend fun subscribeToTopic(topic: String): Boolean = false

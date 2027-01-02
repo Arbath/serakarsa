@@ -11,7 +11,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSources
 import retrofit2.Retrofit
@@ -43,34 +42,17 @@ object NetworkModule {
         return Gson()
     }
 
-    @Provides
-    @Singleton
-    fun provideLoggingInterceptor(): HttpLoggingInterceptor {
-        return HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC
-            else HttpLoggingInterceptor.Level.NONE
-            redactQueryParams("token", "access_token", "refresh_token", "otp", "password")
-        }
-    }
-
-    private fun OkHttpClient.Builder.withDebugLogging(
-        logger: HttpLoggingInterceptor
-    ) = apply {
-        if (BuildConfig.DEBUG) {
-            addInterceptor(logger)
-            addInterceptor(DebugJsonInterceptor())
-        }
+    private fun OkHttpClient.Builder.withDebugLogging() = apply {
+        if (BuildConfig.DEBUG) addInterceptor(DebugJsonInterceptor())
     }
 
     //    clean interceptor
     @CleanRetrofitClient
     @Provides
     @Singleton
-    fun provideCleanOkHttpClient(
-        loggingInterceptor: HttpLoggingInterceptor
-    ): OkHttpClient {
+    fun provideCleanOkHttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
-            .withDebugLogging(loggingInterceptor)
+            .withDebugLogging()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
@@ -113,14 +95,14 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideMainOkHttpClient(
-        loggingInterceptor: HttpLoggingInterceptor,
         authInterceptor: AuthInterceptor,
         tokenAuthenticator: TokenAuthenticator
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
             .authenticator(tokenAuthenticator)
-            .withDebugLogging(loggingInterceptor)
+            .withDebugLogging()
+            .addInterceptor(SingleAttemptInterceptor())
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)

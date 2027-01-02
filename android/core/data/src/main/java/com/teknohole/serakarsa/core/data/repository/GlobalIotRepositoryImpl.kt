@@ -15,7 +15,9 @@ import com.teknohole.serakarsa.core.domain.model.iot.request.UpdateDeviceSensorR
 import com.teknohole.serakarsa.core.domain.repository.GlobalIotManagerRepository
 import com.teknohole.serakarsa.core.domain.repository.GlobalIotReadOnlyRepository
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class GlobalIotRepositoryImpl @Inject constructor(
     private val remoteDataSource: GlobalIotDeviceRemoteDataSource,
 ) : GlobalIotReadOnlyRepository, GlobalIotManagerRepository {
@@ -248,6 +250,39 @@ class GlobalIotRepositoryImpl @Inject constructor(
                 }
             }
 
+            is Resource.Error -> Resource.Error(result.error)
+            Resource.Loading -> Resource.Loading
+        }
+    }
+
+    override suspend fun getRelay(
+        id: String, relayId: String
+    ): Resource<IotRelay, Error> {
+        return when (val result = remoteDataSource.getRelay(id, relayId)) {
+            is Resource.Success -> {
+                val relay = result.data.data?.takeIf { result.data.success && it.id == relayId }?.toDomain()
+                    ?: return Resource.Error(NetworkError.ApiMessage("Data relay tidak valid"))
+                Resource.Success(relay)
+            }
+            is Resource.Error -> Resource.Error(result.error)
+            Resource.Loading -> Resource.Loading
+        }
+    }
+
+    override suspend fun updateRelay(
+        id: String, relayId: String, changes: Map<String, String>
+    ): Resource<IotRelay, Error> {
+        return when (val result = remoteDataSource.updateRelay(id, relayId, changes)) {
+            is Resource.Success -> {
+                val relay = result.data.data?.takeIf { result.data.success && it.id == relayId }?.toDomain()
+                    ?: return Resource.Error(NetworkError.ApiMessage("Data relay tidak valid"))
+                cachedDeviceRelays[id]?.let { items ->
+                    cachedDeviceRelays[id] = items.map {
+                        if (it.id == relayId) it.copy(name = relay.name, description = relay.description) else it
+                    }
+                }
+                Resource.Success(relay)
+            }
             is Resource.Error -> Resource.Error(result.error)
             Resource.Loading -> Resource.Loading
         }

@@ -1,5 +1,7 @@
 package com.teknohole.serakarsa.feature.aichat.presentation.aichat.components
 
+import com.teknohole.serakarsa.feature.aichat.presentation.aichat.ApprovalCard
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +34,8 @@ fun AiChatListContent(
     modifier: Modifier = Modifier,
     isHistoryLoaded: Boolean,
     chatMessages: List<ChatBubbleUiItem>,
+    approvals: List<ApprovalCard> = emptyList(),
+    onDecision: (String, Boolean) -> Unit = { _, _ -> },
 ) {
     val listState = rememberLazyListState()
 
@@ -144,10 +148,12 @@ fun AiChatListContent(
                             )
                         } else {
                             AiBotChatBubbleItem(
-                                maxBubbleWidth = maxBubbleWidth,
+                                approvals = approvals.filter { it.action.messageId == uiItem.message.id },
+                                onDecision = onDecision,
+                                maxBubbleWidth = maxBubbleWidth * 1.18f,
                                 chatMessage = uiItem.message,
                                 isTyping = uiItem.isTyping,
-                                isToolLoading = uiItem.isToolLoading,
+                                toolActivities = uiItem.toolActivities,
                                 markdownState = uiItem.markdownState
                             )
                         }

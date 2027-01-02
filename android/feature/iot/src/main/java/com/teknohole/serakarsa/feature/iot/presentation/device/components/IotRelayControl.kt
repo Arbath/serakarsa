@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
@@ -33,9 +32,9 @@ import com.teknohole.serakarsa.feature.iot.presentation.device.components.skelet
 fun IotRelayControl(
     relaysUiState: UiResource<List<IotRelay>>,
     shimmerProgress: State<Float>,
-    onRelaysRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     updatingRelays: Set<String> = emptySet(),
+    onOpenRelay: (IotRelay) -> Unit = {},
     onToggleRelay: (relay: String, status: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(modifier) {
@@ -59,42 +58,38 @@ fun IotRelayControl(
                 )
             }
         }
-        PullToRefreshBox(
-            isRefreshing = relaysUiState is UiResource.Loading && relaysUiState.previousData != null,
-            onRefresh = onRelaysRefresh
-        ) {
-            SerakarsaResourceContent(
-                resource = relaysUiState,
-                loading = {
-                    SerakarsaSkeletonList(spacing = 8.dp) {
-                        IotRelayItemSkeleton(shimmerProgress)
-                    }
+        SerakarsaResourceContent(
+            resource = relaysUiState,
+            loading = {
+                SerakarsaSkeletonList(spacing = 8.dp) {
+                    IotRelayItemSkeleton(shimmerProgress)
                 }
-            ) { relays ->
-                if (relays.isEmpty()) {
-                    SerakarsaEmptyState(
-                        icon = MaterialSymbolsToggleOn,
-                        title = stringResource(IotR.string.iot_relay_empty),
-                        description = stringResource(IotR.string.iot_relay_hint),
-                        compact = true
-                    )
-                } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item {
-                            Spacer(Modifier.size(1.dp))
-                        }
-                        items(items = relays, key = { it.id }) { relay ->
-                            IotRelayItem(
-                                relay = relay,
-                                isLoading = relay.relay in updatingRelays,
-                                onStatusChange = { newStatus ->
-                                    onToggleRelay(
-                                        relay.relay,
-                                        newStatus
-                                    )
-                                }
-                            )
-                        }
+            }
+        ) { relays ->
+            if (relays.isEmpty()) {
+                SerakarsaEmptyState(
+                    icon = MaterialSymbolsToggleOn,
+                    title = stringResource(IotR.string.iot_relay_empty),
+                    description = stringResource(IotR.string.iot_relay_hint),
+                    compact = true
+                )
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        Spacer(Modifier.size(1.dp))
+                    }
+                    items(items = relays, key = { it.id }) { relay ->
+                        IotRelayItem(
+                            relay = relay,
+                            onOpen = { onOpenRelay(relay) },
+                            isLoading = relay.relay in updatingRelays,
+                            onStatusChange = { newStatus ->
+                                onToggleRelay(
+                                    relay.relay,
+                                    newStatus
+                                )
+                            }
+                        )
                     }
                 }
             }
