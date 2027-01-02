@@ -1,5 +1,7 @@
 package com.teknohole.serakarsa.feature.aichat.presentation.aichat.components
 
+import com.teknohole.serakarsa.feature.aichat.presentation.aichat.ApprovalCard
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +28,8 @@ import com.teknohole.serakarsa.core.designsystem.components.SerakarsaPhotoProfil
 import com.teknohole.serakarsa.core.designsystem.icons.LucideBotMessageSquare
 import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 import com.teknohole.serakarsa.feature.aichat.domain.model.ChatMessage
+import com.teknohole.serakarsa.feature.aichat.presentation.aichat.AiToolActivity
+import com.teknohole.serakarsa.feature.aichat.presentation.aichat.AiToolStatus
 
 @Composable
 fun UserChatBubbleItem(
@@ -87,7 +91,9 @@ fun AiBotChatBubbleItem(
     maxBubbleWidth: Dp,
     chatMessage: ChatMessage,
     isTyping: Boolean,
-    isToolLoading: Boolean,
+    toolActivities: List<AiToolActivity>,
+    approvals: List<ApprovalCard>,
+    onDecision: (String, Boolean) -> Unit,
     markdownState: MarkdownParseState?,
     modifier: Modifier = Modifier
 ) {
@@ -106,7 +112,8 @@ fun AiBotChatBubbleItem(
             modifier = Modifier.widthIn(max = maxBubbleWidth),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Column(
+            if (toolActivities.isNotEmpty()) AiToolActivityList(toolActivities)
+            if (isTyping || chatMessage.text.isNotBlank() || markdownState != null) Column(
                 modifier = Modifier
                     .serakarsaCardShadow()
                     .background(
@@ -133,11 +140,6 @@ fun AiBotChatBubbleItem(
                     )
 
 
-                    isTyping && !isToolLoading -> {
-                        TypingDotsIndicator()
-                    }
-
-
                     chatMessage.text.isNotBlank() -> {
                         Text(
                             chatMessage.text,
@@ -146,9 +148,14 @@ fun AiBotChatBubbleItem(
                         )
                     }
                 }
-                if (isToolLoading) {
-                    AiChatToolLoadingChip()
+                if (isTyping && (chatMessage.text.isBlank() ||
+                        toolActivities.any { it.status == AiToolStatus.Running })
+                ) {
+                    TypingDotsIndicator()
                 }
+            }
+            approvals.forEach { item ->
+                androidx.compose.runtime.key(item.action.id) { AiApprovalCard(item, onDecision) }
             }
             Text(
                 chatMessage.timestamp.toChatTimeFormat(),

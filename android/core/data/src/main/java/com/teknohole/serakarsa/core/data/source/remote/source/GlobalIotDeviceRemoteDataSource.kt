@@ -33,4 +33,12 @@ interface GlobalIotDeviceRemoteDataSource {
         id: String,
         request: ControlDeviceRelaysRequestDto
     ): Resource<BaseResponse<Unit>, NetworkError>
+
+    suspend fun getRelay(
+        id: String, relayId: String
+    ): Resource<BaseResponse<RelayResponseDto>, NetworkError>
+
+    suspend fun updateRelay(
+        id: String, relayId: String, changes: Map<String, String>
+    ): Resource<BaseResponse<RelayResponseDto>, NetworkError>
 }

@@ -7,7 +7,6 @@ import com.teknohole.serakarsa.core.data.source.remote.dto.push.DeviceUserDto
 import com.teknohole.serakarsa.core.network.model.BaseResponse
 
 interface PushRemoteDataSource {
-    suspend fun getDevices(): Resource<BaseResponse<List<DeviceUserDto>>, NetworkError>
 
     suspend fun registerDevice(
         request: CreateDeviceUserDto

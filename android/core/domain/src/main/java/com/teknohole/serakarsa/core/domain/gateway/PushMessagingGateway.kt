@@ -5,6 +5,9 @@ package com.teknohole.serakarsa.core.domain.gateway
  * Services tidak tersedia) dikembalikan sebagai null / false, bukan exception.
  */
 interface PushMessagingGateway {
+    fun setAutoInit(enabled: Boolean)
+    fun clearNotifications()
+
     suspend fun getToken(): String?
 
     suspend fun deleteToken(): Boolean

@@ -23,7 +23,7 @@ import com.teknohole.serakarsa.core.designsystem.utils.serakarsaCardShadow
 fun SerakarsaCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = MaterialTheme.shapes.medium,
     padding: PaddingValues = PaddingValues(Dimensions.contentPadding),
     backgroundColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable () -> Unit

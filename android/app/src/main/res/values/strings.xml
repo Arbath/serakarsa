@@ -1,5 +1,9 @@
 <resources>
     <string name="app_name">Serakarsa</string>
+    <string name="exit_app_title">Keluar dari aplikasi</string>
+    <string name="exit_app_message">Apakah Anda ingin menutup Serakarsa?</string>
+    <string name="exit_app_confirm">Keluar</string>
+    <string name="exit_app_cancel">Batal</string>
 
     <!-- Notifikasi push -->
     <string name="notif_channel_system">Sistem</string>

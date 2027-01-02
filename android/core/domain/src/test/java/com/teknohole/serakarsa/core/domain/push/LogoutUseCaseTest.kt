@@ -37,6 +37,35 @@ class LogoutUseCaseTest {
     }
 
     @Test
+    fun expiredSession_cleansLocallyWithoutAuthenticatedRequest() = runTest {
+        pushPreferences.registeredDeviceId = "old"
+        pushPreferences.registeredUserId = "a"
+        pushPreferences.topics = setOf("promo", "system", "a")
+        val cleanup = UnregisterPushDeviceUseCase(gateway, pushRepository, pushPreferences, inbox)
+        assertTrue(cleanup(unregisterRemote = false))
+        assertTrue(pushRepository.unregisteredIds.isEmpty())
+        assertEquals(listOf("autoInit:false", "clearNotifications"), gateway.calls.take(2))
+        assertTrue(inbox.cleared)
+        assertNull(pushPreferences.registeredUserId)
+        assertTrue(pushPreferences.topics.isEmpty())
+    }
+
+    @Test
+    fun timeout_preservesOnlyPendingLocalWorkForRetry() = runTest {
+        gateway.neverCompletes = true
+        pushPreferences.registeredDeviceId = "old"
+        pushPreferences.topics = setOf("a")
+        val cleanup = UnregisterPushDeviceUseCase(gateway, pushRepository, pushPreferences, inbox)
+        assertFalse(cleanup())
+        assertTrue(pushPreferences.pending)
+        assertTrue(inbox.cleared)
+        gateway.neverCompletes = false
+        assertTrue(cleanup(unregisterRemote = false))
+        assertFalse(pushPreferences.pending)
+        assertEquals(listOf("old"), pushRepository.unregisteredIds)
+    }
+
+    @Test
     fun logout_unregistersPushBeforeSessionIsCleared() = runTest {
         pushPreferences.token = "token-1"
         pushPreferences.registeredDeviceId = "device-1"

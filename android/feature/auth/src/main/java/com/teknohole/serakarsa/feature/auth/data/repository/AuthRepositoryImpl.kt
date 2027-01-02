@@ -21,6 +21,7 @@ import com.teknohole.serakarsa.feature.auth.domain.model.ResetPasswordParam
 import com.teknohole.serakarsa.feature.auth.domain.model.VerifyOtpParam
 import com.teknohole.serakarsa.feature.auth.domain.repository.AuthRepository
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 
 class AuthRepositoryImpl @Inject constructor(
     private val remoteDataSource: AuthRemoteDataSource,
@@ -146,13 +147,14 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun resetPassword(param: ResetPasswordParam): Resource<Unit, Error> {
+        val sessionId = authPreferences.session.first().id
         val request = param.toResetPasswordRequestDto()
         return when (val result = remoteDataSource.resetPassword(request)) {
             is Resource.Success -> {
                 val baseResponse = result.data
                 if (baseResponse.success) {
                     // Password changed: sesi lama tidak boleh dipakai lagi.
-                    authPreferences.clearTokens()
+                    sessionId?.let { authPreferences.endSession(it, expired = false) }
                     Resource.Success(Unit)
                 } else {
                     Resource.Error(

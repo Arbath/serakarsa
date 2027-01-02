@@ -37,11 +37,12 @@ fun IotRelayItem(
     modifier: Modifier = Modifier,
     relay: IotRelay,
     isLoading: Boolean = false,
+    onOpen: () -> Unit = {},
     onStatusChange: (Boolean) -> Unit = {}
 ) {
 
     Box(modifier = modifier.fillMaxWidth()) {
-        SerakarsaCard(Modifier.fillMaxWidth()) {
+        SerakarsaCard(Modifier.fillMaxWidth(), onClick = onOpen) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimensions.cardGap)
@@ -66,14 +67,17 @@ fun IotRelayItem(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    Text(
-                        relay.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (relay.description.isNotBlank()) {
+                        Text(
+                            relay.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 Switch(
+                    modifier = Modifier.keepHorizontalGestures(),
                     checked = relay.status,
                     enabled = !isLoading,
                     onCheckedChange = onStatusChange,

@@ -12,18 +12,7 @@ interface PushRepository {
     suspend fun registerDevice(token: String): Resource<RegisteredDevice, Error>
 
     suspend fun unregisterDevice(deviceId: String): Resource<Unit, Error>
-
-    suspend fun getUserDevices(): Resource<List<UserDevice>, Error>
 }
-
-/** Device milik user sesuai schema `DeviceUser` pada spec. */
-data class UserDevice(
-    val id: String,
-    val name: String,
-    val platform: String,
-    val fcmToken: String,
-    val updatedAt: String?
-)
 
 interface NotificationInboxRepository {
     fun observeNotifications(): Flow<List<AppNotification>>

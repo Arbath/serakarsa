@@ -1,15 +1,11 @@
 package com.teknohole.serakarsa.feature.iot.presentation.device.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
@@ -23,228 +19,116 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teknohole.serakarsa.core.common.result.UiResource
 import com.teknohole.serakarsa.core.common.utils.dataOrNull
-import com.teknohole.serakarsa.core.designsystem.R
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaBoxIcon
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaCard
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaChip
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaDot
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaEmptyState
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaPagerDotIndicator
 import com.teknohole.serakarsa.core.designsystem.components.SerakarsaResourceContent
-import com.teknohole.serakarsa.core.designsystem.components.SerakarsaShimmerPlaceholder
 import com.teknohole.serakarsa.core.designsystem.components.iot.IotDeviceSensorDHT22ItemSkeleton
-import com.teknohole.serakarsa.core.designsystem.icons.PhosphorPlant
 import com.teknohole.serakarsa.core.designsystem.icons.sensors as SensorIcon
 import com.teknohole.serakarsa.core.designsystem.theme.SerakarsaTheme
-import com.teknohole.serakarsa.core.designsystem.theme.cardTitle
-import com.teknohole.serakarsa.core.designsystem.theme.statusActiveGreenLight
 import com.teknohole.serakarsa.core.designsystem.utils.rememberShimmerProgress
 import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDeviceSensors
-import com.teknohole.serakarsa.core.domain.model.iot.DummyIoTDevices
-import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
 import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensor
 import com.teknohole.serakarsa.core.domain.model.iot.IotDeviceSensorData
 import com.teknohole.serakarsa.feature.iot.R as IotR
 
 @Composable
 fun IotDeviceDetailInformation(
-    deviceUiState: UiResource<IotDevice>,
     sensorsUiState: UiResource<List<IotDeviceSensor>>,
     shimmerProgress: State<Float>,
     modifier: Modifier = Modifier,
     onEditSensorClick: (sensorId: String, sensorName: String) -> Unit = {_, _ -> }
 ) {
 
-    val device = deviceUiState.dataOrNull()
+    SerakarsaCard(modifier = modifier.fillMaxWidth()) {
+        val sensors = sensorsUiState.dataOrNull()
+        val sensorCount = sensors?.size
 
-//    val isDeviceConnected = deviceUiState.status == IotStatus.CONNECTED
-    val isDeviceConnected = true
-
-    val chipSurfaceColor =
-        if (isDeviceConnected) statusActiveGreenLight.copy(alpha = 0.1f) else MaterialTheme.colorScheme.outline.copy(
-            alpha = 0.1f
-        )
-    val chipOnSurfaceColor =
-        if (isDeviceConnected) statusActiveGreenLight else MaterialTheme.colorScheme.outline
-    val titleTextColor =
-        if (isDeviceConnected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
-
-    SerakarsaCard(
-        modifier = modifier.fillMaxWidth()
-    ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                SerakarsaBoxIcon(
-                    iconImageVector = PhosphorPlant,
-                    contentDescription = stringResource(R.string.core_cd_icon_iot)
+                Text(
+                    "Modul Sensor",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.size(14.dp))
-                SerakarsaResourceContent(
-                    resource = deviceUiState,
-                    modifier = Modifier.weight(1f),
-                    loading = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                SerakarsaShimmerPlaceholder(
-                                    shimmerProgress,
-                                    modifier = Modifier
-                                        .height(12.dp)
-                                        .width(45.dp),
-                                    baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                                )
-                                SerakarsaShimmerPlaceholder(
-                                    shimmerProgress,
-                                    modifier = Modifier
-                                        .height(18.dp)
-                                        .width(100.dp),
-                                    baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                                )
-                                SerakarsaShimmerPlaceholder(
-                                    shimmerProgress,
-                                    modifier = Modifier
-                                        .height(14.dp)
-                                        .width(60.dp),
-                                    baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                                )
-                            }
-                            SerakarsaShimmerPlaceholder(
-                                shimmerProgress,
-                                modifier = Modifier
-                                    .height(16.dp)
-                                    .width(50.dp),
-                                baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                            )
-                        }
-                    }
-                ) { device ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                device.model,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = titleTextColor
-                            )
-                            Text(
-                                device.name,
-                                style = MaterialTheme.typography.cardTitle,
-                                color = titleTextColor
-                            )
-                            Text(
-                                "Serial: ${device.serial}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        device.status?.let { status ->
-                            SerakarsaChip(
-                                text = status.label,
-                                prefixIcon = { SerakarsaDot(color = chipOnSurfaceColor) },
-                                surfaceColor = chipSurfaceColor,
-                                onSurfaceColor = chipOnSurfaceColor,
-                                modifier = Modifier.align(Alignment.Top)
-                            )
-                        }
-                    }
+                if (sensorCount != null && sensorCount > 0) {
+                    SerakarsaChip(
+                        text = "$sensorCount Modul Sensor"
+                    )
                 }
             }
+            Spacer(Modifier.size(8.dp))
 
-            val sensors = sensorsUiState.dataOrNull()
-            val sensorCount = sensors?.size
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Modul Sensor",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+            SerakarsaResourceContent(
+                resource = sensorsUiState,
+                loading = { IotDeviceSensorDHT22ItemSkeleton(shimmerProgress) }
+            ) { sensors ->
+                if (sensors.isEmpty()) {
+                    SerakarsaEmptyState(
+                        icon = SensorIcon,
+                        title = stringResource(IotR.string.iot_sensor_empty),
+                        description = stringResource(IotR.string.iot_sensor_hint),
+                        compact = true
                     )
-                    if (sensorCount != null && sensorCount > 0) {
-                        SerakarsaChip(
-                            text = "$sensorCount Modul Sensor"
-                        )
+                } else {
+
+                    val pagerState = rememberPagerState {
+                        sensors.size
                     }
-                }
-                Spacer(Modifier.size(8.dp))
 
-                SerakarsaResourceContent(
-                    resource = sensorsUiState,
-                    loading = { IotDeviceSensorDHT22ItemSkeleton(shimmerProgress) }
-                ) { sensors ->
-                    if (sensors.isEmpty()) {
-                        SerakarsaEmptyState(
-                            icon = SensorIcon,
-                            title = stringResource(IotR.string.iot_sensor_empty),
-                            description = stringResource(IotR.string.iot_sensor_hint),
-                            compact = true
-                        )
-                    } else {
-
-                        val pagerState = rememberPagerState {
-                            sensors.size
-                        }
-
-                        HorizontalPager(
-                            state = pagerState,
-                            key = { page -> sensors[page].id }
-                        ) { page ->
-                            val sensor = sensors[page]
-                            when (val sensorData = sensor.data) {
-                                is IotDeviceSensorData.IotSensorDataDHT22 -> {
-                                    IotDeviceDetailSensorDHT22Item(
-                                        sensorName = sensor.name,
-                                        sensorData = sensorData,
-                                        onEditClick = { onEditSensorClick(sensor.id, sensor.name) }
-                                    )
-                                }
-
-                                null -> {
-                                    Text(
-                                        text = "Data sensor tidak tersedia.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                        if (sensors.size > 1) {
-                            Spacer(Modifier.size(6.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                SerakarsaPagerDotIndicator(
-                                    pageCount = sensors.size,
-                                    currentPage = pagerState.currentPage
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.keepHorizontalGestures(),
+                        key = { page -> sensors[page].id }
+                    ) { page ->
+                        val sensor = sensors[page]
+                        when (val sensorData = sensor.data) {
+                            is IotDeviceSensorData.IotSensorDataDHT22 -> {
+                                IotDeviceDetailSensorDHT22Item(
+                                    sensorName = sensor.name,
+                                    sensorData = sensorData,
+                                    onEditClick = { onEditSensorClick(sensor.id, sensor.name) }
                                 )
+                            }
+
+                            null -> {
                                 Text(
-                                    "Geser untuk modul sensor lainnya",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    text = "Data sensor tidak tersedia.",
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                     }
+                    if (sensors.size > 1) {
+                        Spacer(Modifier.size(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            SerakarsaPagerDotIndicator(
+                                pageCount = sensors.size,
+                                currentPage = pagerState.currentPage
+                            )
+                            Text(
+                                "Geser untuk modul sensor lainnya",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
-
-
             }
+
+
         }
     }
 }
@@ -253,29 +137,9 @@ fun IotDeviceDetailInformation(
 @Composable
 private fun IotDeviceDetailInformationPreview() {
     SerakarsaTheme {
-        Box(Modifier.padding(10.dp)) {
-            val previewData = createIotDeviceDetailInformationPreviewData()
-            IotDeviceDetailInformation(
-                deviceUiState = previewData.device,
-                sensorsUiState = previewData.sensors,
-                shimmerProgress = rememberShimmerProgress()
-            )
-        }
+        IotDeviceDetailInformation(
+            sensorsUiState = UiResource.Success(DummyIoTDeviceSensors),
+            shimmerProgress = rememberShimmerProgress()
+        )
     }
 }
-
-private data class IotDeviceDetailInformationPreviewData(
-    val device: UiResource<IotDevice>,
-    val sensors: UiResource<List<IotDeviceSensor>>
-)
-
-// Menghasilkan data dummy dengan kondisi Success.
-private fun createIotDeviceDetailInformationPreviewData() =
-    IotDeviceDetailInformationPreviewData(
-        device = UiResource.Success(
-            DummyIoTDevices[0]
-        ),
-        sensors = UiResource.Success(
-            DummyIoTDeviceSensors
-        )
-    )

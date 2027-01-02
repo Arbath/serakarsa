@@ -6,6 +6,8 @@ enum class AiStreamEventType(val value: String) {
     TOKEN("token"),
     TOOL_CALL("tool_call"),
     TOOL_RESULT("tool_result"),
+    APPROVAL_REQUIRED("approval_required"),
+    APPROVAL_RESOLVED("approval_resolved"),
     DONE("done"),
     ERROR("error"),
     UNKNOWN("unknown");

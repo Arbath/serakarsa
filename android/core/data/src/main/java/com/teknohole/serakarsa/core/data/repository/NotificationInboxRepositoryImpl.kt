@@ -10,7 +10,10 @@ import com.teknohole.serakarsa.core.domain.model.notification.AppNotification
 import com.teknohole.serakarsa.core.domain.repository.NotificationInboxRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.sync.withLock
+import com.teknohole.serakarsa.core.datastore.AuthPreferences
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,18 +24,27 @@ import javax.inject.Singleton
  */
 @Singleton
 class NotificationInboxRepositoryImpl @Inject constructor(
+    private val auth: AuthPreferences,
     private val preferences: NotificationInboxPreferences,
     private val remoteDataSource: NotificationRemoteDataSource
 ) : NotificationInboxRepository {
 
     override fun observeNotifications(): Flow<List<AppNotification>> =
-        preferences.observeNotifications().map { items -> items.map { it.toDomain() } }
+        combine(auth.session, preferences.observeNotifications()) { session, items ->
+            if (session.acceptsPush) items.map { it.toDomain() } else emptyList()
+        }
 
     override suspend fun refreshNotifications() {
+        val session = auth.session.first()
+        if (!session.acceptsPush) return
         val remote = runCatchingRemote("refresh") { remoteDataSource.getNotifications() } ?: return
         if (remote is Resource.Success && remote.data.success) {
             val serverItems = remote.data.data.orEmpty().mapNotNull { it.toDomain() }
-            preferences.mergeFromServer(serverItems.map { it.toStored() })
+            auth.sessionLock.withLock {
+                if (auth.session.first() == session) {
+                    preferences.mergeFromServer(serverItems.map { it.toStored() })
+                }
+            }
         }
     }
 

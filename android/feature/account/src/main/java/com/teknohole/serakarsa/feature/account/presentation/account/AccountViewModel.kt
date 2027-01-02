@@ -3,13 +3,8 @@ package com.teknohole.serakarsa.feature.account.presentation.account
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teknohole.serakarsa.core.common.result.Resource
-import com.teknohole.serakarsa.core.common.utils.UiText
-import com.teknohole.serakarsa.core.domain.repository.UserDevice
 import com.teknohole.serakarsa.core.domain.usecase.user.GetUserUseCase
 import com.teknohole.serakarsa.core.designsystem.utils.asUiText
-import com.teknohole.serakarsa.feature.account.R
-import com.teknohole.serakarsa.feature.account.domain.usecase.DeleteAccountDeviceUseCase
-import com.teknohole.serakarsa.feature.account.domain.usecase.GetAccountDevicesUseCase
 import com.teknohole.serakarsa.feature.account.domain.usecase.LogoutAccountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -25,8 +20,6 @@ import kotlinx.coroutines.launch
 class AccountViewModel @Inject constructor(
     private val getUserUseCase: GetUserUseCase,
     private val logoutAccountUseCase: LogoutAccountUseCase,
-    private val getAccountDevicesUseCase: GetAccountDevicesUseCase,
-    private val deleteAccountDeviceUseCase: DeleteAccountDeviceUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AccountUiState())
@@ -38,63 +31,6 @@ class AccountViewModel @Inject constructor(
     init {
         observeUserProfile()
         fetchUserIfNotExist()
-        loadDevices()
-    }
-
-    fun loadDevices() = viewModelScope.launch {
-        _uiState.update { it.copy(isLoadingDevices = true, devicesErrorMessage = null) }
-
-        when (val result = getAccountDevicesUseCase()) {
-            is Resource.Success -> _uiState.update {
-                it.copy(
-                    isLoadingDevices = false,
-                    devices = result.data,
-                    devicesErrorMessage = null
-                )
-            }
-
-            is Resource.Error -> _uiState.update {
-                it.copy(
-                    isLoadingDevices = false,
-                    devicesErrorMessage = result.error.asUiText()
-                )
-            }
-
-            Resource.Loading -> Unit
-        }
-    }
-
-    fun deleteDevice(device: UserDevice) = viewModelScope.launch {
-        if (_uiState.value.deletingDeviceId != null) return@launch
-
-        _uiState.update { it.copy(deletingDeviceId = device.id) }
-
-        when (val result = deleteAccountDeviceUseCase(device)) {
-            is Resource.Success -> {
-                _uiState.update { state ->
-                    state.copy(
-                        deletingDeviceId = null,
-                        devices = state.devices.filterNot { it.id == device.id }
-                    )
-                }
-                _uiEvent.send(
-                    AccountUiEvent.ShowMessage(
-                        UiText.StringResource(R.string.account_device_delete_success)
-                    )
-                )
-            }
-
-            is Resource.Error -> {
-                _uiState.update { it.copy(deletingDeviceId = null) }
-                _uiEvent.send(
-                    AccountUiEvent.ShowMessage(
-                        UiText.StringResource(R.string.account_device_delete_failed)
-                    )
-                )
-            }
-
-            Resource.Loading -> Unit
-        }
     }
 
     private fun observeUserProfile() = viewModelScope.launch {

@@ -71,4 +71,14 @@ class GlobalIotDeviceRemoteDataSourceImpl @Inject constructor(
         return safeApiCall(ioDispatcher) { apiService.controlDeviceRelaysByDeviceId(id, request) }
     }
 
+
+    override suspend fun getRelay(
+        id: String, relayId: String
+    ): Resource<BaseResponse<RelayResponseDto>, NetworkError> =
+        safeApiCall(ioDispatcher) { apiService.getRelay(id, relayId) }
+
+    override suspend fun updateRelay(
+        id: String, relayId: String, changes: Map<String, String>
+    ): Resource<BaseResponse<RelayResponseDto>, NetworkError> =
+        safeApiCall(ioDispatcher) { apiService.updateRelay(id, relayId, changes) }
 }

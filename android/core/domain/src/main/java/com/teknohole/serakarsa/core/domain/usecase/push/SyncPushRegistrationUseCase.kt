@@ -50,7 +50,10 @@ class SyncPushRegistrationUseCase @Inject constructor(
         val token = runStep("getToken") { gateway.getToken() }
         return when {
             token != null -> {
-                if (token != cached) pushPreferences.saveToken(token)
+                if (token != cached) {
+                    pushPreferences.saveSubscribedTopics(emptySet())
+                    pushPreferences.saveToken(token)
+                }
                 token
             }
 

@@ -5,38 +5,38 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import okio.Buffer
 
+
+
 internal class DebugJsonInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        val id = "#${DebugPayloadLog.sequence.incrementAndGet()}"
+        val url = request.url.newBuilder().username("").password("").fragment(null)
+        request.url.queryParameterNames.filter(::sensitive).forEach { url.setQueryParameter(it, "***") }
+        Log.d("OkHttp", "$id ${request.method} ${url.build()}")
         val body = request.body
-        if (body != null && body.contentType()?.subtype == "json" &&
+        if (body != null && body.contentType()?.subtype?.endsWith("json") == true &&
             !body.isOneShot() && !body.isDuplex()
         ) {
-            logJson("Request") {
-                if (body.contentLength() !in 1L..MAX_BYTES) return@logJson null
-                val buffer = Buffer()
-                body.writeTo(buffer)
-                buffer.readUtf8()
+            DebugPayloadLog.json("OkHttp", "$id Request") {
+                Buffer().apply { body.writeTo(this) }.readUtf8()
             }
         }
-
-        val response = chain.proceed(request)
-        if (response.body.contentType()?.subtype == "json") {
-            logJson("Response") {
-                val preview = response.peekBody(MAX_BYTES + 1)
-                if (preview.contentLength() > MAX_BYTES) null else preview.string()
+        val start = System.nanoTime()
+        val response = try {
+            chain.proceed(request)
+        } catch (failure: java.io.IOException) {
+            Log.d("OkHttp", "$id ${failure.javaClass.simpleName}")
+            throw failure
+        }
+        val elapsed = (System.nanoTime() - start) / 1_000_000
+        Log.d("OkHttp", "$id HTTP ${response.code} (${elapsed}ms)")
+        if (response.body.contentType()?.subtype?.endsWith("json") == true) {
+            DebugPayloadLog.json("OkHttp", "$id Response") {
+                response.peekBody(Long.MAX_VALUE).string()
             }
         }
         return response
     }
 
-    private fun logJson(label: String, read: () -> String?) {
-        val text = runCatching { read()?.let(::sanitizeJson) }.getOrNull()
-            ?: "[body skipped]"
-        text.chunked(3000).forEach { Log.d("OkHttp", "$label: $it") }
-    }
-
-    private companion object {
-        const val MAX_BYTES = 64L * 1024
-    }
 }

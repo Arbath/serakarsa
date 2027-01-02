@@ -1,6 +1,7 @@
 package com.teknohole.serakarsa.feature.aichat.presentation.aichat
 
-import android.os.SystemClock
+import com.teknohole.serakarsa.feature.aichat.domain.repository.AiChatRepository
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mikepenz.markdown.model.parseMarkdown
@@ -19,11 +20,9 @@ import com.teknohole.serakarsa.feature.aichat.domain.usecase.StreamAiResponseUse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -40,7 +39,8 @@ class AiChatViewModel @Inject constructor(
     private val streamAiResponseUseCase: StreamAiResponseUseCase,
     private val deleteAiChatHistoriesUseCase: DeleteAiChatHistoriesUseCase,
 
-    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
+    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+    repository: AiChatRepository
 ) : ViewModel() {
 
     private val _chatMessages = MutableStateFlow<List<ChatBubbleUiItem>>(emptyList())
@@ -52,17 +52,12 @@ class AiChatViewModel @Inject constructor(
 
     private val _inputText = MutableStateFlow(FormField<String>(""))
 
-    private val toolCallStartedAt = mutableMapOf<String, Long>()
-    private val toolHideJobs = mutableMapOf<String, Job>()
-
     //    menyimpan job streaming AI yang sedang berjalan
     private var aiStreamJob: Job? = null
     private var activateStreamMessageId: String? =
         null //menyimpan id pesan ai yang sedang di streaming
 
-    private companion object {
-        const val TOOL_CHIP_MIN_VISIBLE_MS = 600L
-    }
+    val approvals = ApprovalController(repository, viewModelScope)
 
     init {
         loadChatHistory()
@@ -143,12 +138,20 @@ class AiChatViewModel @Inject constructor(
                             if (targetId != messageId) return@collect
 
                             when (event.type) {
-                                AiStreamEventType.TOOL_CALL -> {
-                                    showToolLoading(targetId)
+                                AiStreamEventType.APPROVAL_REQUIRED,
+                                AiStreamEventType.APPROVAL_RESOLVED -> {
+                                    event.resolution?.let(approvals::receive)
+                                    approvals.refresh()
                                 }
-
-                                AiStreamEventType.TOOL_RESULT -> {
-                                    hideToolLoading(targetId)
+                                AiStreamEventType.CONNECTED -> approvals.refresh()
+                                AiStreamEventType.TOOL_CALL, AiStreamEventType.TOOL_RESULT -> {
+                                    _chatMessages.update { messages ->
+                                        messages.map { item ->
+                                            if (item.message.id == targetId) item.copy(
+                                                toolActivities = item.toolActivities.applyToolEvent(event)
+                                            ) else item
+                                        }
+                                    }
                                 }
 
                                 AiStreamEventType.TOKEN -> {
@@ -186,6 +189,7 @@ class AiChatViewModel @Inject constructor(
 
             } finally {
                 if (activateStreamMessageId == messageId) {
+                    approvals.refresh()
                     activateStreamMessageId = null
                     aiStreamJob = null
                     _isSending.value = false
@@ -230,16 +234,6 @@ class AiChatViewModel @Inject constructor(
         }
     }
 
-    private fun updateBubbleState(messageId: String, isToolLoading: Boolean) {
-        _chatMessages.update { list ->
-            list.map { bubble ->
-                if (bubble.message.id == messageId) {
-                    bubble.copy(isToolLoading = isToolLoading)
-                } else bubble
-            }
-        }
-    }
-
     private fun appendBubbleText(messageId: String, chunk: String) {
         _chatMessages.update { list ->
             list.map { bubble ->
@@ -256,7 +250,6 @@ class AiChatViewModel @Inject constructor(
     }
 
     private fun replaceBubbleTextFinal(messageId: String, fullText: String) {
-        clearToolLoading(messageId)
         viewModelScope.launch {
             val markdownState = withContext(defaultDispatcher) {
                 parseMarkdown(fullText)
@@ -270,7 +263,6 @@ class AiChatViewModel @Inject constructor(
                                 text = fullText,
                             ),
                             markdownState = markdownState,
-                            isToolLoading = false,
                             isTyping = false
                         )
                     } else bubble
@@ -279,54 +271,13 @@ class AiChatViewModel @Inject constructor(
         }
     }
 
-    private fun showToolLoading(messageId: String) {
-        toolHideJobs.remove(messageId)?.cancel()
-        toolCallStartedAt[messageId] = SystemClock.elapsedRealtime()
-        updateBubbleState(
-            messageId = messageId,
-            isToolLoading = true
-        )
-    }
-
-    private fun hideToolLoading(messageId: String) {
-        val startedAt = toolCallStartedAt[messageId] ?: SystemClock.elapsedRealtime()
-
-        val elapsed = SystemClock.elapsedRealtime() - startedAt
-        val remaining = (
-                TOOL_CHIP_MIN_VISIBLE_MS - elapsed
-                ).coerceAtLeast(0L)
-
-        toolHideJobs.remove(messageId)?.cancel()
-
-        toolHideJobs[messageId] = viewModelScope.launch {
-            delay(remaining.milliseconds)
-            updateBubbleState(
-                messageId = messageId,
-                isToolLoading = false
-            )
-            toolCallStartedAt.remove(messageId)
-            toolHideJobs.remove(messageId)
-        }
-    }
-
-    private fun clearToolLoading(messageId: String) {
-        toolHideJobs.remove(messageId)?.cancel()
-        toolCallStartedAt.remove(messageId)
-        updateBubbleState(messageId = messageId, isToolLoading = false)
-    }
-
     private fun stopActiveAssistantMessages() {
-        toolHideJobs.values.forEach { job ->
-            job.cancel()
-        }
-        toolHideJobs.clear()
-        toolCallStartedAt.clear()
         _chatMessages.update { list ->
             list.map { bubble ->
-                if (!bubble.message.isUser && (bubble.isTyping || bubble.isToolLoading)) {
+                if (!bubble.message.isUser && (bubble.isTyping || bubble.toolActivities.any { it.status == AiToolStatus.Running })) {
                     bubble.copy(
                         isTyping = false,
-                        isToolLoading = false
+                        toolActivities = bubble.toolActivities.finishTools()
                     )
                 } else {
                     bubble
@@ -344,10 +295,7 @@ class AiChatViewModel @Inject constructor(
             is Resource.Success -> {
                 _errorMessage.value = null
                 _chatMessages.update { emptyList() }
-
-                toolHideJobs.values.forEach { it.cancel() }
-                toolHideJobs.clear()
-                toolCallStartedAt.clear()
+                approvals.clearHistory()
             }
 
             is Resource.Error -> {

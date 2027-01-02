@@ -1,5 +1,7 @@
 package com.teknohole.serakarsa.core.domain.repository
 
+import com.teknohole.serakarsa.core.domain.model.iot.IotRelay
+
 import com.teknohole.serakarsa.core.common.error.Error
 import com.teknohole.serakarsa.core.common.result.Resource
 import com.teknohole.serakarsa.core.domain.model.iot.IotDevice
@@ -25,4 +27,12 @@ interface GlobalIotManagerRepository {
     suspend fun updateDeviceSensorById(
         deviceId: String, sensorId: String, request: UpdateDeviceSensorRequest
     ): Resource<IotDeviceSensor, Error>
+
+    suspend fun getRelay(
+        id: String, relayId: String
+    ): Resource<IotRelay, Error>
+
+    suspend fun updateRelay(
+        id: String, relayId: String, changes: Map<String, String>
+    ): Resource<IotRelay, Error>
 }
